@@ -23,7 +23,7 @@ AccountingSystem/
 ├── server_backup/        # MySQL dump files folder
 ├── server_sqlite3/       # Imported sqlite3 databases
 ├── server_logs/          # Server logs (capturing only requests to server)
-├── server_launcher/      # Contains the run_server.py
+├── server_launcher/      # Contains the server_launcher.py
 ├── manage.py
 ├── requirements.txt
 ├── server_launcher.exe   # Starts the server
@@ -58,21 +58,22 @@ AccountingSystem/
 9. Create and configure .env file
    ```bash
       DEFAULT_USER_PASSWORD=
-      SECRET_KEY=
-      DATABASE_NAME=
-      DATABASE_HOST=
-      DATABASE_PORT=
-      DATABASE_USER=
-      DATABASE_PASSWORD=
-      SERVER_HOSTNAME=
-      SERVER_HOSTNAME2=
+      SECRET_KEY=anything
+      SECRET_KEY_TYPE=plain
+      DATABASE_NAME=mysql name (not sqlite3)
+      DATABASE_HOST=mysql host
+      DATABASE_PORT=mysql port
+      DATABASE_USER=mysql user
+      DATABASE_PASSWORD=mysql password
+      SERVER_HOSTNAME=mdns hostname
+      SERVER_HOSTNAME2=mdns 2nd hostname (not yet used as next.js is not yet added, can be blank as of now)
       ALLOWED_HOSTS=127.0.0.1,localhost
-      CSRF_TRUSTED_ORIGINS=http://127.0.0.1:8000,http://127.0.0.1:3000,http://localhost:8000,http://localhost:3000
-      CORS_ALLOWED_ORIGINS=http://localhost:3000,http://127.0.0.1:3000
+      CSRF_TRUSTED_ORIGINS=http://127.0.0.1:8000,http://localhost:8000,http://127.0.0.1:3000,http://localhost:3000, (Add all trusted origin including of next.js) next.js is still not working and can be ignored
+      CORS_ALLOWED_ORIGINS=http://127.0.0.1:3000http://localhost:3000, (not yet used as next.js is not yet added, can be blank as of now)
    ```
-   
-10. Select MySQL(Recommended) or SQLite3 as database
-11. Run the server
+   Configure any text after = of each line
+11. Select MySQL (Recommended) or SQLite3 as database
+12. Start the server
 
 ## ACCOUNTING FUNCTIONS
 Primarily for Philippine Local Government Unit
@@ -117,7 +118,7 @@ Compile launcher to exe using `pyinstaller`.
    ```bash
    venv\Scripts\activate
    ```
-7.  Go to accounting_launcher
+7. Go to accounting_launcher
    ```bash
    cd server_launcher
    ```
@@ -125,7 +126,7 @@ Compile launcher to exe using `pyinstaller`.
    ```bash
    pyinstaller server_launcher.spec
    ```
-9. Copy compiled exe from `dist` folder to the root folder of the AccountingSystem
+9. Copy compiled server_launcher.exe from `dist` folder to the root folder of the AccountingSystem
 10. Run server_launcher.exe (Requiring administrator privileges for autostart)
    
 ## Deployment
@@ -133,7 +134,7 @@ The project supports deployment on Windows Server using IIS.
 
 Refer to the deployment configuration and server-specific requirements before deploying.
 
-This is made to be deployed only at local area network (LAN) and not publicly due to security reasons but can be configured at your own risk.
+This is made for small scale users only and to be deployed at local area network (LAN) and not publicly due to security reasons but can be configured at your own risk.
 
 ## License
 Private repository. All rights reserved.
