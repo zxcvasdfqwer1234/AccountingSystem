@@ -41,7 +41,7 @@ AccountingSystem/
 
 1. Install Python 3.13.5 and MySQL Server.
    
-2. Add both to `PATH` in system environment
+2. Add both bin folders to `PATH` in system environment
     
 3. Restart the computer
    
