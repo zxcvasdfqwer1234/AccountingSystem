@@ -43,7 +43,6 @@ if not os.path.exists(ENV_FILE):
 load_dotenv(ENV_FILE)
 
 SECRET_KEY=os.getenv('SECRET_KEY')
-DATA_KEY=os.getenv('DATA_KEY')
 DEFAULT_USER_PASSWORD=os.getenv('DEFAULT_USER_PASSWORD')
 DATABASE_NAME=os.getenv('DATABASE_NAME')
 DATABASE_HOST=os.getenv('DATABASE_HOST')
