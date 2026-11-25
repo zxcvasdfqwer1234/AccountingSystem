@@ -767,7 +767,7 @@ class DBConfigUI:
                     return
                 self._append_log(f"[OK] Found requirements.txt\n")
                 self._append_log("[WAIT] Checking installed dependencies...\n")
-                proc = self.run_in_venv(["python","-m","pip","install","-r",requirement_txt])
+                proc = self.run_in_venv(["python","-m","pip","install","-r",f"'{requirement_txt}'"])
                 if not proc:
                     self._append_log("[ERROR] Failed to check dependencies.\n")
                     self.enable_controls()
@@ -913,14 +913,19 @@ class DBConfigUI:
 
                 if os.path.exists(exe_path + ".exe"):
                     exe_path += ".exe"
-
             cmd = [
                 "powershell",
                 "-NoProfile",
                 "-Command",
                 f"Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass; & '{exe_path}' {' '.join(args[1:])}"
             ]
-
+            # cmd = [
+            #     "powershell",
+            #     "-NoProfile",
+            #     "-Command",
+            #     f"Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass; & '{exe_path}' {' '.join(args[1:-1])} '{args[-1]}'"
+            # ]
+            print(cmd)
             if is_server:
                 self.prepare_server_log()
                 log_file = open(self.server_log,"a",encoding="utf-8",buffering=1)
