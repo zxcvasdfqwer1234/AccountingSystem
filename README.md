@@ -57,9 +57,8 @@ AccountingSystem/
 8. Refresh dependencies
 9. Create and configure .env file
    ```bash
-      DEFAULT_USER_PASSWORD=
+      DEFAULT_USER_PASSWORD=default password of each user added
       SECRET_KEY=anything
-      SECRET_KEY_TYPE=plain
       DATABASE_NAME=mysql name (not sqlite3)
       DATABASE_HOST=mysql host
       DATABASE_PORT=mysql port
