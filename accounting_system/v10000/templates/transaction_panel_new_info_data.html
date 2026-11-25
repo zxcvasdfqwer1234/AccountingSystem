@@ -1,0 +1,77 @@
+<div class="col-12 col-md p-1">
+  <select id="journal_fund" name="fund" {% if mode == 'view' %}disabled{% endif %} {% if status == 'modify' %}disabled{% endif %} required title="Select fund">
+    <option value="" disabled selected>Fund</option>
+    {% for i in funds %}
+      <option value="{{ i.token }}" {% if journal.journal_fund.token == i.token %}selected{% endif %}>{{ i.fund_code }} {{ i.fund_name }}</option>
+    {% endfor %}
+  </select>
+</div>
+<div class="col-12 col-md p-1">
+  <select id="journal_book" name="book" {% if mode == 'view' %}disabled{% endif %} required title="Select book">
+    <option value="" disabled selected>Book</option>
+    {% for i in books %}
+      <option value="{{ i.token }}" {% if journal.journal_type == i.token %}selected{% endif %}>{{ i.label }}</option>
+    {% endfor %}
+  </select>
+</div>
+{% if book_type != "beginning" %}
+<div class="col-12 col-md p-1">
+  <input type="date" id="journal_date" name="date" class="form-control form-control-sm" value="{{ journal.journal_date|date:'Y-m-d' }}" {% if mode == 'view' %}readonly{% endif %} required title="Date">
+</div>
+{% endif %}
+{% if book_type == "collection" or book_type == "regular" or book_type == "" %}
+<div class="col-12 col-md p-1">
+  <input type="text" class="form-control form-control-sm" id="journal_jev" name="jev" placeholder="Journal Entry Voucher" value="{{ journal.journal_jev }}" {% if mode == 'view' %}readonly{% endif %} required title="Journal Entry Voucher">
+</div>
+<div class="col-12 col-md p-1">
+  <input type="text" class="form-control form-control-sm" id="journal_ref" name="ref" placeholder="Reference Number" value="{{ journal.journal_ref }}" {% if mode == 'view' %}readonly{% endif %} title="Reference Number">
+</div>
+{% endif %}
+{% if book_type == "regular" or book_type == "" %}
+<div class="col-12 col-md p-1">
+  <input type="text" class="form-control form-control-sm" id="journal_obr" name="obr" placeholder="Obligation Request" value="{{ journal.journal_obr }}" {% if mode == 'view' %}readonly{% endif %} title="Obligation Request">
+</div>
+<div class="col-12 col-md p-1">
+  <input type="text" class="form-control form-control-sm" id="journal_check" name="check" placeholder="Check Number" value="{{ journal.journal_check }}" {% if mode == 'view' %}readonly{% endif %} title="Check Number">
+</div>
+<div class="col-12 col-md p-1">
+  <select id="journal_name" name="name" {% if mode == 'view' %}disabled{% endif %} title="Name">
+    <option value="" selected>Name</option>
+    {% for i in names %}
+      <option value="{{ i }}"  {% if journal.journal_name == i %}selected{% endif %}>{{ i }}</option>
+    {% endfor %}
+  </select>
+</div>
+{% endif %}
+<div class="col-12 col-md p-1">
+  <select id="journal_cash" name="cash" {% if mode == 'view' %}disabled{% endif %} title="Cash Flow">
+    <option value="" selected>Cash Flow</option>
+    {% for i in cashflows %}
+      <option value="{{ i.token }}" {% if journal.journal_cashflow|stringformat:"s" == i.token|stringformat:"s" %}selected{% endif %}>{{ i.cashflow_code }} {{ i.cashflow_name }}</option>
+    {% endfor %}
+    <option value="true" {% if journal.journal_cashflow == "true" %}selected{% endif %}>Multiple Cash Flows</option>
+  </select>
+</div>
+{% if book_type == "regular" or book_type == "" %}
+  <div class="col-12 col-md p-1">
+    <select id="journal_transaction" name="transaction" {% if mode == 'view' %}disabled{% endif %} title="Select transaction">
+      <option value="" disabled selected>Transaction</option>
+      {% for i in transactions %}
+        <option value="{{ i.token }}" {% if journal.journal_transaction.token == i.token %}selected{% endif %}>{{ i.transaction_code }} {{ i.transaction_name }}</option>
+      {% endfor %}
+    </select>
+  </div>
+  <div class="col-12 col-md p-1">
+    <select id="journal_office" name="office" {% if mode == 'view' %}disabled{% endif %} title="Select office">
+      <option value="" disabled selected>Office</option>
+      {% for i in offices %}
+        <option value="{{ i.token }}" {% if journal.journal_office.token == i.token %}selected{% endif %}>{{ i.office_code }} {{ i.office_name }}</option>
+      {% endfor %}
+    </select>
+  </div>
+{% endif %}
+{% if book_type == "beginning" or book_type == "regular" or book_type == "" %}
+<div class="col-12 col-md p-1">
+  <textarea class="form-control form-control-sm" id="journal_particulars" name="particulars" placeholder="Particulars" style="max-height: 150px !important; resize: vertical !important;" {% if mode == 'view' %}readonly{% endif %} title="Particulars">{{ journal.journal_particulars }}</textarea>
+</div>
+{% endif %}

@@ -425,6 +425,26 @@ def transaction_entries(request):
     journal = fetchObject(token,entity.journals)
     account = fetchObject(account_js,entity.accounts)
 
+    if not journal:
+        return JsonResponse({"status": "error", "message": "Cannot find the journal"})
+
+    (books, funds, specials, banks, taxes, accounts, cumulative,
+    accounts_cash, accounts_bank, accounts_prior, accounts_policy,
+    cashflows, transactions, names, journals, subsidiaries,
+    inventories, properties, properties_inv, intangibles, bioassets,
+    progress, others, groups, budgets, periods, cutoffs
+    ) = getList(request,entity,["funds","transactions","names","cashflows"])
+    offices = getListOffices(request,entity)
+
+    journal_type = journal.journal_type
+    status = journal.journal_approved_status
+
+    if journal_type in ["beginning","collection"]:
+        book_type = journal_type
+    else:
+        book_type = "regular"
+    books = getListBooks(request,entity,book_type)
+
     if cashflow_js == "undetermined_cashflow":
         cashflow = cashflow_js
     else:
@@ -432,7 +452,18 @@ def transaction_entries(request):
 
     entries,other_entries = transaction_entries_helper(entity,journal,account,cashflow,reload_page)
     entry = fetchObject(entry,journal.entries)
+
+
     context = {
+        "mode": "view",
+        "status": status,
+        "offices": offices,
+        "funds": funds,
+        "transactions": transactions,
+        "books": books,
+        "book_type": book_type,
+        "names": names,
+        "cashflows": cashflows,
         "token": token,
         "entry_update": entry,
         "entries": entries,
