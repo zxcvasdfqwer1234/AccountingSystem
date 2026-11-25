@@ -77,20 +77,20 @@ AccountingSystem/
 ## ACCOUNTING FUNCTIONS
 Primarily for Philippine Local Government Unit
 
-Journalized Transactions `| Collections | Deposits |Cash Disbursements | Check Disbursements | Liquidation | General`
-Fund Accounting
-Special Accounts
-Ledgers `| General | Subsidiary | Tax`
-Trial Balance
-Bank Reconciliation (Manual flagging of entries, no bank statement importing for now)
+- Journalized Transactions `| Collections | Deposits |Cash Disbursements | Check Disbursements | Liquidation | General`
+- Fund Accounting
+- Special Accounts
+- Ledgers `| General | Subsidiary | Tax`
+- Trial Balance
+- Bank Reconciliation (Manual flagging of entries, no bank statement importing for now)
 
 The following functions are still not working:
-INDIVIDUAL RECEIPTS
-BUDGET
-ALL FINANCIAL REPORTS
+- Individual Receipts
+- Budget
+- All financial reports
 
 ## Database
-Database `migration` and `collectstatic` always run when starting the server.
+Database `migration` and `collectstatic` always run when starting the server.<br>
 SQLite3 is portable for quick viewing away from server and is not designed for running the server. Select MySQL.
 
 ## Launcher
