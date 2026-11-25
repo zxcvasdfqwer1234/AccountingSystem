@@ -59,7 +59,8 @@ AccountingSystem/
    ```bash
       DJANGO_APPLICATION=Accounting
       DEFAULT_USER_PASSWORD=default password of each user added
-      SECRET_KEY=anything
+      SECRET_KEY=a fernet sha256 key
+      SALT_KEY=any text can be used as salt
       DATABASE_NAME=mysql name (not sqlite3)
       DATABASE_HOST=mysql host
       DATABASE_PORT=mysql port

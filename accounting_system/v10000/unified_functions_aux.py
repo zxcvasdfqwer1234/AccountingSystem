@@ -1,5 +1,6 @@
 from datetime import datetime,timedelta,date
 from decimal import Decimal, InvalidOperation, ROUND_HALF_UP
+from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.core.signing import TimestampSigner, BadSignature, Signer
@@ -74,8 +75,9 @@ def fetchObject(token: str, entity, column: str = "", request=None):
     
     except Exception:
         return None
-    
-hashids = Hashids(salt="REMOVED_SECRET", min_length=8)
+
+SALT_KEY = settings.SALT_KEY
+hashids = Hashids(salt=SALT_KEY, min_length=8)
 signer = TimestampSigner()
 
 def _get_session_salt(request) -> str:
