@@ -919,13 +919,6 @@ class DBConfigUI:
                 "-Command",
                 f"Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass; & '{exe_path}' {' '.join(args[1:])}"
             ]
-            # cmd = [
-            #     "powershell",
-            #     "-NoProfile",
-            #     "-Command",
-            #     f"Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass; & '{exe_path}' {' '.join(args[1:-1])} '{args[-1]}'"
-            # ]
-            print(cmd)
             if is_server:
                 self.prepare_server_log()
                 log_file = open(self.server_log,"a",encoding="utf-8",buffering=1)
@@ -1620,7 +1613,6 @@ class DBConfigUI:
                     conn.close()
                     self._append_log(f"[OK] Database {db_name} created.\n")
                     self.add_database("NEW")
-                    # self.add_database(f"{db_name}:{user}:{password}:{host}:{port}")
             except Exception as e:
                 self.show_error("Error", str(e))
                 self._append_log(f"[ERROR] {e}\n")
