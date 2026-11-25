@@ -340,7 +340,7 @@ class DBConfigUI:
             self.log_button.config(text="Hide Logs")
 
     def github(self):
-        webbrowser.open("https://github.com/zxcvasdfqwer1234/AccountingSystem")
+        webbrowser.open("https://github.com/zxcvasdfqwer1234/AccountingSystemReleases")
         
     def disable_controls(self):
         self.run_button.config(state="disabled")
