@@ -133,12 +133,16 @@ def readToken(request, token: str):
 
 
 ENTITY_CODES = {perm["type"] for perm in ENTITY_PERMISSIONS}
-
+MAIN_CODES = {perm["type"] for perm in MAIN_PERMISSIONS}
 
 def permCheck(request, code, mode=None, redirect_url="dashboard", entity=None, api=False):
     if request.user.is_superuser:
         return True
     
+    if code in MAIN_CODES:
+        if getattr(request.perm, code, False):
+            return True
+        
     if code in ENTITY_CODES:
         if code == "entity_view" and entity:
             if request.perm.can_entity_view(Entity.objects.get(token=entity)):
@@ -146,14 +150,14 @@ def permCheck(request, code, mode=None, redirect_url="dashboard", entity=None, a
             
         if getattr(request.perm, code, False):
             return True
-            
+        
     if not api:
         if mode == "json":
             return JsonResponse({
                 "status": "error",
                 "message": "You have no permission to perform this action"
             })
-        
+
         return redirect(reverse(redirect_url))
     return False
 
