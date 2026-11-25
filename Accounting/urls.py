@@ -20,6 +20,6 @@ from django.urls import path, include
 urlpatterns = [
     path('admin/', admin.site.urls),
     path('', include('accounting_system.v10000.urls')),
-    path('v2/', include('accounting_system.v20000.urls'))
+    # path('v2/', include('accounting_system.v20000.urls'))
     # path('accounts/', include('django.contrib.auth.urls'))
 ]
