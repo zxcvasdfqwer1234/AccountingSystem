@@ -70,6 +70,7 @@ launcher.config
 *.temp
 *.swp
 *.swo
+.version
 .DS_Store
 Thumbs.db
 
