@@ -61,7 +61,6 @@ ENV/
 .env.*
 !.env.example
 launcher.config
-.obfuscate
 
 # ==============================
 # Logs and temporary files
