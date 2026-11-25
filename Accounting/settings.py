@@ -12,11 +12,14 @@ https://docs.djangoproject.com/en/5.2/ref/settings/
 
 from cryptography.fernet import Fernet
 from datetime import timedelta
+from django.core.management.utils import get_random_secret_key
 from dotenv import load_dotenv
+from pathlib import Path
 import base64
 import configparser
 import hashlib
 import os
+import re
 
 PROJECT_VERSION = "v10000"
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
@@ -40,6 +43,38 @@ CSRF_COOKIE_SECURE = False
 if not os.path.exists(ENV_FILE):
     raise FileNotFoundError(f".env file not found: {ENV_FILE}")
 
+def ensure_secret_key(env_file):
+    env_file = Path(env_file)
+    content = env_file.read_text(encoding="utf-8") if env_file.exists() else ""
+
+    match = re.search(r"(?m)^SECRET_KEY\s*=(.*)$", content)
+    secret_key = match.group(1).strip().strip("\"'") if match else ""
+
+    invalid = (
+        len(secret_key) < 50
+        or len(set(secret_key)) < 5
+        or secret_key == "django-insecure-"
+    )
+
+    if secret_key and not invalid:
+        return
+
+    secret_key = get_random_secret_key()
+
+    if match:
+        content = re.sub(
+            r"(?m)^SECRET_KEY\s*=.*$",
+            f"SECRET_KEY={secret_key}",
+            content,
+            count=1
+        )
+    else:
+        content = content.rstrip() + f"\nSECRET_KEY={secret_key}\n"
+
+    env_file.parent.mkdir(parents=True, exist_ok=True)
+    env_file.write_text(content, encoding="utf-8")
+
+ensure_secret_key(ENV_FILE)
 load_dotenv(ENV_FILE)
 
 SECRET_KEY=os.getenv('SECRET_KEY')
