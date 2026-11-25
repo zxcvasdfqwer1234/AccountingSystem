@@ -1,0 +1,21 @@
+
+{% for item in reports %}
+  <tr>
+      <td>{{ item.token }}</td>
+      <td>{{ item.report_created }}</td>
+      <td>{{ item.report_label }}</td>
+      <td>{{ item.report_description }}</td>
+      <td>{{ item.report_creator.fullname }}</td>
+      <td>
+        {% if request.perm.report_print %}
+        <div class="btn-group btn-group-sm float-end"  role="group">
+          <button type="button" class="btn btn-sm btn-outline-secondary" data-url="{% url 'report_list' %}" data-type="forms" data-token="{{ item.token }}" data-title="{{ item.report_label }}" data-message="{{ item.report_description }}" data-note="{{ item.token }}" id="printReport" onclick="triggerPrintReport(this)">Print</button>
+        </div>
+        {% endif %}
+      </td>
+  </tr>
+{% empty %}
+  <tr>
+      <td colspan="6" class="text-center text-muted">No report generated</td>
+  </tr>
+{% endfor %}

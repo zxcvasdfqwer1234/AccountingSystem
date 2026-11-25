@@ -1,0 +1,18 @@
+{% for i in storages %}
+<tr>
+  <td>{{ i.address }}</td>
+  <td>
+    <div class="btn-group btn-group-sm" role="group">
+        {% if request.perm.storage_delete %}
+        <button class="btn btn-outline-danger" data-token="{{ i.token }}" data-title="{{ i.address }}" data-url="{% url 'storage_delete' %}" data-message="Type DELETE to confirm deleting" data-note="This action cannot be undone." data-password="confirm" onclick="confirmInput(this)" title="Remove Storage">
+            <i class="fas fa-trash-alt"></i>
+        </button>
+        {% endif %}
+    </div>
+  </td>
+</tr>
+{% empty %}
+<tr>
+  <td colspan="7" class="text-center text-muted">No storage addresses found.</td>
+</tr>
+{% endfor %}

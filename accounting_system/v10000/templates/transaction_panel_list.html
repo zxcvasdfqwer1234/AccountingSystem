@@ -1,0 +1,104 @@
+{% load humanize %}
+{% if type == 'ledger' or type == 'account' or type == 'budget' or type == 'cashflow' or type == 'unapproved' %}
+{% endif %}
+{% for j in journals %}
+<tr id="{{ j.token }}{{j.reload}}" data-fund="{{ j.fund|lower }}" data-date="{{ j.journal_date|date:'m/d/Y' }}" data-j_type="{{ j.type|lower }}" data-jev="{{ j.journal_jev|lower }}" data-check="{{ j.journal_check|lower }}" data-name="{{ j.journal_name|lower }}" data-particulars="{{ j.journal_particulars|lower }}">
+  <td class="text-center">
+    {% if type == "budget" %}
+    <button class="btn btn-sm expand-journal" data-loaded="false" data-id="{{ j.token }}" data-token="{{ j.token }}" data-reload="{{ j.reload }}" data-url="{% url 'budget_entries' %}" onclick="toggleEntries(this)">+</button>
+    {% else %}
+    <button class="btn btn-sm expand-journal" data-loaded="false" data-id="{{ j.token }}" data-token="{{ j.token }}" data-reload="{{ j.reload }}" data-url="{% url 'transaction_entries' %}" data-account="{{ j.account }}" data-cashflow="{{ j.cashflow }}" onclick="toggleEntries(this)">+</button>
+    {% endif %}
+  </td>
+  <td>
+    {% if j.journal_fund %}
+    {{j.journal_fund.fund_code}} {{j.journal_fund.fund_name}}
+    {% else %}
+    -
+    {% endif %}
+  </td>
+  <td>{{ j.journal_date|date:"m/d/Y" }}</td>
+  <td>
+    {% if j.journal_type == "general" %}
+    General Journal
+    {% elif j.journal_type == "liquidation" %}
+    Liquidation Journal
+    {% elif j.journal_type == "beginning" %}
+    Beginning Entries
+    {% elif j.journal_type == "collection" %}
+    Collections and Deposits
+    {% elif j.journal_type == "cash" %}
+    Cash Disbursement Journal
+    {% else %}
+      {% if j.journal_bank %} {{j.journal_bank.bank_code}} {{j.journal_bank.bank_name}} {% else %} - {% endif %}
+    {% endif %}
+  </td>
+  <td>{{ j.journal_jev|default:"" }}</td>
+  <td>{{ j.journal_check|default:"" }}</td>
+  {% if type == "budget" %}
+  <td>{{ j.journal_obr|default:"" }}</td>
+  {% elif type == "cashflow" %}
+  <td {% if request.perm.journal_edit %} data-token="{{ j.token }}" data-url="{% url 'transaction_cashflow_get' %}" onclick="viewItem(this)" {% endif %}>{{ j.cashflow_name|default:"" }}</td>
+  {% endif %}
+  <td>{{ j.journal_name|default:"-" }}</td>
+  <td style="max-width: 250px;">{{ j.journal_particulars|default:"-" }}</td>
+  {% if type == 'ledger' or type == 'account' or type == 'budget' or type == "cashflow" %}
+    {% if type == "ledger" or type == "account" %}
+    <td class="text-end">{% if j.debit == 0 %}-{% else %}{{ j.debit|floatformat:2|intcomma }}{% endif %}</td>
+    <td class="text-end">{% if j.credit == 0 %}-{% else %}{{ j.credit|floatformat:2|intcomma }}{% endif %}</td>
+    {% elif type == "budget" or type == "cashflow" %}
+    <td class="text-end">{% if j.amount == 0 %}-{% else %}{{ j.amount|floatformat:2|intcomma }}{% endif %}</td>
+    {% endif %}
+  {% endif %}
+  <td class="text-center">
+      <div class="d-flex gap-1 btn-group btn-group-sm" role="group" style="overflow: visible;"> 
+      {% if type == "unapproved" %}
+          {% if request.perm.journal_approve %}
+            <button class="btn btn-sm btn-warning flex-fill" data-token="{{ j.token }}" data-url="{% url 'transaction_approved' %}" data-title="{% if j.journal_jev %}{{ j.journal_jev }}{% else %}{{ j.journal_particulars }}{% endif %}" data-message="Approve this journal?" data-note="Approved journals can no longer be deleted." data-password=""  data-reload="unapproved" onclick="confirmInput(this)" title="Approve Journal Entry"><i class="fas fa-check-circle"></i></button>
+          {% endif %}
+          <button type="button" class="btn btn-sm btn-outline-secondary flex-fill" data-url="{% url 'report_jev' %}" data-type="jev" data-token="{{ j.token }}" data-title="{% if j.journal_jev %}{{ j.journal_jev }}{% else %}{{ j.journal_particulars }}{% endif %}" data-message="Confirm printing of journal entry?" data-note="" id="printReport" onclick="triggerPrintReport(this)" title="Print Journal Entry"><i class="fas fa-print"></i></button>
+          {% if request.perm.journal_delete %}
+          <button {% if j.remove %} class="btn btn-sm btn-outline-danger flex-fill" disabled {% else %} class="btn btn-sm btn-danger flex-fill" data-token="{{ j.token }}" data-url="{% url 'transaction_delete' %}"data-title="{% if j.journal_jev %}{{ j.journal_jev }}{% else %}{{ j.journal_particulars }}{% endif %}" {% endif %} data-message="Type DELETE to confirm deleting" data-note="This action cannot be undone." data-password="confirm" data-reload="{{ j.reload }}" onclick="confirmInput(this)" title="Remove Journal Entry"><i class="fas fa-trash"></i></button>
+          {% endif %}
+      {% else %}
+        <button class="btn btn-outline-primary btn-sm flex-fill" data-url="{% url 'transaction_get' journal_token=j.token mode='view'%}" onclick="window.location.href=this.dataset.url" title="View Journal Entry"><i class="fas fa-eye"></i></button>
+        <button type="button" class="btn btn-sm btn-outline-secondary flex-fill" data-url="{% url 'report_jev' %}" data-type="jev" data-token="{{ j.token }}" data-title="{% if j.journal_jev %}{{ j.journal_jev }}{% else %}{{ j.journal_particulars }}{% endif %}" data-message="Confirm printing of journal entry?" data-note="" id="printReport" onclick="triggerPrintReport(this)" title="Print Journal Entry"><i class="fas fa-print"></i></button>
+        {% if not type == "cashflow" %}
+          {% if request.perm.journal_delete %}
+            <button {% if j.remove %} class="btn btn-sm btn-outline-danger flex-fill"  disabled {% else %}  class="btn btn-sm btn-danger flex-fill" data-token="{{ j.token }}" data-url="{% url 'transaction_delete' %}" data-title="{% if j.journal_jev %}{{ j.journal_jev }}{% else %}{{ j.journal_particulars }}{% endif %}" {% endif %} data-message="Type DELETE to confirm deleting" data-note="This action cannot be undone." data-password="confirm" data-reload="{{ j.reload }}" onclick="confirmInput(this)" title="Remove Journal Entry"><i class="fas fa-trash"></i></button>
+          {% endif %}
+        {% endif %}
+      {% endif %}
+    </div>
+  </td>
+</tr>
+{% empty %}
+<tr>
+  <td
+    {% if type == "ledger" or type == "account" %}
+        colspan="10"
+    {% elif type == "budget" or type == "cashflow" %}
+        colspan="11"
+    {% elif type == "setup" %}
+        colspan="9"
+    {% else %}
+        colspan="8"
+    {% endif %} 
+    class="text-center text-muted py-4">
+    No transactions found
+  </td>
+</tr>
+{% endfor %}
+{% if type == "ledger" or type == "account" or type == "budget" or type == "cashflow" %}
+<tr>
+  {% if type == "ledger" or type == "account" %}
+  <td colspan="8" class="text-end fw-bold">Total</td>
+  <td class="text-end fw-bold">{% if debit == 0 %}-{% else %}{{ debit|floatformat:2|intcomma }}{% endif %}</td>
+  <td class="text-end fw-bold">{% if credit == 0 %}-{% else %}{{ credit|floatformat:2|intcomma }}{% endif %}</td>
+  {% elif type == "budget" or type == "cashflow" %}
+  <td colspan="9" class="text-end fw-bold">Total</td>
+  <td class="text-end fw-bold">{% if amount == 0 %}-{% else %}{{ amount|floatformat:2|intcomma }}{% endif %}</td>
+  {% endif %}
+  <td></td>
+</tr>
+{% endif %}

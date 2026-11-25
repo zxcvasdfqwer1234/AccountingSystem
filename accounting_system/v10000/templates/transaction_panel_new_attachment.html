@@ -1,0 +1,59 @@
+<div class="d-flex justify-content-between align-items-center" style="max-width: 100%; overflow-x:auto; overflow-y:hidden; flex-wrap:nowrap;">
+    <div class="d-flex justify-content-end gap-2 flex-nowrap flex-shrink-0 pe-3" style="white-space:nowrap;">
+    {% if status == 'approved' %}
+        <span class="mb-2">Attachments cannot be modified.</span>
+    {% else %}
+      {% if attachment_mode == 'view' %}
+          {% if request.perm.supporting_edit %}
+          <button type="button" class="btn btn-sm btn-warning" id="modifyAttachmentBtn" data-url="{{ attachment_view }}" onclick="modifyAttachment(this)">Modify</button>
+          {% endif %}
+      {% elif attachment_mode == 'edit' %}
+          {% if request.perm.supporting_edit %}
+          <button type="button" class="btn btn-sm btn-danger" id="clearAttachmentBtn" data-url="{{ attachment_view }}" onclick="modifyAttachment(this)">Cancel</button>
+          <button type="button" class="btn btn-sm btn-success" id="saveAttachmentBtn" data-url="{{ attachment_view }}" onclick="saveAttachment(this)">Save</button>
+          {% endif %}
+      {% endif %}
+    {% endif %}
+      {% if attachment_preparer %}
+      <span class="mb-2 small">Preparer : {{ attachment_preparer }}</span>
+      {% endif %}
+    </div>
+    {% if attachment_mode != 'view' and attachment_status != 'modify' %}
+    <div class="d-flex justify-content-end gap-2 flex-nowrap flex-shrink-0" style="white-space:nowrap;">
+      <div class="btn-group btn-group-sm mb-1" role="group">
+        <button class="btn btn-outline-danger btn-sm" id="removeAttachmentBtn" >
+          <i class="fas fa-minus"></i> Clear Attachments
+        </button>
+        <button class="btn btn-outline-primary btn-sm" id="addAttachmentBtn" >
+          <i class="fas fa-plus"></i> Add Attachment
+        </button>
+      </div>
+    </div>
+    {% endif %}
+</div>
+<div class="table-responsive flex-grow-1 mt-2" style="overflow-y:auto; height: 45dvh;">
+  <table class="table table-sm table-bordered table-hover table-fixed" style="width: 100%; min-width: 900px; overflow-y: auto;">
+      <colgroup>
+        <col style="width:30%;">
+        <col style="width:25%;">
+        <col style="width:30%;">
+        <col style="width:15%;">
+      </colgroup>
+      <thead>
+        <tr>
+          <th>Attachment</th>
+          <th>Reference Number</th>
+          <th></th>
+          <th></th>
+        </tr>
+      </thead>
+    <tbody id="attachment_table_body"></tbody>
+  </table>
+</div>
+
+
+<script id="transaction-data-attachment" data-view="{% url 'transaction_attachment_view' %}" data-mode="{{ attachment_mode }}" type="application/json">
+  {
+    "entries": {{ entry_rows_attachment_json|safe }}
+  } 
+</script>

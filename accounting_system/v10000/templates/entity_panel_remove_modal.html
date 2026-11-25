@@ -1,0 +1,27 @@
+<div class="modal-dialog modal-sm">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title">Remove {{ entity_name }}</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body">
+        <form id="form" method="post">
+          {% csrf_token %}
+          <div class="mb-3">
+            <label for="remove-name" class="form-label">Confirm Entity Name</label>
+            <input type="text" id="remove-name" name="name" class="form-control"
+                   placeholder="Entity Name to confirm deletion" required>
+          </div>
+  
+          <div class="mb-3">
+            <label for="remove-password" class="form-label">Password</label>
+            <input type="password" id="remove-password" name="password" class="form-control"
+                   placeholder="Password" required>
+          </div>
+          <div class="modal-footer">
+            <button type="submit" class="btn btn-danger">Remove Entity</button>
+          </div>
+        </form>
+      </div>
+    </div>
+</div>

@@ -1,0 +1,40 @@
+{% for header, cashflows in chart_list  %}
+    <tr class="table-secondary">
+        <td colspan="1">
+            <strong>{{ header }}</strong>
+        </td>
+    </tr>
+    {% for cashflow in cashflows %}
+    <tr>
+        <td>
+            <div class="d-flex justify-content-between align-items-center">
+                <div class="d-flex align-items-center ps-5">
+                    <span class="td-name" data-level="{{ chart.cashflow_heirarchy }}">
+                        ({{ cashflow.cashflow_code }}) {{ cashflow.cashflow_name }}
+                    </span>
+                </div>
+                <div class="btn-group btn-group-sm" role="group">
+                    <button class="btn btn-outline-warning" id="{{ cashflow.token }}_view" data-token="{{ cashflow.token }}" data-url="{% url 'cashflow_get' %}" onclick="viewItem(this)" title="Edit Cashflow">
+                        <i class="fas fa-eye"></i>
+                    </button>
+                    {% if request.perm.cashflow_delete %}
+                    <button class="btn btn-outline-danger" data-token="{{ cashflow.token }}" data-url="{% url 'cashflow_delete' %}" data-title="{{ cashflow.cashflow_name }}" data-message="Type the name to confirm deleting" data-note="This action cannot be undone." data-password="confirm" onclick="confirmInput(this)" title="Remove Cashflow">
+                        <i class="fas fa-trash-alt"></i>
+                    </button>
+                    {% endif %}
+                </div>
+            </div>
+        </td>
+    </tr>
+    {% empty %}
+    {% if header == "Inflow" or header == "Outflow" %}
+    <tr>
+        <td colspan="1"><em>No Cashflow found.</em></td>
+    </tr>
+    {% endif %}
+    {% endfor %}
+{% empty %}
+<tr>
+    <td colspan="1"><em>No Cashflow found.</em></td>
+</tr>
+{% endfor %}

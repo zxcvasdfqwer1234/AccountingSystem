@@ -1,0 +1,186 @@
+<style>
+.reportFormat table {
+    width: 100%;
+}
+
+.reportFormat th, td {
+    padding: 4px;
+    vertical-align: top;
+}
+
+.reportFormat thead { 
+    display: table-header-group; 
+}
+
+.reportFormat tr { 
+    break-inside: avoid; 
+}
+
+.reportFormat .table_head_main td,
+.reportFormat .table_head_main th {
+    border: 1px solid;
+}
+
+.reportFormat .table_head {
+    border-bottom: 3px solid;
+}
+
+.reportFormat .total_row {
+    border-top: 1px solid; 
+    border-bottom: 3px double;
+}
+</style>
+
+<div class="reportFormat">
+    <table class="head-table" style="width: 100%; table-layout: fixed; border-collapse: collapse;">
+        <tr>
+            <td style="width: 1in; vertical-align: top; text-align: right;">
+                {% if main.logo_left %}
+                <img src="{{ main.logo_left }}"
+                    style="width: 1in; height: 1in; object-fit: contain;"
+                    alt="Left Logo">
+                {% endif %}
+            </td>
+            <td style="width: 60%; min-width: 0; padding: 0;">
+                <table class="mb-2">
+                    {% if main.address_1 %}
+                    <tr>
+                        <td class="text-center header-title fw-bold" style="font-size: 1rem;">
+                        <div>{{ main.address_1 }}</div>
+                        </td>
+                    </tr>
+                    {% endif %}
+                    {% if main.address_2 %}
+                    <tr>
+                        <td class="text-center header-title fw-bold" style="font-size: 1rem;">
+                        <div>{{ main.address_2 }}</div>
+                        </td>
+                    </tr>
+                    {% endif %}
+                    {% if main.address_3 %}
+                    <tr>
+                        <td class="text-center header-title fw-bold" style="font-size: 1rem;">
+                        <div>{{ main.address_3 }}</div>
+                        </td>
+                    </tr>
+                    {% endif %}
+                    {% if main.address_4 %}
+                    <tr>
+                        <td class="text-center header-title fw-bold" style="font-size: 1rem;">
+                        <div>{{ main.address_4 }}</div>
+                        </td>
+                    </tr>
+                    {% endif %}
+                    {% if main.name %}
+                    <tr>
+                        <td class="text-center header-title fw-bold" style="font-size: 1.5rem;">
+                        <div>{{ main.name }}</div>
+                        </td>
+                    </tr>
+                    {% endif %}
+                    <tr>
+                        <td class="text-center header-title fw-bold" style="font-size: 2rem;">
+                            <div>{{ main.tb }}</div>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td class="text-center header-title fw-bold" style="font-size: 1rem;">
+                            {% if report_date %}
+                            {{ main.tb_prefix }} {{ report_date }}
+                            {% endif %}
+                        </td>
+                    </tr>
+                    <tr>
+                        <td class="text-center header-title fw-bold" style="font-size: 1rem;">
+                            {% if report_fund %}
+                                {% if report_special %}
+                                    {{ report_fund }} - {{ report_special }}
+                                {% else %}
+                                    {{ report_fund }}
+                                {% endif %}
+                            {% endif %}
+                        </td>
+                    </tr>
+                </table>
+            </td>
+            <td style="width: 1in; vertical-align: top; text-align: left;">
+                {% if main.logo_right %}
+                <img src="{{ main.logo_right }}"
+                    style="width: 1in; height: 1in; object-fit: contain;"
+                    alt="Right Logo">
+                {% endif %}
+            </td>
+        </tr>
+    </table>
+    <table class="mb-2 main-table">
+        <colgroup>
+            <col style="width:40%">
+            <col style="width:20%">
+            <col style="width:20%">
+            <col style="width:20%">
+        </colgroup>
+        <thead class="table_head_main text-center align-middle">
+            <tr>
+            <th colspan="2">Account</th>
+            <th class="text-end">Debit</th>
+            <th class="text-end">Credit</th>
+            </tr>
+        </thead>
+        <tbody class="table_body_main">
+            {% load humanize %}
+            {% for account in accounts %}
+            <tr id="{{ account.token }}">
+                <td class="">{{ account.account_name }}</td>
+                <td class="fw-bold">{{ account.account_code }}</td>
+                {% if expand == "true" or expand %}
+                    {% if account.account_type == "bank" or account.account_type == "tax" %}
+                    <td class="text-end fw-bold"></td>
+                    <td class="text-end fw-bold"></td>
+                    {% else %}
+                    <td class="text-end fw-bold">{% if account.net_debit == 0 %}-{% else %}{{ account.net_debit|floatformat:2|intcomma }}{% endif %}</td>
+                    <td class="text-end fw-bold">{% if account.net_credit == 0 %}-{% else %}{{ account.net_credit|floatformat:2|intcomma }}{% endif %}</td>
+                    {% endif %}
+                {% else %}
+                    <td class="text-end fw-bold">{% if account.net_debit == 0 %}-{% else %}{{ account.net_debit|floatformat:2|intcomma }}{% endif %}</td>
+                    <td class="text-end fw-bold">{% if account.net_credit == 0 %}-{% else %}{{ account.net_credit|floatformat:2|intcomma }}{% endif %}</td>
+                {% endif %}
+            </tr>
+                {% if expand == "true" or expand %}
+                    {% for control in controls %}
+                        {% if control.period == "previous" %} 
+                            {% if control.net_debit != 0 or control.net_credit != 0 %}
+                                {% if control.account_token|stringformat:"s" == account.token|stringformat:"s" %}
+                                <tr id="{{ account.token }}{{ control.token }}" data-account="{{ account.token }}" data-control="{{ control.control_token }}" onclick="viewLedger(this)">
+                                    <td class="fst-italic ps-4">({{ control.control_code }}) {{ control.control_name }}</td> 
+                                    <td class="fw-bold">{{ account.account_code }}</td>
+                                    <td class="text-end fw-bold">{% if control.net_debit == 0 %}-{% else %}{{ control.net_debit|floatformat:2|intcomma }}{% endif %}</td>
+                                    <td class="text-end fw-bold">{% if control.net_credit == 0 %}-{% else %}{{ control.net_credit|floatformat:2|intcomma }}{% endif %}</td>
+                                </tr>
+                                {% endif %}
+                            {% endif %}
+                        {% else %}
+                            {% if control.account_token|stringformat:"s" == account.token|stringformat:"s" %}
+                            <tr id="{{ account.token }}{{ control.token }}" data-account="{{ account.token }}" data-control="{{ control.control_token }}" onclick="viewLedger(this)">
+                                <td class="fst-italic ps-4">({{ control.control_code }}) {{ control.control_name }}</td> 
+                                <td class="fw-bold">{{ account.account_code }}</td>
+                                <td class="text-end fw-bold">{% if control.net_debit == 0 %}-{% else %}{{ control.net_debit|floatformat:2|intcomma }}{% endif %}</td>
+                                <td class="text-end fw-bold">{% if control.net_credit == 0 %}-{% else %}{{ control.net_credit|floatformat:2|intcomma }}{% endif %}</td>
+                            </tr>
+                            {% endif %}
+                        {% endif %}
+                    {% endfor %}
+                {% endif %}
+            {% empty %}
+            <tr>
+            <td colspan="4" class="text-center text-muted">No account found.</td>
+            </tr>
+            {% endfor %}
+            <tr class="total_row">
+            <td colspan=2 class="fw-bold">TOTAL</td>
+            <td class="text-end fw-bold">{% if debit == 0 %}-{% else %}{{ debit|floatformat:2|intcomma }}{% endif %}</td>
+            <td class="text-end fw-bold">{% if credit == 0 %}-{% else %}{{ credit|floatformat:2|intcomma }}{% endif %}</td>
+            </tr>
+        </tbody>
+    </table>
+    {% include 'forms/signatory_companion.html' %}
+</div>

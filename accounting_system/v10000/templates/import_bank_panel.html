@@ -1,0 +1,80 @@
+{% load static %}
+<div class="modal-dialog modal-dialog-centered" style="max-height: 90dvh; max-width: 90dvw;">
+    <div class="modal-content" style="height: 90dvh; width: 90dvw;">
+        <div class="modal-body">
+            <div class="card h-100">
+                <div class="card-body d-flex flex-column">
+                    <div class="table-responsive flex-grow-1" style="overflow-y:auto; max-height: 50dvh;">
+                        <table class="table table-sm table-bordered table-hover" style="width:1000px">
+                        <colgroup>
+                            {% if bank == "dbp" %}
+                            <col style="width:10%">
+                            <col style="width:10%">
+                            <col style="width:10%">
+                            <col style="width:10%">
+                            <col style="width:10%">
+                            <col style="width:10%">
+                            <col style="width:10%">
+                            <col style="width:10%">
+                            {% elif bank == "lbp" %}
+                            <col style="width:10%">
+                            <col style="width:10%">
+                            <col style="width:10%">
+                            <col style="width:10%">
+                            <col style="width:10%">
+                            <col style="width:10%">
+                            <col style="width:10%">
+                            <col style="width:10%">
+                            {% elif bank == "fcb" %}
+                            {% endif %}
+                        </colgroup>
+                        <thead style="font-size: 0.7rem;">
+                            <tr>
+                                {% if bank == "dbp" %}
+                                <th>Date</th>
+                                <th>TC</th>
+                                <th>Check Number</th>
+                                <th>Debit</th>
+                                <th>Credit</th>
+                                <th>Balance</th>
+                                <th>Ref Date</th>
+                                <th>TX BR</th>
+                                {% elif bank == "lbp" %}
+                                <th>Date</th>
+                                <th>Description</th>
+                                <th>Debit</th>
+                                <th>Credit</th>
+                                <th>Balance</th>
+                                <th>Branch</th>
+                                <th>Check Number</th>
+                                <th>Other Details</th>
+                                {% elif bank == "fcb" %}
+                                {% endif %}
+                            </tr>
+                        </thead>
+                        <tbody style="font-size: 0.7rem;" id="importBody"></tbody>
+                        </table>
+                    </div>
+                    <div class="mb-3">
+                        <button class="btn btn-outline-primary btn-sm mb-2" data-rem="{{ rem }}" data-type="{{ import }}" onclick="saveBankImport(this)">
+                            <i class="fas fa-save"></i> Save
+                        </button>
+                        <button class="btn btn-outline-secondary btn-sm mb-2" data-rem="{{ rem }}" data-type="{{ import }}" onclick="verifyBankImport(this)">
+                            <i class="fas fa-check-circle"></i> Load Data
+                        </button>
+                        <div class="form-check mb-2">
+                            <input class="form-check-input" type="checkbox" id="hasHeaders" data-type="{{ import }}" onchange="verifyBankImport(this)">
+                            <label class="form-check-label" for="hasHeaders"> Has headers</label>
+                        </div>
+                        <span class="mb-2">All columns with * are required.</span>
+                        <span class="mb-2">To import, paste below data from spreadsheets with the corresponding columns above.</span>
+                        <label for="import" class="form-label">{{ import_label }}</label>
+                        <textarea id="import" name="import" style="height: 20dvh; width: 100%; font-size: 11px;"></textarea>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="{% static 'js/import_bank_panel.js' %}"></script>

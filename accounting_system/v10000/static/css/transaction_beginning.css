@@ -1,0 +1,119 @@
+  #transactionForm input,
+  #transactionForm select,
+  #transactionForm textarea {
+    font-size: 0.75rem;
+    padding: 2px 6px;
+    height: 28px;
+  }
+  
+  #transactionForm textarea {
+    height: 40px !important;
+    padding: 4px 6px;
+  }
+  
+  #transactionForm .row {
+    margin-bottom: 4px;
+  }
+  
+  #transactionForm .btn {
+    min-width: 140px;
+  }
+  
+  #entries_table_body td,
+  #accounts_table_body td {
+    padding: 4px;
+  }
+  
+  table input,
+  table select {
+    width: 100%;
+    font-size: 0.8rem;
+  }
+    
+  .col-md-5 .card-body {
+    display: flex;
+    flex-direction: column;
+  }
+  
+  .col-md-5 .table-responsive {
+    flex-grow: 1;
+    min-height: 0;
+    overflow-y: auto;
+  }
+  
+  .col-md-7 .card-body {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+  }
+  
+  .col-md-7 .table-responsive {
+    flex-grow: 1;
+    min-height: 0;
+    overflow-y: auto;
+  }
+    
+  .form-control.form-control-sm {
+    height: 28px !important;
+    min-height: 28px !important;
+    padding: 2px 6px !important;
+    font-size: 0.75rem !important;
+    line-height: 1 !important;
+  }
+  
+  .form-control.form-control-sm {
+    display: flex;
+    align-items: center;
+  }
+    
+  .ts-control {
+    min-height: 28px !important;
+    height: 28px !important;
+    padding: 2px 6px !important;
+    font-size: 0.75rem !important;
+    display: flex;
+    align-items: center;
+  }
+  
+  .ts-control input {
+    font-size: 0.75rem !important;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+  
+  .ts-control .item {
+    font-size: 0.75rem;
+    line-height: 1;
+  }
+  
+  .ts-dropdown .option {
+    font-size: 0.75rem;
+    padding: 4px 6px;
+  }
+  
+  .ts-wrapper.single .ts-control {
+    height: 28px !important;
+    font-size: 0.75rem;
+  }
+  
+  .ts-wrapper .ts-control > div {
+    line-height: 1 !important;
+  }
+  
+  .account-cell {
+    display: flex;
+    gap: 4px;
+    align-items: center;
+  }
+  
+  .account-cell .account-main,
+  .account-cell .ts-wrapper {
+    flex: 1;
+    min-width: 120px;
+  }
+  
+  .account-cell .extra-input,
+  .account-cell .extra-input.ts-wrapper {
+    flex: 1;
+    min-width: 100px;
+  }

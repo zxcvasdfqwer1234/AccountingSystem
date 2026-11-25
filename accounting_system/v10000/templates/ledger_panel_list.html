@@ -1,0 +1,50 @@
+
+{% load humanize %}
+{% for account in accounts %}
+  {% if expand == "true" or expand %}
+    {% if not account.account_type == "bank" and not account.account_type == "tax" %}
+    <tr class="row-selectable">
+      <td><input type="checkbox" id="{{ account.token }}" data-account="{{ account.token }}" data-control="" class="row-check"></td>
+      <td class="">{{ account.account_name }}</td>
+      <td class="fw-bold">{{ account.account_code }}</td>
+      <td class="text-end">{% if account.net_debit == 0 %}-{% else %}{{ account.net_debit|floatformat:2|intcomma }}{% endif %}</td>
+      <td class="text-end">{% if account.net_credit == 0 %}-{% else %}{{ account.net_credit|floatformat:2|intcomma }}{% endif %}</td>
+    </tr>
+    {% endif %}
+    {% for control in controls %}
+      {% if control.account_token|stringformat:"s" == account.token|stringformat:"s" %}
+        <tr class="row-selectable">
+          <td><input type="checkbox" id="{{ account.token }}{{ control.control_token }}" data-account="{{ account.token }}" data-control="{{ control.control_token }}" class="row-check"></td>
+          <td>
+            <div>
+              {{ account.account_name }}
+            </div>
+            <div>
+              ({{ control.control_code }}) {{ control.control_name }}
+            </div>
+          </td>
+          <td class="fw-bold">{{ account.account_code }}</td>
+          <td class="text-end">{% if control.net_debit == 0 %}-{% else %}{{ control.net_debit|floatformat:2|intcomma }}{% endif %}</td>
+          <td class="text-end">{% if control.net_credit == 0 %}-{% else %}{{ control.net_credit|floatformat:2|intcomma }}{% endif %}</td>
+        </tr>
+      {% endif %}
+    {% endfor %}
+  {% else %}
+    <tr class="row-selectable">
+      <td><input type="checkbox" id="{{ account.token }}" data-account="{{ account.token }}" data-control="" class="row-check"></td>
+      <td class="">{{ account.account_name }}</td>
+      <td class="fw-bold">{{ account.account_code }}</td>
+      <td class="text-end">{% if account.net_debit == 0 %}-{% else %}{{ account.net_debit|floatformat:2|intcomma }}{% endif %}</td>
+      <td class="text-end">{% if account.net_credit == 0 %}-{% else %}{{ account.net_credit|floatformat:2|intcomma }}{% endif %}</td>
+    </tr>
+  {% endif %}
+{% empty %}
+<tr>
+  <td colspan="5" class="text-center text-muted">No account found.</td>
+</tr>
+{% endfor %}
+<tr id="total">
+  <td colspan=3 class="fw-bold">TOTAL</td>
+  <td class="text-end fw-bold">{% if debit == 0 %}-{% else %}{{ debit|floatformat:2|intcomma }}{% endif %}</td>
+  <td class="text-end fw-bold">{% if credit == 0 %}-{% else %}{{ credit|floatformat:2|intcomma }}{% endif %}</td>
+</tr>

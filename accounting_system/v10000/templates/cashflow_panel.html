@@ -1,0 +1,27 @@
+{% extends "home.html" %}
+{% load static %}
+
+{% block content %}
+<div class="container-fluid my-4">
+    <h3 class="mb-3 pe-3">Cash Flows</h1>
+        <div class="mb-3">
+            {% if request.perm.cashflow_add %}
+            <button class="btn btn-outline-primary btn-sm" data-type="" data-url="{% url 'cashflow_get' %}" onclick="addItem(this)">
+                <i class="fas fa-plus"></i> Add Cash Flow
+            </button>
+            <button class="btn btn-outline-primary btn-sm" data-import="{% url 'cashflow_multi' %}" data-url="{% url 'import_view' %}" data-type="cashflow" onclick="addImport(this)">
+                <i class="fas fa-upload"></i>
+            </button>
+            {% endif %}
+        </div>
+        <div class="card shadow-sm">
+            <div class="card-body p-0 overflow-auto" style="max-height: 65dvh;">
+                <table class="table table-sm table-hover mb-0">
+                    <tbody id="tableBody">
+                    {% include 'cashflow_panel_list.html' %}
+              </tbody>
+          </table>
+      </div>
+  </div>
+</div>
+{% endblock %}

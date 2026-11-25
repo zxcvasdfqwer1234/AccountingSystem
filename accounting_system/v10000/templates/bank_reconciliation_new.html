@@ -1,0 +1,197 @@
+<div class="modal-dialog modal-wide">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h5 id="group-label">{{ modal_title }}</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body">
+            <form id="form">
+                {% csrf_token %}
+                {% if type == "bookCheck" %}
+                    <div class="mb-3">
+                        <label for="date">Date:</label>
+                        <input type="date" class="form-control" id="date" name="date" value="{{ entry.recon_date|date:'Y-m-d' }}" {% if mode == "view" %}disabled{% endif %} required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="name">Payee:</label>
+                        <input type="text" class="form-control" id="name" name="name" value="{{ entry.recon_name }}" {% if mode == "view" %}disabled{% endif %} required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="particulars">Particulars:</label>
+                        <input type="text" class="form-control" id="particulars" name="particulars" value="{{ entry.recon_particulars }}" {% if mode == "view" %}disabled{% endif %} required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="check">Check:</label>
+                        <input type="text" class="form-control" id="check" name="check" value="{{ entry.recon_check }}" {% if mode == "view" %}disabled{% endif %} required>
+                    </div>
+                    <!-- <div class="mb-3">
+                        <label for="reference">Reference:</label>
+                        <input type="text" class="form-control" id="reference" name="reference" value="{{ entry.recon_reference }}" {% if mode == "view" %}disabled{% endif %} required>
+                    </div> -->
+                    <div class="mb-3">
+                        <label for="credit">Credit:</label>
+                        <input type="text" class="form-control" step="0.01" min="0" id="credit" name="credit" value="{{ entry.recon_credit }}" {% if mode == "view" %}disabled{% endif %}>
+                    </div>
+                {% elif type == "bookInTransit" %}
+                    <div class="mb-3">
+                        <label for="date">Date:</label>
+                        <input type="date" class="form-control" id="date" name="date" value="{{ entry.recon_date|date:'Y-m-d' }}" {% if mode == "view" %}disabled{% endif %} required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="particulars">Particulars:</label>
+                        <input type="text" class="form-control" id="particulars" name="particulars" value="{{ entry.recon_particulars }}" {% if mode == "view" %}disabled{% endif %} required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="check">Deposit Number:</label>
+                        <input type="text" class="form-control" id="check" name="check" value="{{ entry.recon_check }}" {% if mode == "view" %}disabled{% endif %} required>
+                    </div>
+                    <!-- <div class="mb-3">
+                        <label for="reference">Reference:</label>
+                        <input type="text" class="form-control" id="reference" name="reference" value="{{ entry.recon_reference }}" {% if mode == "view" %}disabled{% endif %} required>
+                    </div> -->
+                    <div class="mb-3">
+                        <label for="debit">Debit:</label>
+                        <input type="text" class="form-control" step="0.01" min="0" id="debit" name="debit" value="{{ entry.recon_debit }}" {% if mode == "view" %}disabled{% endif %}>
+                    </div>
+                {% elif type == "bookAdjusting" %}
+                    <div class="mb-3">
+                        <label for="date">Date:</label>
+                        <input type="date" class="form-control" id="date" name="date" value="{{ entry.recon_date|date:'Y-m-d' }}" {% if mode == "view" %}disabled{% endif %} required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="name">Payee:</label>
+                        <input type="text" class="form-control" id="name" name="name" value="{{ entry.recon_name }}" {% if mode == "view" %}disabled{% endif %} required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="particulars">Particulars:</label>
+                        <input type="text" class="form-control" id="particulars" name="particulars" value="{{ entry.recon_particulars }}" {% if mode == "view" %}disabled{% endif %} required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="check">Check:</label>
+                        <input type="text" class="form-control" id="check" name="check" value="{{ entry.recon_check }}" {% if mode == "view" %}disabled{% endif %} required>
+                    </div>
+                    <!-- <div class="mb-3">
+                        <label for="reference">Reference:</label>
+                        <input type="text" class="form-control" id="reference" name="reference" value="{{ entry.recon_reference }}" {% if mode == "view" %}disabled{% endif %} required>
+                    </div> -->
+                    <div class="mb-3">
+                        <label for="debit">Debit:</label>
+                        <input type="text" class="form-control" step="0.01" min="0" id="debit" name="debit" value="{{ entry.recon_debit }}" {% if mode == "view" %}disabled{% endif %}>
+                    </div>
+                    <div class="mb-3">
+                        <label for="credit">Credit:</label>
+                        <input type="text" class="form-control" step="0.01" min="0" id="credit" name="credit" value="{{ entry.recon_credit }}" {% if mode == "view" %}disabled{% endif %}>
+                    </div>
+                {% elif type == "balance" %}
+                    <div class="mb-3">
+                        <label for="date">Date:</label>
+                        <input type="date" class="form-control" id="date" name="date" value="{{ entry.recon_date|date:'Y-m-d' }}" {% if mode == "view" %}disabled{% endif %} required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="debit">Debit:</label>
+                        <input type="text" class="form-control" step="0.01" min="0" id="debit" name="debit" value="{{ entry.recon_debit }}" {% if mode == "view" %}disabled{% endif %}>
+                    </div>
+                    <div class="mb-3">
+                        <label for="credit">Credit:</label>
+                        <input type="text" class="form-control" step="0.01" min="0" id="credit" name="credit" value="{{ entry.recon_credit }}" {% if mode == "view" %}disabled{% endif %}>
+                    </div>
+                {% elif type == "statement" %}
+                    <div class="mb-3">
+                        <label for="date">Date:</label>
+                        <input type="date" class="form-control" id="date" name="date" value="{{ entry.recon_date|date:'Y-m-d' }}" {% if mode == "view" %}disabled{% endif %} required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="particulars">Particulars:</label>
+                        <input type="text" class="form-control" id="particulars" name="particulars" value="{{ entry.recon_particulars }}" {% if mode == "view" %}disabled{% endif %} required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="other">Other Info:</label>
+                        <input type="text" class="form-control" id="other" name="other" value="{{ entry.recon_others }}" {% if mode == "view" %}disabled{% endif %}>
+                    </div>
+                    <div class="mb-3">
+                        <label for="check">Check/Deposit Number:</label>
+                        <input type="text" class="form-control" id="check" name="check" value="{{ entry.recon_check }}" {% if mode == "view" %}disabled{% endif %} required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="debit">Debit:</label>
+                        <input type="text" class="form-control" step="0.01" min="0" id="debit" name="debit" value="{{ entry.recon_debit }}" {% if mode == "view" %}disabled{% endif %}>
+                    </div>
+                    <div class="mb-3">
+                        <label for="credit">Credit:</label>
+                        <input type="text" class="form-control" step="0.01" min="0" id="credit" name="credit" value="{{ entry.recon_credit }}" {% if mode == "view" %}disabled{% endif %}>
+                    </div>
+                {% elif type == "bankDebit" %}
+                    <div class="mb-3">
+                        <label for="date">Date:</label>
+                        <input type="date" class="form-control" id="date" name="date" value="{{ entry.recon_date|date:'Y-m-d' }}" {% if mode == "view" %}disabled{% endif %} required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="particulars">Particulars:</label>
+                        <input type="text" class="form-control" id="particulars" name="particulars" value="{{ entry.recon_particulars }}" {% if mode == "view" %}disabled{% endif %} required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="debit">Debit:</label>
+                        <input type="text" class="form-control" step="0.01" min="0" id="debit" name="debit" value="{{ entry.recon_debit }}" {% if mode == "view" %}disabled{% endif %}>
+                    </div>
+                {% elif type == "bankCredit" %}
+                    <div class="mb-3">
+                        <label for="date">Date:</label>
+                        <input type="date" class="form-control" id="date" name="date" value="{{ entry.recon_date|date:'Y-m-d' }}" {% if mode == "view" %}disabled{% endif %} required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="particulars">Particulars:</label>
+                        <input type="text" class="form-control" id="particulars" name="particulars" value="{{ entry.recon_particulars }}" {% if mode == "view" %}disabled{% endif %} required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="credit">Credit:</label>
+                        <input type="text" class="form-control" step="0.01" min="0" id="credit" name="credit" value="{{ entry.recon_credit }}" {% if mode == "view" %}disabled{% endif %}>
+                    </div>
+                {% elif type == "bankAdjusting" %}
+                    <div class="mb-3">
+                        <label for="date">Date:</label>
+                        <input type="date" class="form-control" id="date" name="date" value="{{ entry.recon_date|date:'Y-m-d' }}" {% if mode == "view" %}disabled{% endif %} required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="particulars">Particulars:</label>
+                        <input type="text" class="form-control" id="particulars" name="particulars" value="{{ entry.recon_particulars }}" {% if mode == "view" %}disabled{% endif %} required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="debit">Debit:</label>
+                        <input type="text" class="form-control" step="0.01" min="0" id="debit" name="debit" value="{{ entry.recon_debit }}" {% if mode == "view" %}disabled{% endif %}>
+                    </div>
+                    <div class="mb-3">
+                        <label for="credit">Credit:</label>
+                        <input type="text" class="form-control" step="0.01" min="0" id="credit" name="credit" value="{{ entry.recon_credit }}" {% if mode == "view" %}disabled{% endif %}>
+                    </div>
+                {% elif type == "clear" %}
+                    <div class="mb-3">
+                        <label for="date_cleared">Date:</label>
+                        <input type="date" class="form-control" id="date_cleared" name="date_cleared" value="{{ entry.recon_date_cleared|date:'Y-m-d' }}" {% if mode == "view" %}disabled{% endif %}>
+                    </div>
+                {% elif type == "preparer" %}
+                    <div class="mb-3">
+                        <label for="date">Prepared Date:</label>
+                        <input type="date" class="form-control" id="date" name="date" value="{{ entry.recon_date|date:'Y-m-d' }}" {% if mode == "view" %}disabled{% endif %} required>
+                    </div>
+                {% endif %}
+                <div class="modal-footer">
+                    {% if mode == "add" %}
+                        {% if request.perm.bank_recon_add %}
+                        <button type="submit" class="btn btn-success" form="form" data-type="{{ type }}" data-cutoff="{{ cutoff }}" data-url="{% url modal_url %}" data-bank="{{ bank }}" data-new="new" onclick="save(this,event)" id="saveBtn">Save</button>
+                        {% endif %}
+                    {% elif mode == "view" %}
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>             
+                        {% if request.perm.bank_recon_edit %}
+                        <button type="button" class="btn btn-primary" data-token="{{ token }}" data-cutoff="{{ cutoff }}" data-type="{{ type }}" data-mode="edit" data-url="{% url modal_url %}" data-bank="{{ bank }}" onclick="oBtn(this)" id="updateBtn">Update</button>
+                        {% endif %}
+                    {% elif mode == "edit" %}
+                        <button type="button" class="btn btn-secondary" data-token="{{ token }}" data-cutoff="{{ cutoff }}" data-type="{{ type }}" data-mode="view" data-url="{% url modal_url %}" data-bank="{{ bank }}" onclick="oBtn(this)" id="cancelEdit">Cancel</button>
+                        {% if request.perm.bank_recon_edit %}
+                        <button type="submit" class="btn btn-success" data-token="{{ token }}" data-cutoff="{{ cutoff }}" data-type="{{ type }}" data-url="{% url modal_url %}" data-bank="{{ bank }}" onclick="save(this,event)" id="saveBtn">Save</button>
+                        {% endif %}
+                    {% endif %}
+                </div>
+            </form>
+        </div>
+    </div>
+</div>

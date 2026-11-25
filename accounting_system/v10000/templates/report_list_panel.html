@@ -1,0 +1,38 @@
+{% extends 'home.html' %}
+{% load static %}
+
+{% block content %}
+
+<div class="container-fluid my-4">
+  <h3 class="mb-3 pe-3">Printed Reports</h3>
+  <button class="btn btn-outline-primary btn-sm mb-3" data-type="" data-limit="none" data-url="{% url 'report_list' %}" onclick="addItem(this)">View More</button>   
+  <div class="card shadow-sm">
+    <div class="card-body p-0 overflow-auto" style="max-height: 65dvh; flex-direction: column;">
+      <table class="table table-sm table-hover mb-0">
+        <colgroup>
+            <col style="width:20%">
+            <col style="width:10%">
+            <col style="width:10%">
+            <col style="width:40%">
+            <col style="width:10%">
+            <col style="width:10%">
+        </colgroup>
+        <thead>
+          <tr>
+              <th>UUID</th>
+              <th>Date generated</th>
+              <th>Form type</th>
+              <th>Description</th>
+              <th>Created by</th>
+              <th></th>
+          </tr>
+        </thead>
+        <tbody id="tableBody">
+          {% include 'report_list_panel_list.html' %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+<div style="display:none"><div id="reportBody" data-token=""></div></div>
+{% endblock %}

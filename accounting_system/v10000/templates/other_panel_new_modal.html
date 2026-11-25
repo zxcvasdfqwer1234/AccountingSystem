@@ -1,0 +1,252 @@
+<div class="modal-dialog modal-xl modal-dialog-centered transaction">
+    <div class="modal-content">
+    <div class="modal-header">
+        <h5 id="userForm_label" class="modal-title">{{ modal_title }}</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+    </div>
+    <form id="form" data-account="{{ other_item.account_id }}">
+        {% csrf_token %}
+        <div class="modal-body modal-form-wrapper d-flex gap-3">
+            <div class="flex-fill">
+                <div class="row g-1 mb-1">
+                    <div class="col-12 col-md">
+                        <select id="_account" name="account" class="" {% if mode == 'view' %}disabled{% endif %} required title="Account">
+                        <option value="" disabled selected>Account{{account}}</option>
+                        {% for i in accounts %}
+                            <option value="{{ i.token }}" {% if not other_item %}{% if i.token == account.token %} selected {% endif %}{% else %}{% if i.token == other_item.account_id %}selected{% endif %}{% endif %} >{{ i.account_code }} {{ i.account_name }}</option>
+                        {% endfor %}
+                        </select>
+                    </div>
+                    <div class="col-12 col-md">
+                        <select id="sub_account" name="sub_account" class="" {% if mode == 'view' %}disabled{% endif %} title="Sub Account Category">
+                        <option value="" disabled selected>Sub Account Category</option>
+                        {% for i in sub_accounts %}
+                            <option value="{{ i.token }}" {% if i.token == other_item.sub_account_id %}selected{% endif %}>{{ i.sub_code }} {{ i.sub_name }}</option>
+                        {% endfor %}
+                        </select>
+                    </div>
+                    {% if other == "property_inv" or other == "property" or other == "bio" or other == "others" or other == "progress" %}
+                    <div class="col-12 col-md">
+                        <select id="_office" name="office" class="" {% if mode == 'view' %}disabled{% endif %} title="Responsible Office">
+                        <option value="" disabled selected>Office</option>
+                        {% for i in offices %}
+                            <option value="{{ i.token }}" {% if i.token == other_item.office_id %}selected{% endif %}>{{ i.office_code }} {{ i.office_name }}</option>
+                        {% endfor %}
+                        </select>
+                    </div>
+                    {% endif %}
+                </div>
+                <div class="row g-1 mb-1">
+                    {% if not other == "inventory" and not other == "subsidiary" %}
+                    <div class="col-12 col-md">
+                        <input type="date" id="date" name="date" class="form-control form-control-sm" value="{{ other_item.date|date:'Y-m-d' }}" {% if mode == 'view' %}readonly{% endif %} required title="Date Received">
+                    </div>
+                    {% endif %}
+                    <div class="col-12 col-md">
+                        <input type="text" id="code" name="code" class="form-control form-control-sm" value="{{ other_item.code }}" placeholder="ID" {% if mode == 'view' %}readonly{% endif %} required title="ID">
+                    </div>
+                    <div class="col-12 col-md">
+                        <input type="text" id="name" name="name" class="form-control form-control-sm" value="{{ other_item.name }}"  placeholder="Name" {% if mode == 'view' %}readonly{% endif %} required title="Name">
+                    </div>
+                    {% if other == "inventory" or other == "property_inv" or other == "property" or other == "intangible" or other == "bio" or other == "others" or other == "progress" %}
+                    <div class="col-12 col-md">
+                        <input type="text" id="number" name="number" class="form-control form-control-sm" value="{{ other_item.number }}" placeholder="Reference" {% if mode == 'view' %}readonly{% endif %} title="Reference">
+                    </div>
+                    {% endif %}
+                    <div class="col-12 col-md">
+                        <input type="text" id="accountable" name="accountable" class="form-control form-control-sm" value="{{ other_item.accountable }}" placeholder="Accountable" {% if mode == 'view' %}readonly{% endif %} title="Accountable">
+                    </div>
+                    {% if other == "inventory" or other == "property_inv" or other == "property" or other == "bio" or other == "others" or other == "progress" %}
+                    <div class="col-12 col-md">
+                        <input type="text" id="location" name="location" class="form-control form-control-sm" value="{{ other_item.location }}" placeholder="Location" {% if mode == 'view' %}readonly{% endif %} title="Item Location">
+                    </div>
+                    {% endif %}
+                    <div class="col-12 col-md">
+                        <input type="text" id="remarks" name="remarks" class="form-control form-control-sm" value="{{ other_item.remarks }}" placeholder="Remarks" {% if mode == 'view' %}readonly{% endif %} title="Remarks">
+                    </div>
+                </div>
+                <textarea class="form-control form-control-sm mb-2" id="description" name="description" placeholder="Description" style="height:50px; resize: vertical;" {% if mode == 'view' %}readonly{% endif %} title="Description">{{ other_item.description }}</textarea>
+                {% if other == "subsidiary" %}
+                <div class="row g-1 mb-1">
+                    <span>Subsidiary Information</span>
+                    <div class="col-12 col-md">
+                        <input type="text" id="info_address" name="info_address" class="form-control form-control-sm" value="{{ other_item.info_address }}" placeholder="Address" {% if mode == 'view' %}readonly{% endif %} title="Address">
+                    </div>
+                    <div class="col-12 col-md">
+                        <input type="text" id="info_contact" name="info_contact" class="form-control form-control-sm" value="{{ other_item.info_contact }}" placeholder="Contact" {% if mode == 'view' %}readonly{% endif %} title="Contact">
+                    </div>
+                    <div class="col-12 col-md">
+                        <input type="text" id="info_office" name="info_office" class="form-control form-control-sm" value="{{ other_item.info_office }}" placeholder="Office Name" {% if mode == 'view' %}readonly{% endif %} title="Office Nam">
+                    </div>
+                    <div class="col-12 col-md">
+                        <input type="text" id="info_business" name="info_business" class="form-control form-control-sm" value="{{ other_item.info_business }}" placeholder="Business Name" {% if mode == 'view' %}readonly{% endif %} title="Business Name">
+                    </div>
+                    <div class="col-12 col-md">
+                        <input type="text" id="info_tin" name="info_tin" class="form-control form-control-sm" value="{{ other_item.info_tin }}" placeholder="Tax Identification Number" {% if mode == 'view' %}readonly{% endif %} title="Tax Identification Number">
+                    </div>
+                </div>
+                {% elif other == "property_inv" or other == "property" or other == "progress" %}
+                <div class="row g-1 mb-1">
+                    <span>Land</span>
+                    <div class="col-12 col-md">
+                        <input type="text" id="property_land_lot" name="property_land_lot" class="form-control form-control-sm" value="{{ other_item.property_land_lot }}" placeholder="Lot Number" {% if mode == 'view' %}readonly{% endif %} title="Lot Number">
+                    </div>
+                    <div class="col-12 col-md">
+                        <input type="text" id="property_land_title" name="property_land_title" class="form-control form-control-sm" value="{{ other_item.property_land_title }}" placeholder="Land Title" {% if mode == 'view' %}readonly{% endif %} title="Land Title">
+                    </div>
+                    <div class="col-12 col-md">
+                        <input type="text" id="property_land_area" name="property_land_area" class="form-control form-control-sm" value="{{ other_item.property_land_area }}" placeholder="Land Area" {% if mode == 'view' %}readonly{% endif %} title="Land Area">
+                    </div>
+                    <div class="col-12 col-md">
+                        <input type="text" id="property_land_classification" name="property_land_classification" class="form-control form-control-sm" value="{{ other_item.property_land_classification }}" placeholder="Land Classification" {% if mode == 'view' %}readonly{% endif %} title="Land Classification">
+                    </div>
+                </div>
+                <textarea class="form-control form-control-sm mb-2" id="property_land_td" name="property_land_td" placeholder="Technical Description" style="height:50px; resize: vertical;" {% if mode == 'view' %}readonly{% endif %} title="Technical Description">{{ other_item.property_land_td }}</textarea>
+                <div class="row g-1 mb-1">
+                    <span>Building</span>
+                    <div class="col-12 col-md">
+                        <input type="text" id="property_bldg_made" name="property_bldg_made" class="form-control form-control-sm" value="{{ other_item.property_bldg_made }}" placeholder="Made" {% if mode == 'view' %}readonly{% endif %} title="Building Made">
+                    </div>
+                    <div class="col-12 col-md">
+                        <input type="text" id="property_bldg_floor" name="property_bldg_floor" class="form-control form-control-sm" value="{{ other_item.property_bldg_floor }}" placeholder="Floors" {% if mode == 'view' %}readonly{% endif %} title="Building Floors">
+                    </div>
+                    <div class="col-12 col-md">
+                        <input type="text" id="property_bldg_area" name="property_bldg_area" class="form-control form-control-sm" value="{{ other_item.property_bldg_area }}" placeholder="Area" {% if mode == 'view' %}readonly{% endif %} title="Building Area">
+                    </div>
+                </div>
+                <div class="row g-1 mb-1">
+                    <span>Road Networks</span>
+                    <div class="col-12 col-md">
+                        <input type="text" id="property_road_made" name="property_road_made" class="form-control form-control-sm" value="{{ other_item.property_road_made }}" placeholder="Made" {% if mode == 'view' %}readonly{% endif %} title="Road Made">
+                    </div>
+                    <div class="col-12 col-md">
+                        <input type="text" id="property_road_length" name="property_road_length" class="form-control form-control-sm" value="{{ other_item.property_road_length }}" placeholder="Length" {% if mode == 'view' %}readonly{% endif %} title="Road Length">
+                    </div>
+                    <div class="col-12 col-md">
+                        <input type="text" id="property_road_width" name="property_road_width" class="form-control form-control-sm" value="{{ other_item.property_road_width }}" placeholder="Width" {% if mode == 'view' %}readonly{% endif %} title="Road Wide">
+                    </div>
+                    <div class="col-12 col-md">
+                        <input type="text" id="property_road_thickness" name="property_road_thickness" class="form-control form-control-sm" value="{{ other_item.property_road_thickness }}" placeholder="Thickness" {% if mode == 'view' %}readonly{% endif %} title="Road Thickness">
+                    </div>
+                </div>
+                {% endif %}
+                {% if other == "inventory" %}
+
+                {% else %}
+                <div class="row g-1 mb-1">
+                    <span>Amortization / Depreciation</span>
+                    <div class="col-12 col-md">
+                        <select id="method" name="method" class="form-control form-control-sm"{% if mode == 'view' %}disabled{% endif %} title="Method of amortization/depreciation">
+                        <option value="" selected disabled>Method</option>
+                        {% for i in methods %}
+                            <option value="{{ i.type }}" {% if i.type == other_item.method %}selected{% endif %}>{{ i.label }}</option>
+                        {% endfor %}
+                        </select>
+                    </div>
+                    {% if other == "subsidiary" or other == "intangible" %}
+                    <div class="col-12 col-md">
+                    <select id="frequency" name="frequency" class="form-control form-control-sm"{% if mode == 'view' %}disabled{% endif %} title="Frequency of amortization/depreciation">
+                        <option value="" selected>Frequency</option>
+                        {% for i in frequencies %}
+                            <option value="{{ i.type }}" {% if i.type == other_item.frequency %}selected{% endif %}>{{ i.label }}</option>
+                        {% endfor %}
+                        </select>
+                    </div>
+                    {% endif %}
+                    <div class="col-12 col-md">
+                        <input type="date" id="date_started" name="date_started" class="form-control form-control-sm" value="{{ other_item.date_started|date:'Y-m-d' }}" {% if mode == 'view' %}readonly{% endif %} title="Date start of amortization/depreciation">
+                    </div>
+                    {% if other == "subsidiary" %}
+                    <div class="col-12 col-md">
+                        <input type="date" id="date_ended" name="date_ended" class="form-control form-control-sm" value="{{ other_item.date_ended|date:'Y-m-d' }}" {% if mode == 'view' %}readonly{% endif %} title="Maturity Date">
+                    </div>
+                    {% endif %}
+                    {% if not other == "subsidiary" %}
+                    <div class="col-12 col-md">
+                        <select id="life" name="life" class="form-control form-control-sm" {% if mode == 'view' %}disabled{% endif %} required title="Years">
+                          <option value="" disabled selected>Life</option>
+                          {% for i in life %}
+                            <option value="{{ i }}" {% if i == other_item.life %}selected{% endif %}>{{ i }}</option>
+                          {% endfor %}
+                        </select>
+                    </div>
+                    {% endif %}
+                    {% if other == "subsidiary" %}
+                    <div class="col-12 col-md">
+                        <input type="text" id="monthly" name="monthly" class="form-control form-control-sm" placeholder="Amount of Amortization per Schedule" value="{{ other_item.monthly }}" {% if mode == 'view' %}readonly{% endif %} title="Amount of Amortization per Schedule">
+                    </div>
+                    <div class="col-12 col-md">
+                        <input type="text" id="rate" name="rate" class="form-control form-control-sm" placeholder="Interest Rate" value="{{ other_item.rate }}" {% if mode == 'view' %}readonly{% endif %} title="Interest rate">
+                    </div>
+                    {% endif %}
+                    {% if other == "property_inv"  or other == "property" or other == "inventory" or other == "intangible" or other == "bio" or other == "others" %}
+                    <div class="col-12 col-md">
+                        <input type="text" id="salvage" name="salvage" class="form-control form-control-sm" placeholder="Salvage Value" value="{{ other_item.salvage }}" {% if mode == 'view' %}readonly{% endif %} title="Salvage Value">
+                    </div>
+                    {% endif %}
+                </div>
+                {% endif %}
+            </div>
+        </div>
+        <div class="modal-footer">
+            {% if mode == 'add' %}
+              {% if request.perm.subsidiary_add and other == "subsidiary" %}
+              <button type="submit" id="saveBtn" class="btn btn-success" form="form" data-url="{% url 'other_get' other %}" data-new="new" onclick="save(this,event)">Add</button>
+              {% elif request.perm.inventory_add and other == "inventory" %}
+              <button type="submit" id="saveBtn" class="btn btn-success" form="form" data-url="{% url 'other_get' other %}" data-new="new" onclick="save(this,event)">Add</button>
+              {% elif request.perm.property_inv_add and other == "property_inv" %}
+              <button type="submit" id="saveBtn" class="btn btn-success" form="form" data-url="{% url 'other_get' other %}" data-new="new" onclick="save(this,event)">Add</button>
+              {% elif request.perm.property_add and other == "property" %}
+              <button type="submit" id="saveBtn" class="btn btn-success" form="form" data-url="{% url 'other_get' other %}" data-new="new" onclick="save(this,event)">Add</button>
+              {% elif request.perm.intangible_add and other == "intangible" %}
+              <button type="submit" id="saveBtn" class="btn btn-success" form="form" data-url="{% url 'other_get' other %}" data-new="new" onclick="save(this,event)">Add</button>
+              {% elif request.perm.bio_add and other == "bio" %}
+              <button type="submit" id="saveBtn" class="btn btn-success" form="form" data-url="{% url 'other_get' other %}" data-new="new" onclick="save(this,event)">Add</button>
+              {% elif request.perm.orogress_add and other == "progress" %}
+              <button type="submit" id="saveBtn" class="btn btn-success" form="form" data-url="{% url 'other_get' other %}" data-new="new" onclick="save(this,event)">Add</button>
+              {% elif request.perm.others_add and other == "others" %}
+              <button type="submit" id="saveBtn" class="btn btn-success" form="form" data-url="{% url 'other_get' other %}" data-new="new" onclick="save(this,event)">Add</button>
+              {% endif %}
+            {% elif mode == 'view' %}
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                {% if request.perm.subsidiary_edit and other == "subsidiary" %}
+                <button type="button" id="updateBtn" class="btn btn-primary" data-token="{{ token }}" data-mode="edit" data-url="{% url 'other_get' other %}" onclick="oBtn(this)">Update</button>
+                {% elif request.perm.inventory_edit and other == "inventory" %}
+                <button type="button" id="updateBtn" class="btn btn-primary" data-token="{{ token }}" data-mode="edit" data-url="{% url 'other_get' other %}" onclick="oBtn(this)">Update</button>
+                {% elif request.perm.property_inv_edit and other == "property_inv" %}
+                <button type="button" id="updateBtn" class="btn btn-primary" data-token="{{ token }}" data-mode="edit" data-url="{% url 'other_get' other %}" onclick="oBtn(this)">Update</button>
+                {% elif request.perm.property_edit and other == "property" %}
+                <button type="button" id="updateBtn" class="btn btn-primary" data-token="{{ token }}" data-mode="edit" data-url="{% url 'other_get' other %}" onclick="oBtn(this)">Update</button>
+                {% elif request.perm.intangible_edit and other == "intangible" %}
+                <button type="button" id="updateBtn" class="btn btn-primary" data-token="{{ token }}" data-mode="edit" data-url="{% url 'other_get' other %}" onclick="oBtn(this)">Update</button>
+                {% elif request.perm.bio_edit and other == "bio" %}
+                <button type="button" id="updateBtn" class="btn btn-primary" data-token="{{ token }}" data-mode="edit" data-url="{% url 'other_get' other %}" onclick="oBtn(this)">Update</button>
+                {% elif request.perm.orogress_edit and other == "progress" %}
+                <button type="button" id="updateBtn" class="btn btn-primary" data-token="{{ token }}" data-mode="edit" data-url="{% url 'other_get' other %}" onclick="oBtn(this)">Update</button>
+                {% elif request.perm.others_edit and other == "others" %}
+                <button type="button" id="updateBtn" class="btn btn-primary" data-token="{{ token }}" data-mode="edit" data-url="{% url 'other_get' other %}" onclick="oBtn(this)">Update</button>
+                {% endif %}
+            {% elif mode == 'edit' %}
+                <button type="button" id="cancelEdit" class="btn btn-secondary" data-token="{{ token }}" data-mode="view" data-url="{% url 'other_get' other %}" onclick="oBtn(this)">Cancel</button>       
+                {% if request.perm.subsidiary_edit and other == "subsidiary" %}
+                <button type="submit" id="saveBtn" class="btn btn-success" data-token="{{ token }}" data-url="{% url 'other_get' other %}" onclick="save(this,event)">Save</button>
+                {% elif request.perm.inventory_edit and other == "inventory" %}
+                <button type="submit" id="saveBtn" class="btn btn-success" data-token="{{ token }}" data-url="{% url 'other_get' other %}" onclick="save(this,event)">Save</button>
+                {% elif request.perm.property_inv_edit and other == "property_inv" %}
+                <button type="submit" id="saveBtn" class="btn btn-success" data-token="{{ token }}" data-url="{% url 'other_get' other %}" onclick="save(this,event)">Save</button>
+                {% elif request.perm.property_edit and other == "property" %}
+                <button type="submit" id="saveBtn" class="btn btn-success" data-token="{{ token }}" data-url="{% url 'other_get' other %}" onclick="save(this,event)">Save</button>
+                {% elif request.perm.intangible_edit and other == "intangible" %}
+                <button type="submit" id="saveBtn" class="btn btn-success" data-token="{{ token }}" data-url="{% url 'other_get' other %}" onclick="save(this,event)">Save</button>
+                {% elif request.perm.bio_edit and other == "bio" %}
+                <button type="submit" id="saveBtn" class="btn btn-success" data-token="{{ token }}" data-url="{% url 'other_get' other %}" onclick="save(this,event)">Save</button>
+                {% elif request.perm.orogress_edit and other == "progress" %}
+                <button type="submit" id="saveBtn" class="btn btn-success" data-token="{{ token }}" data-url="{% url 'other_get' other %}" onclick="save(this,event)">Save</button>
+                {% elif request.perm.others_edit and other == "others" %}
+                <button type="submit" id="saveBtn" class="btn btn-success" data-token="{{ token }}" data-url="{% url 'other_get' other %}" onclick="save(this,event)">Save</button>
+                {% endif %}
+            {% endif %}
+        </div>
+    </form>
+    </div>
+</div>

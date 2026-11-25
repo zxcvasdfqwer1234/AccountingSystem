@@ -1,0 +1,101 @@
+   .admin-panel h1,
+   .admin-panel h5 {
+     color: var(--theme-heading);
+   }
+   
+   .admin-panel .card {
+     background: var(--theme-panel-bg);
+     color: var(--theme-text);
+     border: 1px solid var(--theme-panel-border);
+     backdrop-filter: blur(6px);
+   }
+   
+   .admin-panel .card-header {
+     background: rgba(0,0,0,.2);
+     border-bottom: 1px solid var(--theme-panel-border);
+   }
+   
+   .admin-panel .table {
+     color: var(--theme-text);
+   }
+   
+   .admin-panel .table thead th {
+     background: rgba(0,0,0,.25);
+     color: var(--theme-heading);
+     border-bottom: 1px solid var(--theme-panel-border);
+   }
+   
+   .admin-panel .table tbody tr:hover {
+     background: var(--theme-hover-bg);
+   }
+      
+   .admin-panel .btn-outline-danger,
+   .admin-panel .btn-outline-success,
+   .admin-panel .btn-outline-warning,
+   .admin-panel .btn-outline-info,
+   .admin-panel .btn-outline-secondary {
+     color: var(--theme-text);
+     border-color: var(--theme-panel-border);
+   }
+   
+   .admin-panel .btn-outline-danger:hover {
+     background: rgba(220,53,69,.25);
+   }
+   
+   .modal {
+     background: rgba(0,0,0,.6);
+   }
+   
+   .modal-content {
+     background: var(--theme-panel-bg);
+     color: var(--theme-text);
+     border: 1px solid var(--theme-panel-border);
+     backdrop-filter: blur(8px);
+   }
+   
+   .modal-wide {
+     width: max-content;
+     max-width: 90vw;
+   }
+   
+   .modal h2 {
+     color: var(--theme-heading);
+   }
+   
+   .modal input,
+   .modal select {
+     background: rgba(255,255,255,.12);
+     color: var(--theme-text);
+     border: 1px solid var(--theme-panel-border);
+   }
+   
+   .modal input::placeholder {
+     color: var(--theme-text-muted);
+   }
+   
+   .close-btn {
+     color: var(--theme-text-muted);
+   }
+   
+   .close-btn:hover {
+     color: var(--theme-heading);
+   }
+      
+   fieldset {
+     border: 1px solid var(--theme-panel-border);
+   }
+   
+   legend {
+     color: var(--theme-heading);
+   }
+   
+   fieldset label {
+     color: var(--theme-text);
+   }
+      
+   .submit-btn {
+     background: var(--theme-accent);
+     color: var(--theme-accent-contrast);
+     border: none;
+   }
+   

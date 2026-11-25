@@ -1,0 +1,103 @@
+<div class="modal-dialog modal-wide">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h5 id="group-label">{{ modal_title }}</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body">
+            <form id="form">
+                {% csrf_token %}
+                {% if type == "main" %}
+                    <div class="mb-3">
+                        <label for="name">Name:</label>
+                        <input type="text" class="form-control" id="name" name="name" value="{{ form.form_name }}" {% if mode == "view" %}disabled{% endif %} required>
+                    </div>
+                {% elif type == "category_main" %}
+                    <select class="form-select form-select-sm w-100 mb-3" id="category" name="category" {% if mode == "view" %}disabled{% endif %} {% if item %}disabled{% endif %} required>
+                        <option value="" selected disabled>Category Group</option>
+                        {% for i in groups %}
+                            <option value="{{ i.token }}" {% if i.token == form.form_category %} selected {% else %} {% if groups|length == 1 or i.token == form.form_category %}selected{% endif %} {% endif %}>{{ i.group_name }}</option>
+                        {% endfor %}
+                    </select>
+                    <div class="mb-3">
+                        <input type="text" class="form-control" id="name" name="name" value="{{ form.form_name }}" {% if mode == "view" %}disabled{% endif %} required placeholder="Category Name">
+                    </div>
+                {% elif type == "category_sub" %}
+                    <div class="mb-3">
+                        <select class="form-select form-select-sm w-100 mb-3" id="category" name="category" {% if mode == "view" %}disabled{% endif %} {% if item %}disabled{% endif %} required>
+                            <option value="" selected disabled>Category Group</option>
+                            {% for i in groups %}
+                                <option value="{{ i.token }}" {% if i.token == form.form_category %} selected {% else %} {% if groups|length == 1 or i.token == form.form_category %}selected{% endif %} {% endif %}>{{ i.group_name }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    {% if expand %}
+                    <div class="mb-3">
+                        <input class="form-check-input" type="checkbox" id="expand" name="expand" {% if form.form_expand %}checked{% endif %} {% if mode == "view" %}disabled{% endif %}>
+                        <label class="form-check-label" for="expand">Double Rule (Double ruling is for summation only)</label>
+                    </div>
+                    {% endif %}
+                    {% if name %}
+                    <div class="mb-3">
+                        <input type="text" class="form-control" id="name" name="name" value="{{ form.form_name }}" {% if mode == "view" %}disabled{% endif %} required placeholder="Category Name">
+                    </div>
+                    {% endif %}
+                {% elif type == "category" %}
+                    <select class="form-select form-select-sm w-100 mb-3" id="category" name="category" {% if mode == "view" %}disabled{% endif %} {% if item %}disabled{% endif %} required>
+                        <option value="" selected disabled>Category Group</option>
+                        {% for i in groups %}
+                            <option value="{{ i.token }}" {% if i.token == form.form_category %} selected {% else %} {% if groups|length == 1 or i.token == form.form_category %}selected{% endif %} {% endif %}>{% if i.group_code %}{{ i.group_code }} {% endif %}{{ i.group_name }}</option>
+                        {% endfor %}
+                    </select>
+                    {% if expand %}
+                    <div class="mb-3">
+                        <input class="form-check-input" type="checkbox" id="expand" name="expand" {% if form.form_expand %}checked{% endif %} {% if mode == "view" %}disabled{% endif %}>
+                        <label class="form-check-label" for="expand">Expand Group or Double Rule (Double ruling is for summation only)</label>
+                    </div>
+                    <div class="mb-3">
+                        <input type="text" class="form-control" id="note" name="note" value="{{ form.form_note }}" {% if mode == "view" %}disabled{% endif %} placeholder="Note">
+                    </div>
+                    {% endif %}
+                    {% if name %}
+                    <div class="mb-3">
+                        <input type="text" class="form-control" id="name" name="name" value="{{ form.form_name }}" {% if mode == "view" %}disabled{% endif %} required placeholder="Category Name">
+                    </div>
+                    {% endif %}
+                {% elif type == "group" %}
+                    <select class="form-select form-select-sm w-100 mb-3" id="category" name="category" {% if mode == "view" %}disabled{% endif %} {% if item %}disabled{% endif %} required>
+                        <option value="" selected disabled>Category Group</option>
+                        {% for i in groups %}
+                            <option value="{{ i.token }}" {% if i.token == form.form_group.token %} selected {% else %} {% if groups|length == 1 or i.token == form.form_group.token %}selected{% endif %} {% endif %}>{% if i.group_code %}{{ i.group_code }} {% endif %}{{ i.group_name }}</option>
+                        {% endfor %}
+                    </select>
+                    {% if expand %}
+                    <div class="mb-3">
+                        <input class="form-check-input" type="checkbox" id="expand" name="expand" {% if form.form_expand %}checked{% endif %} {% if mode == "view" %}disabled{% endif %}>
+                        <label class="form-check-label" for="expand">Expand Group</label>
+                    </div>
+                    <div class="mb-3">
+                        <input type="text" class="form-control" id="note" name="note" value="{{ form.form_note }}" {% if mode == "view" %}disabled{% endif %} placeholder="Note">
+                    </div>
+                    {% endif %}
+                {% endif %}
+                <div class="modal-footer">
+                    {% if mode == "add" %}
+                        {% if request.perm.form_add %}
+                        <button type="submit" class="btn btn-success" form="form" {% if parent_category == "group" %}data-type="group"{% else %}data-type="{{ type }}"{%endif %} data-period="{{ period }}" data-form="{{ parent }}" data-url="{% url modal_url %}"  data-new="new" onclick="save(this,event)" id="saveBtn">Save</button>
+                        {% endif %}
+                    {% elif mode == "view" %}
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>             
+                        {% if request.perm.form_edit %}
+                        <button type="button" class="btn btn-primary" data-token="{{ token }}" {% if parent_category == "group" %}data-type="group"{% else %}data-type="{{ type }}"{%endif %} data-form="{{ parent }}" data-mode="edit" data-url="{% url modal_url %}" onclick="oBtn(this)" id="updateBtn">Update</button>
+                        {% endif %}
+                    {% elif mode == "edit" %}
+                        <button type="button" class="btn btn-secondary" data-token="{{ token }}" {% if parent_category == "group" %}data-type="group"{% else %}data-type="{{ type }}"{%endif %} data-form="{{ parent }}" data-mode="view" data-url="{% url modal_url %}" onclick="oBtn(this)" id="cancelEdit">Cancel</button>
+                        {% if request.perm.form_edit %}
+                        <button type="submit" class="btn btn-success" data-token="{{ token }}" {% if parent_category == "group" %}data-type="group"{% else %}data-type="{{ type }}"{%endif %} data-form="{{ parent }}" data-url="{% url modal_url %}" onclick="save(this,event)" id="saveBtn">Save</button>
+                        {% endif %}
+                    {% endif %}
+                </div>
+            </form>
+        </div>
+    </div>
+</div>

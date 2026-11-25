@@ -1,0 +1,76 @@
+{% load humanize %}
+{% if not other == "tax" %}
+  {% for field in fieldItems %}
+    {% for item in field.data_list %}
+      {% if item.amortized %}
+        {% if not item.status == "disabled" %}
+        <tr class="{% if item.status == 'disabled' %}text-muted opacity-50{% endif %}" data-item="{{ item.token }}">
+            <td>
+              {% if item.status == 'disabled' %}<em>Inactive</em>{% endif %}<strong>({{ item.accountable }}) {{ item.code }} {{ item.name }} </strong> <em>{{ item.description }}</em>
+            </td>
+            <td class="text-center">
+              {% if item.total_months == 0 %}-{% else %}{{ item.total_months |floatformat:0|intcomma }}{% endif %}
+            </td>
+            <td class="text-center">
+              {% if item.elapsed == 0 %}-{% else %}{{ item.elapsed|floatformat:0|intcomma }}{% endif %}
+            </td>
+            <td class="fst-italic text-end">
+              {% if item.cost == 0 %}-{% else %}{{ item.cost|floatformat:2|intcomma }}{% endif %}
+            </td>
+            <td class="fst-italic text-end">
+              {% if item.salvage == 0 %}-{% else %}{{ item.salvage|floatformat:2|intcomma }}{% endif %}
+            </td>
+            <td class="fst-italic text-end">
+              {% if item.impairment == 0 %}-{% else %}{{ item.impairment|floatformat:2|intcomma }}{% endif %}
+            </td>
+            <td class="fst-italic text-end">
+              {% if item.depreciation == 0 %}-{% else %}{{ item.depreciation|floatformat:2|intcomma }}{% endif %}
+            </td>
+            <td class="fst-italic text-end">
+              {% if item.adjustment == 0 %}-{% else %}{{ item.adjustment|floatformat:2|intcomma }}{% endif %}
+            </td>
+            <td class="fst-italic text-end priorPeriod" data-amount="{{ item.prior_amortized }}">
+              {% if item.prior_amortized == 0 %}-{% else %}{{ item.prior_amortized|floatformat:2|intcomma }}{% endif %}
+            </td>
+            <td class="fst-italic text-end currentPeriod" data-amount="{{ item.current_amortized }}">
+              {% if item.current_amortized == 0 %}-{% else %}{{ item.current_amortized|floatformat:2|intcomma }}{% endif %}
+            </td>
+            <td class="text-center elapsedMonths" data-months="{{ item.elapsed_current }}">
+              {% if item.elapsed_current == 0 %}-{% else %}{{ item.elapsed_current|floatformat:0|intcomma }}{% endif %}
+            </td>
+        </tr>
+        {% endif %}
+      {% endif %}
+    {% empty %}
+      <tr>
+        <td colspan=11 class="text-center text-muted">No item</td>
+      </tr>
+    {% endfor %}
+    <tr id="depreciationTotal" data-prior="{{ prior_account.token }}" data-amount_prior="{{ field.prior_amortized }}" data-amount_current="{{ field.current_amortized }}">
+      <td colspan="3" class="fw-bold"> Total
+      </td>
+      <td class="fst-italic text-end">
+        {% if field.cost == 0 %}-{% else %}{{ field.cost|floatformat:2|intcomma }}{% endif %}
+      </td>
+      <td></td>
+      <td class="fst-italic text-end">
+        {% if field.impairment == 0 %}-{% else %}{{ field.impairment|floatformat:2|intcomma }}{% endif %}
+      </td>
+      <td class="fst-italic text-end">
+        {% if field.depreciation == 0 %}-{% else %}{{ field.depreciation|floatformat:2|intcomma }}{% endif %}
+      </td>
+      <td class="fst-italic text-end">
+        {% if field.adjustment == 0 %}-{% else %}{{ field.adjustment|floatformat:2|intcomma }}{% endif %}
+      </td>
+      <td class="fst-italic text-end priorPeriod">
+        {% if field.prior_amortized == 0 %}-{% else %}{{ field.prior_amortized|floatformat:2|intcomma }}{% endif %}
+      </td>
+      <td class="fst-italic text-end currentPeriod">
+        {% if field.current_amortized == 0 %}-{% else %}{{ field.current_amortized|floatformat:2|intcomma }}{% endif %}
+      </td>
+      <td></td>
+    </tr>
+  {% empty %}
+  <tr><td class="text-center text-muted" colspan="11">No account found.</td></tr>
+  {% endfor %}
+{% endif %}

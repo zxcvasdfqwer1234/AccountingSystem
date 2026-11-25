@@ -1,0 +1,146 @@
+{% load humanize %}
+{% if other == "tax" %}
+  {% for field in fieldItems %}
+  <tr class="row-selectable">
+    <td><input type="checkbox" id="{{ field.token }}" data-account="{{ field.token }}" data-control="summary" class="row-check"></td>
+    <td colspan="5" class="fw-bold">({{ field.tax_code }}) {{ field.tax_name }}</td>
+    <td class="fw-bold text-end">{% if field.balance == 0 %}-{% else %}{{ field.balance|floatformat:2|intcomma }}{% endif %}</td>
+    <td></td>
+  </tr>
+    {% for item in field.data_list %}
+      <tr class="row-selectable">
+          <td><input type="checkbox" id="{{ tax.token }}{{ item.entry_tax_name }}" data-account="{{ field.token }}" data-control="{{ item.entry_tax_name }}" class="row-check"></td>
+          <td colspan="5">{{ item.entry_tax_name }}</td>
+          <td class="fst-italic text-end">{% if item.balance == 0 %}-{% else %}{{ item.balance|floatformat:2|intcomma }}{% endif %}</td>
+          <td></td>
+      </tr>
+    {% empty %}
+      <tr>
+        <td colspan=8 class="text-center text-muted">No item</td>
+      </tr>
+    {% endfor %}
+  {% empty %}
+  <tr><td class="text-center text-muted" colspan="8">No account found.</td></tr>
+  {% endfor %}
+{% elif other == "accountable" %}
+  {% for field in fieldItems %}
+  <tr class="row-selectable">
+    <td><input type="checkbox" id="{{ field.token }}" data-account="{{ field.token }}" data-control="" class="row-check"></td>
+      <td colspan="6">{{ field.name }}</td>
+      <td></td>
+  </tr>
+  {% empty %}
+    <tr>
+      <td colspan=8 class="text-center text-muted">No item</td>
+    </tr>
+  {% endfor %}
+{% else %}
+  {% for field in fieldItems %}
+  <tr class="row-selectable">
+    <td><input type="checkbox" id="{{ field.token }}" data-account="{{ field.token }}" data-control="summary" class="row-check"></td>
+    <td colspan="2" class="fw-bold">({{ field.account_code }}) {{ field.account_name }}</td>
+    <td class="fw-bold text-end">{% if field.total == 0 %}-{% else %}{{ field.total|floatformat:2|intcomma }}{% endif %}</td>
+    <td class="fw-bold text-end">{% if field.accumulated == 0 %}-{% else %}{{ field.accumulated|floatformat:2|intcomma }}{% endif %}</td>
+    <td class="fw-bold text-end">{% if field.addition == 0 %}-{% else %}{{ field.addition|floatformat:2|intcomma }}{% endif %}</td>
+    <td class="fw-bold text-end">{% if field.balance == 0 %}-{% else %}{{ field.balance|floatformat:2|intcomma }}{% endif %}</td>
+    <td></td>
+  </tr>
+    {% for sub in field.sub_accounts_list %}
+    <tr class="row-selectable">
+      <td></td>
+      <td colspan="2" class="fw-bold ps-4"> ({{ sub.sub_code }}) {{ sub.sub_name }}</td>
+      <td class="fw-bold text-end"> {% if sub.total == 0 %} - {% else %} {{ sub.total|floatformat:2|intcomma }} {% endif %} </td>
+      <td class="fw-bold text-end"> {% if sub.accumulated == 0 %} - {% else %} {{ sub.accumulated|floatformat:2|intcomma }} {% endif %} </td>
+      <td class="fw-bold text-end"> {% if sub.addition == 0 %} - {% else %} {{ sub.addition|floatformat:2|intcomma }} {% endif %} </td>
+      <td class="fw-bold text-end"> {% if sub.balance == 0 %} - {% else %} {{ sub.balance|floatformat:2|intcomma }} {% endif %} </td>
+      <td></td>
+    </tr>
+      {% for item in sub.data_list %}
+          <tr class="{% if item.status == 'disabled' %}text-muted opacity-50{% endif %} row-selectable">
+              <td><input type="checkbox" id="{{ field.token }}{{ item.token }}" data-account="{{ field.token }}" data-control="{{ item.token }}" class="row-check"></td>
+              <td>{% if item.status == 'disabled' %}<em>Inactive</em>{% endif %} {{ item.code }} {{ item.name }}</td>
+              <td><em class="d-block">{{ item.description }}</em></td>
+              <td class="fst-italic text-end">{% if item.total == 0 %}-{% else %}{{ item.total|floatformat:2|intcomma }}{% endif %}</td>
+              <td class="fst-italic text-end">{% if item.accumulated == 0 %}-{% else %}{{ item.accumulated|floatformat:2|intcomma }}{% endif %}</td>
+              <td class="fst-italic text-end">{% if item.addition == 0 %}-{% else %}{{ item.addition|floatformat:2|intcomma }}{% endif %}</td>
+              <td class="fst-italic text-end">{% if item.balance == 0 %}-{% else %}{{ item.balance|floatformat:2|intcomma }}{% endif %}</td>
+              <td>
+                <div class="d-flex gap-1 btn-group btn-group-sm" role="group" style="overflow: visible;">   
+                  <button class="btn btn-outline-warning btn-sm" data-token="{{ item.token }}"  data-url="{% url 'other_get' other %}" onclick="viewItem(this)" title="View"><i class="fas fa-eye"></i></button>
+                  {% if request.perm.subsidiary_delete and other == "subsidiary" %}
+                  <button class="btn btn-outline-danger" data-token="{{ item.token }}" data-url="{% url 'other_delete' other %}" data-title="{{ item.name }}" data-message="Type the name to confirm deleting" data-note="This action cannot be undone." data-password="confirm" onclick="confirmInput(this)" title="Remove"><i class="fas fa-trash"></i></button>
+                  {% endif %}
+                  {% if request.perm.inventory_delete and other == "inventory" %}
+                  <button class="btn btn-outline-danger" data-token="{{ item.token }}" data-url="{% url 'other_delete' other %}" data-title="{{ item.name }}" data-message="Type the name to confirm deleting" data-note="This action cannot be undone." data-password="confirm" onclick="confirmInput(this)" title="Remove"><i class="fas fa-trash"></i></button>
+                  {% endif %}
+                  {% if request.perm.property_delete and other == "property" %}
+                  <button class="btn btn-outline-danger" data-token="{{ item.token }}" data-url="{% url 'other_delete' other %}" data-title="{{ item.name }}" data-message="Type the name to confirm deleting" data-note="This action cannot be undone." data-password="confirm" onclick="confirmInput(this)" title="Remove"><i class="fas fa-trash"></i></button>
+                  {% endif %}
+                  {% if request.perm.property_inv_delete and other == "property_inv" %}
+                  <button class="btn btn-outline-danger" data-token="{{ item.token }}" data-url="{% url 'other_delete' other %}" data-title="{{ item.name }}" data-message="Type the name to confirm deleting" data-note="This action cannot be undone." data-password="confirm" onclick="confirmInput(this)" title="Remove"><i class="fas fa-trash"></i></button>
+                  {% endif %}
+                  {% if request.perm.intangible_delete and other == "intangible" %}
+                  <button class="btn btn-outline-danger" data-token="{{ item.token }}" data-url="{% url 'other_delete' other %}" data-title="{{ item.name }}" data-message="Type the name to confirm deleting" data-note="This action cannot be undone." data-password="confirm" onclick="confirmInput(this)" title="Remove"><i class="fas fa-trash"></i></button>
+                  {% endif %}
+                  {% if request.perm.bio_delete and other == "bio" %}
+                  <button class="btn btn-outline-danger" data-token="{{ item.token }}" data-url="{% url 'other_delete' other %}" data-title="{{ item.name }}" data-message="Type the name to confirm deleting" data-note="This action cannot be undone." data-password="confirm" onclick="confirmInput(this)" title="Remove"><i class="fas fa-trash"></i></button>
+                  {% endif %}
+                  {% if request.perm.progress_delete and other == "progress" %}
+                  <button class="btn btn-outline-danger" data-token="{{ item.token }}" data-url="{% url 'other_delete' other %}" data-title="{{ item.name }}" data-message="Type the name to confirm deleting" data-note="This action cannot be undone." data-password="confirm" onclick="confirmInput(this)" title="Remove"><i class="fas fa-trash"></i></button>
+                  {% endif %}
+                  {% if request.perm.others_delete and other == "others" %}
+                  <button class="btn btn-outline-danger" data-token="{{ item.token }}" data-url="{% url 'other_delete' other %}" data-title="{{ item.name }}" data-message="Type the name to confirm deleting" data-note="This action cannot be undone." data-password="confirm" onclick="confirmInput(this)" title="Remove"><i class="fas fa-trash"></i></button>
+                  {% endif %}
+                </div>
+              </td>
+          </tr>
+      {% empty %}
+        <tr>
+          <td colspan=8 class="text-center text-muted">No item</td>
+        </tr>
+      {% endfor %}
+    {% endfor %}
+    {% for item in field.data_list %}
+      <tr class="{% if item.status == 'disabled' %}text-muted opacity-50{% endif %} row-selectable">
+          <td><input type="checkbox" id="{{ field.token }}{{ item.token }}" data-account="{{ field.token }}" data-control="{{ item.token }}" class="row-check"></td>
+          <td>{% if item.status == 'disabled' %}<em>Inactive</em>{% endif %} {{ item.code }} {{ item.name }}</td>
+          <td><em class="d-block">{{ item.description }}</em></td>
+          <td class="fst-italic text-end">{% if item.total == 0 %}-{% else %}{{ item.total|floatformat:2|intcomma }}{% endif %}</td>
+          <td class="fst-italic text-end">{% if item.accumulated == 0 %}-{% else %}{{ item.accumulated|floatformat:2|intcomma }}{% endif %}</td>
+          <td class="fst-italic text-end">{% if item.addition == 0 %}-{% else %}{{ item.addition|floatformat:2|intcomma }}{% endif %}</td>
+          <td class="fst-italic text-end">{% if item.balance == 0 %}-{% else %}{{ item.balance|floatformat:2|intcomma }}{% endif %}</td>
+          <td>
+            <div class="d-flex gap-1 btn-group btn-group-sm" role="group" style="overflow: visible;">   
+              <button class="btn btn-outline-warning btn-sm" data-token="{{ item.token }}"  data-url="{% url 'other_get' other %}" onclick="viewItem(this)" title="View"><i class="fas fa-eye"></i></button>
+              {% if request.perm.subsidiary_delete and other == "subsidiary" %}
+              <button class="btn btn-outline-danger" data-token="{{ item.token }}" data-url="{% url 'other_delete' other %}" data-title="{{ item.name }}" data-message="Type the name to confirm deleting" data-note="This action cannot be undone." data-password="confirm" onclick="confirmInput(this)" title="Remove"><i class="fas fa-trash"></i></button>
+              {% endif %}
+              {% if request.perm.inventory_delete and other == "inventory" %}
+              <button class="btn btn-outline-danger" data-token="{{ item.token }}" data-url="{% url 'other_delete' other %}" data-title="{{ item.name }}" data-message="Type the name to confirm deleting" data-note="This action cannot be undone." data-password="confirm" onclick="confirmInput(this)" title="Remove"><i class="fas fa-trash"></i></button>
+              {% endif %}
+              {% if request.perm.property_delete and other == "property" %}
+              <button class="btn btn-outline-danger" data-token="{{ item.token }}" data-url="{% url 'other_delete' other %}" data-title="{{ item.name }}" data-message="Type the name to confirm deleting" data-note="This action cannot be undone." data-password="confirm" onclick="confirmInput(this)" title="Remove"><i class="fas fa-trash"></i></button>
+              {% endif %}
+              {% if request.perm.property_inv_delete and other == "property_inv" %}
+              <button class="btn btn-outline-danger" data-token="{{ item.token }}" data-url="{% url 'other_delete' other %}" data-title="{{ item.name }}" data-message="Type the name to confirm deleting" data-note="This action cannot be undone." data-password="confirm" onclick="confirmInput(this)" title="Remove"><i class="fas fa-trash"></i></button>
+              {% endif %}
+              {% if request.perm.intangible_delete and other == "intangible" %}
+              <button class="btn btn-outline-danger" data-token="{{ item.token }}" data-url="{% url 'other_delete' other %}" data-title="{{ item.name }}" data-message="Type the name to confirm deleting" data-note="This action cannot be undone." data-password="confirm" onclick="confirmInput(this)" title="Remove"><i class="fas fa-trash"></i></button>
+              {% endif %}
+              {% if request.perm.bio_delete and other == "bio" %}
+              <button class="btn btn-outline-danger" data-token="{{ item.token }}" data-url="{% url 'other_delete' other %}" data-title="{{ item.name }}" data-message="Type the name to confirm deleting" data-note="This action cannot be undone." data-password="confirm" onclick="confirmInput(this)" title="Remove"><i class="fas fa-trash"></i></button>
+              {% endif %}
+              {% if request.perm.progress_delete and other == "progress" %}
+              <button class="btn btn-outline-danger" data-token="{{ item.token }}" data-url="{% url 'other_delete' other %}" data-title="{{ item.name }}" data-message="Type the name to confirm deleting" data-note="This action cannot be undone." data-password="confirm" onclick="confirmInput(this)" title="Remove"><i class="fas fa-trash"></i></button>
+              {% endif %}
+              {% if request.perm.others_delete and other == "others" %}
+              <button class="btn btn-outline-danger" data-token="{{ item.token }}" data-url="{% url 'other_delete' other %}" data-title="{{ item.name }}" data-message="Type the name to confirm deleting" data-note="This action cannot be undone." data-password="confirm" onclick="confirmInput(this)" title="Remove"><i class="fas fa-trash"></i></button>
+              {% endif %}
+            </div>
+          </td>
+      </tr>
+    {% endfor %}
+  {% empty %}
+  <tr><td class="text-center text-muted" colspan="8">No account found.</td></tr>
+  {% endfor %}
+{% endif %}

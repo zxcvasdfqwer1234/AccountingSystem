@@ -1,0 +1,51 @@
+<div class="modal-dialog modal-xl modal-dialog-centered">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h3 id="userForm_label" class="modal-title">{{ modal_title }}</h3>
+            <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        </div>
+        <form id="form">
+            {% csrf_token %}
+            <div class="modal-body modal-form-wrapper d-flex gap-3">
+            <div class="modal-left flex-fill">
+                <input type="text" id="username" name="username" class="form-control mb-2" title="Username" value="{{ profile.user.username|default:'' }}" placeholder="Username" {% if mode == 'view' or mode == 'edit' %}disabled{% endif %} required>
+                <input type="text" id="fullname" name="fullname" class="form-control mb-2" title="Name" value="{{ profile.fullname|default:'' }}" placeholder="Name" {% if mode == 'view' %}disabled{% endif %} required>
+                <input type="text" id="position" name="position" class="form-control mb-2" title="Position" value="{{ profile.position|default:'' }}" placeholder="Position" {% if mode == 'view' %}disabled{% endif %} required>
+                <input type="text" id="office" name="office" class="form-control mb-2" title="Office" value="{{ profile.office|default:'' }}" placeholder="Office" {% if mode == 'view' %}disabled{% endif %} required>
+            </div>
+            <div class="modal-right flex-fill">
+                <fieldset id="permissions" class="overflow-auto p-3" style="max-height: 300px;" {% if mode == 'view' %}disabled{% endif %}>
+                    {% if profile.user.superuser %}
+                    <p class="text-muted">Account is superuser</p>
+                    {% else %}
+                        <legend>Permissions</legend>
+                        {% for permission in permissions %}
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" name="permissions" value="{{ permission.type }}" {% if permission.type in permitted %}checked{% endif %} {% if mode == 'view' or not request.perm.user_permission %}disabled{% endif %}>
+                                <label class="form-check-label">{{ permission.label }}</label>
+                            </div>
+                        {% empty %}
+                            <p class="text-muted">No permissions assigned.</p>
+                        {% endfor %}
+                    {% endif %}
+                </fieldset>
+            </div>
+            </div>
+            <div class="modal-footer">
+                {% if mode == 'add' %}
+                    <button type="submit" class="btn btn-success" form="form" data-url="{% url 'admin_get' %}" data-new="new" onclick="save(this,event)" id="saveBtn">Add User</button>
+                {% elif mode == 'view' %}
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button> 
+                    {% if request.perm.user_edit %}            
+                    <button type="button" class="btn btn-primary" data-token="{{ token }}" data-mode="edit" data-url="{% url 'admin_get' %}" onclick="oBtn(this)" id="updateBtn">Update</button>
+                    {% endif %}
+                {% elif mode == 'edit' %}
+                    <button type="button" class="btn btn-secondary" data-token="{{ token }}" data-mode="view" data-url="{% url 'admin_get' %}" onclick="oBtn(this)" id="cancelEdit">Cancel</button>
+                    {% if request.perm.user_edit %}            
+                    <button type="submit" class="btn btn-success" data-token="{{ token }}" data-url="{% url 'admin_get' %}" onclick="save(this,event)" id="saveBtn">Save</button>
+                    {% endif %}
+                {% endif %}
+            </div>
+        </form>
+    </div>
+</div>

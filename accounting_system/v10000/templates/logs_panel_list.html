@@ -1,0 +1,58 @@
+
+{% for log in logs %}
+  <tr>
+      <td>{{ log.log_date }}</td>
+      <td>{{ log.log_label }}</td>
+      <td>{{ log.log_description }}</td>
+      <td>
+        {% if log.log_model == "journals" %}
+        <div class="btn-group btn-group-sm float-end"  role="group">
+          {% if log.log_type == "new" %}
+          <button type="button" class="btn btn-sm btn-outline-secondary" data-url="{% url 'logs_form' %}" data-type="new" data-token="{{ log.token }}" data-title="{{ log.log_label }}" data-message="{{ log.log_description }}" data-note="{{ log.log_date }}" onclick="viewLog(this)">New</button>
+          {% elif log.log_type == "update" %}
+          <button type="button" class="btn btn-sm btn-outline-secondary" data-url="{% url 'logs_form' %}" data-type="new" data-token="{{ log.token }}" data-title="{{ log.log_label }}" data-message="{{ log.log_description }}" data-note="{{ log.log_date }}" onclick="viewLog(this)">Updated</button>
+          <button type="button" class="btn btn-sm btn-outline-secondary" data-url="{% url 'logs_form' %}" data-type="old" data-token="{{ log.token }}" data-title="{{ log.log_label }}" data-message="{{ log.log_description }}" data-note="{{ log.log_date }}" onclick="viewLog(this)">Previous</button>
+          {% elif log.log_type == "delete" %}
+          <button type="button" class="btn btn-sm btn-outline-secondary" data-url="{% url 'logs_form' %}" data-type="old" data-token="{{ log.token }}" data-title="{{ log.log_label }}" data-message="{{ log.log_description }}" data-note="{{ log.log_date }}" onclick="viewLog(this)">View</button>
+          {% endif %}
+        </div>
+        {% elif log.log_model == "cashflows" or log.log_model == "groups" or log.log_model == "accounts" or log.log_model == "sub_accounts" or log.log_model == "budgets" or log.log_model == "bank" or log.log_model == "fund" or log.log_model == "cutoff" or log.log_model == "office" or log.log_model == "tax" or log.log_model == "transaction" or log.log_model == "document" or log.log_model == "subsidiary" or log.log_model == "inventory" or log.log_model == "property_inv" or log.log_model == "property" or log.log_model == "intangible" or log.log_model == "bio" or log.log_model == "progress" or log.log_model == "others" or log.log_model == "receipts" or log.log_model == "cashflow_entries"  or log.log_model == "budget_entries" or log.log_model == "attachment_entries" %}
+        <div class="btn-group btn-group-sm float-end"  role="group">
+          <button type="button" class="btn btn-sm btn-outline-secondary" data-url="" onclick="" data-bs-toggle="dropdown" data-bs-auto-close="outside" id="{{ log.token }}">View</button>
+          <div class="dropdown-menu shadow-sm p-3" id="{{ log.token }}" style="width: 1000px; height: 300px; overflow: auto;">
+            {% if log.log_type == "add" %}
+            <pre class="json-display">{{ log.log_old_field }}</pre>      
+            {% elif log.log_type == "update" %}
+            <div class="row">
+              <div class="col-6">
+                <h6>Update</h6>
+                <pre class="json-display">{{ log.log_new_field }}</pre>
+              </div>
+              <div class="col-6">
+                <h6>Previous</h6>
+                <pre class="json-display">{{ log.log_old_field }}</pre>  
+              </div>
+            </div>
+            {% elif log.log_type == "delete" %}
+            <pre class="json-display">{{ log.log_old_field }}</pre>  
+            {% endif %}
+          </div>
+        </div>
+        {% elif log.log_type == "profile" or log.log_type == "settings" %}
+        {% elif log.log_type == "storage" %}
+        {% elif log.log_type == "entity" %}
+        {% elif log.log_type == "permission" %}
+        {% elif log.log_type == "settings" %}
+        {% else %}
+        <div>
+          
+        </div>
+        {% endif %}
+      </td>
+      <td>{{ log.log_user.fullname }}</td>
+  </tr>
+{% empty %}
+  <tr>
+      <td colspan="6" class="text-center text-muted">No Logs</td>
+  </tr>
+{% endfor %}

@@ -1,0 +1,211 @@
+{% extends 'home.html' %}
+{% load static %}
+
+{% block content %}
+<div class="container-fluid main-container transaction" id="itemContainer">
+  <div class="row h-100 g-2">
+    <div class="card h-auto">
+      <div class="card-body d-flex flex-column">
+        <div class="d-flex justify-content-between align-items-center" style="max-width: 100%; overflow-x:auto; overflow-y:hidden; flex-wrap:nowrap;">
+          <h3 class="mb-0 flex-shrink-0 pe-3">{{ title }}</h3>
+        </div>
+      </div>
+    </div>
+    <div class="card h-100">
+      <div class="card-body d-flex flex-column">
+        <div class="row h-100 g-2">
+          <div class="col-12 col-md-3">
+            <div class="row mb-3">
+              <div class="col-sm-12 d-flex justify-content-start gap-1">
+                <button type="button" class="btn btn-sm btn-outline-warning" data-url="{% url 'report_view' report %}" id="loadReport" onclick="triggerLoadReport()">Load Report</button>
+                <button type="button" class="btn btn-sm btn-outline-secondary" data-url="{% url report_url %}" data-type="{{ report }}" data-token="" data-title="{{ title }}" data-message="{{ report_message }}" data-note="" id="printReport" onclick="triggerPrintReport(this)">Print</button>
+                <button class="btn btn-sm btn-outline-secondary" onclick="toggleReportDetails()" id="toggleReport"><i class="fas fa-eye"></i></button>
+                <button class="btn btn-outline-secondary btn-sm" onclick="reloadResult()"><i class="fas fa-refresh"></i></button>
+                {% if report == "position" or report == "performance" or report == "equity" or report == "notes" %}
+                {% if request.perm.form_add %}
+                <button class="btn btn-outline-primary btn-sm" data-url="{% url 'form_view' %}" onclick="window.location.href=this.dataset.url">Form</button>
+                {% endif %}
+                {% endif %}
+              </div>
+            </div>
+            <div class="card-body" style="height: 65dvh;"  id="tableBody" data-token="{{ random_token }}" data-journal="{% url 'report_journal' report %}" data-type="{{ report }}">
+              <div class="overflow-y pe-2 mb-2" style="max-height: 60dvh; height:100%; overflow-x: hidden;">
+                <div class="row mb-2 pe-2">
+                  <div class="col-sm-12">
+                    <label class="form-check-label fw-bold">Report Details</label>
+                  </div>
+                </div>
+                {% if report == "position" or report == "performance" or report == "equity" %}
+                <div class="row mb-2 mt-2 pe-2">
+                  <label for="forms" class="col-sm-5 col-form-label">Forms</label>
+                  <div class="col-sm-7">
+                    <select class="form-select form-select-sm report-item" id="forms">
+                      {% for f in forms %}
+                        <option value="{{ f.token }}">{{ f.form_name }}</option>
+                      {% endfor %}
+                    </select>
+                  </div>
+                </div>
+                {% endif %}
+                {% if report == "performance" or report == "tb" or report == "cashflow" %}
+                <div class="row mb-2 mt-2 pe-2">
+                  <label for="cutoffs" class="col-sm-5 col-form-label">Cutoff</label>
+                  <div class="col-sm-7">
+                    <select class="form-select form-select-sm report-item" id="cutoffs">
+                      {% for c in cutoffs %}
+                        <option value="{{ c.token }}">{{ c.date_display }}</option>
+                      {% endfor %}
+                    </select>
+                  </div>
+                </div>
+                {% else %}
+                <div class="row mb-2 mt-2 pe-2">
+                <label for="periods" class="col-sm-5 col-form-label">Period</label>
+                  <div class="col-sm-7">
+                    <select class="form-select form-select-sm report-item" id="periods">
+                      {% for p in periods %}
+                        <option value="{{ p.year }}">{{ p.year }}</option>
+                      {% endfor %}
+                    </select>
+                  </div>
+                </div>
+                {% endif %}
+          
+                <div class="row mb-2 pe-2">
+                  <label for="funds" class="col-sm-5 col-form-label">Fund</label>
+                  <div class="col-sm-7">
+                    <select class="form-select form-select-sm report-item" id="funds" data-url="">
+                      <option value="" selected>Select Fund</option>
+                      {% for i in funds %}
+                        <option value="{{ i.token }}">{{ i.fund_code }} {{ i.fund_name }}</option>
+                      {% endfor %}
+                    </select>
+                  </div>
+                </div>
+                {% if report == "performance" or report == "tb" or report == "cashflow" %}
+                <div class="row mb-2 pe-2">
+                  <label for="specials" class="col-sm-5 col-form-label">Special Account</label>
+                  <div class="col-sm-7">
+                    <select class="form-select form-select-sm report-item" id="specials" data-url="">
+                      <option value="" selected>Select Special Account</option>
+                      {% for i in specials %}
+                        <option value="{{ i.token }}">{{ i.special_code }} {{ i.special_name }}</option>
+                      {% endfor %}
+                    </select>
+                  </div>
+                </div>
+                {% endif %}
+                <div class="row mb-2 pe-2">
+                  <div class="col-sm-9">
+                    <label class="form-check-label" for="unapproved">Include unapproved journals</label>
+                  </div>
+                  <div class="col-sm-3">
+                    <input class="form-check-input report-item" type="checkbox" id="unapproved">
+                  </div>
+                </div>
+                {% if report == "tb" %}
+                  <div class="row mb-2 pe-2">
+                    <div class="col-sm-9">
+                      <label class="form-check-label" for="zeroes">Unused accounts</label>
+                    </div>
+                    <div class="col-sm-3">
+                      <input class="form-check-input report-item" type="checkbox" id="zeroes">
+                    </div>
+                  </div>
+
+                  <div class="row mb-2 pe-2">
+                    <div class="col-sm-9">
+                      <label class="form-check-label" for="expands">Expand bank and tax accounts</label>
+                    </div>
+                    <div class="col-sm-3">
+                      <input class="form-check-input report-item" type="checkbox" id="expands">
+                    </div>
+                  </div>
+                  
+                  <div class="row mb-2 pe-2">
+                    <div class="col-sm-9">
+                      <label class="form-check-label" for="closings">Post Closing</label>
+                    </div>
+                    <div class="col-sm-3">
+                      <input class="form-check-input report-item" type="checkbox" id="closings">
+                    </div>
+                  </div>
+                {% endif %}               
+
+                {% if report == "performance" %}
+                    <div class="row mb-2">
+                      <div class="col-sm-5">
+                        <label class="form-check-label" for="performance">Header</label>
+                      </div>
+                      <div class="col-sm-7">
+                        <input class="form-control form-control-sm report-item report-display" type="text" id="performance" placeholder="{{ main.performance }}">
+                      </div>
+                    </div>
+    
+                    <div class="row mb-2">
+                      <div class="col-sm-5">
+                        <label class="form-check-label" for="performance_prefix">Date prefix</label>
+                      </div>
+                      <div class="col-sm-7">
+                        <input class="form-control form-control-sm report-item report-display" type="text" id="performance_prefix" placeholder="{{ main.performance_prefix }}">
+                      </div>
+                    </div>
+                {% elif report == "tb" %}
+                  <div class="row mb-2">
+                    <div class="col-sm-5">
+                      <label class="form-check-label" for="tb">Header</label>
+                    </div>
+                    <div class="col-sm-7">
+                      <input class="form-control form-control-sm report-item report-display" type="text" id="tb" placeholder="{{ main.tb }}">
+                    </div>
+                  </div>
+
+                  <div class="row mb-2">
+                    <div class="col-sm-5">
+                      <label class="form-check-label" for="tb_prefix">Date prefix</label>
+                    </div>
+                    <div class="col-sm-7">
+                      <input class="form-control form-control-sm report-item report-display" type="text" id="tb_prefix" placeholder="{{ main.tb_prefix }}">
+                    </div>
+                  </div>
+                {% elif report == "cashflow" %}
+                  <div class="row mb-2">
+                    <div class="col-sm-5">
+                      <label class="form-check-label" for="cashflow">Header</label>
+                    </div>
+                    <div class="col-sm-7">
+                      <input class="form-control form-control-sm report-item report-display" type="text" id="cashflow" placeholder="{{ main.cashflow }}">
+                    </div>
+                  </div>
+
+                  <div class="row mb-2">
+                    <div class="col-sm-5">
+                      <label class="form-check-label" for="cashflow_prefix">Date prefix</label>
+                    </div>
+                    <div class="col-sm-7">
+                      <input class="form-control form-control-sm report-item report-display" type="text" id="cashflow_prefix" placeholder="{{ main.cashflow_prefix }}">
+                    </div>
+                  </div>
+                {% endif %}
+              </div>
+            </div>
+          </div>
+          <div class="col-12 col-md-9">
+            <div class="card h-100">
+              <div class="card-body d-flex flex-column" style="max-height: 70dvh;">
+                <div class="table-responsive flex-grow-1 overflow-auto" id="selectBody">
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<div style="display:none"><div id="reportBody"></div></div>
+
+<script id="transaction-data" data-journal="" data-mode="{{ mode }}" data-type="{{ report }}" data-item="{{ token }}" type="application/json"></script>
+<script src="{% static 'js/report_panel.js' %}"></script>
+
+{% endblock %}

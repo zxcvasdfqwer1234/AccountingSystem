@@ -1,0 +1,96 @@
+<div class="modal-dialog modal-lg">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h5 class="modal-title">{{ modal_title }}</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body">
+            <form id="form">
+                {% csrf_token %}
+                <div class="mb-3"> 
+                    <label for="group">Account Group</label> 
+                    <select class="form-select" id="group" name="group" data-url="{% url 'account_cat' %}" onchange="changeGroup(this)" {% if mode == "view" %}disabled{% endif %} {% if exist %} disabled {% endif %} required>
+                        <option value="">— Select Group —</option>
+                        {% for group in groups %}
+                            <option value="{{ group.token }}" {% if group.token == account_group %} selected {% endif %}>
+                                {{ group.group_code }} - {{ group.group_name }}
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="mb-3" id="holder_class"></div>
+                <div class="mb-3">
+                    <label for="code">Account Code</label> 
+                    <input type="text" class="form-control" id="code" name="code" value="{{ account.account_code }}" data-url="{% url 'account_code' %}" oninput="checkCode(this)" {% if mode == "view" %}disabled{% endif %} required> 
+                </div>
+                <div class="mb-3"> 
+                    <label for="code_alt">Alternate Code</label> 
+                    <input type="text" class="form-control" id="code_alt" name="code_alt" value="{{ account.account_code_alt }}" {% if mode == "view" %}disabled{% endif %}> 
+                </div>
+                <div class="mb-3">
+                    <label for="name">Account Name</label>
+                    <input type="text" class="form-control" id="name" name="name" value="{{ account.account_name }}" title="Account Name" {% if mode == "view" %}disabled{% endif %} required>
+                </div>
+                <div class="mb-3"> 
+                    <label for="description">Account Description</label> 
+                    <input type="text" class="form-control" id="description" name="description" value="{{ account.account_description }}" {% if mode == "view" %}disabled{% endif %}> 
+                </div>
+                <div class="mb-3"> 
+                    <label for="cashflow">Account Cashflow</label> 
+                    <select class="form-select" id="cashflow" name="cashflow" {% if mode == "view" %}disabled{% endif %}>
+                        <option value="">— Select Cashflow —</option>
+                        {% for cashflow in cashflows %}
+                            <option value="{{ cashflow.token }}" {% if cashflow.token == account_cashflow %} selected {% endif %}>
+                                {{ cashflow.cashflow_code }} - {{ cashflow.cashflow_name }}
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="mb-3" id="holder_type" >
+                    {% if not oci %}
+                    <label for="type">Account Type</label> 
+                    <select class="form-select" id="type_" name="type_" data-url="{% url 'account_par' %}" onchange="changeType(this)" {% if mode == "view" %}disabled{% endif %} {% if exist %} disabled {% endif %} required>
+                        <option value="">— Select Type —</option>
+                        {% for t in type_list %} 
+                        <option value="{{ t.token }}" data-group="{{ t.group }}" {% if t.token == account_type %} selected {% endif %} {% if t.void %}disabled{% endif %}>{{ t.label }}</option>
+                        {% endfor %} 
+                    </select>
+                    {% endif %}
+                </div>
+                <div class="mb-3" id="holder_parent" >
+                    {% if oci or parent %}
+                    <label for="parent">Parent Account</label> 
+                    <select class="form-select" id="parent" name="parent" {% if mode == "view" %}disabled{% endif %} {% if exist %} disabled {% endif %} required>
+                        <option value="">— Select Parent Account —</option>
+                        {% for t in parent_list %} 
+                        <option value="{{ t.token }}" {% if t.token == account_parent %} selected {% endif %} {% if t.void %}disabled{% endif %}>{{ t.account_code }} - {{ t.account_name }}</option>
+                        {% endfor %} 
+                    </select>
+                    {% endif %}
+                </div>
+                {% if exist and mode != "view" %}
+                <div class="alert alert-warning mb-3" id="holder_close" {% if mode == "view" %}disabled{% endif %}>
+                    <span>Cannot update account group and type if account is being referenced.</span>
+                </div>
+                {% endif %}
+                <div class="modal-footer">
+                    {% if mode == "add" %}
+                        {% if request.perm.account_add %}
+                        <button type="submit" id="saveBtn" class="btn btn-success" form="form" data-url="{% url 'account_get' %}" data-new="new" onclick="save(this,event)">Save Account</button>
+                        {% endif %}
+                    {% elif mode == "view" %}
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>             
+                        {% if request.perm.account_edit %}
+                        <button type="button" class="btn btn-primary" data-token="{{ token }}" data-mode="edit" data-url="{% url 'account_get' %}" onclick="oBtn(this)" id="updateBtn">Update</button>
+                        {% endif %}
+                    {% elif mode == "edit" %}
+                        {% if request.perm.account_edit %}
+                        <button type="button" class="btn btn-secondary" data-token="{{ token }}" data-mode="view" data-url="{% url 'account_get' %}" onclick="oBtn(this)" id="cancelEdit">Cancel</button>
+                        <button type="submit" id="saveBtn" class="btn btn-success" data-token="{{ token }}" data-url="{% url 'account_get' %}" onclick="save(this,event)">Save</button>
+                        {% endif %}
+                    {% endif %}
+                </div>
+            </form>
+        </div>
+    </div>
+</div>

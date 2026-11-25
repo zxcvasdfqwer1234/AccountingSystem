@@ -1,0 +1,139 @@
+
+{% if report == "report" %}
+<div class="d-flex justify-content-end gap-2 flex-nowrap flex-shrink-0" style="white-space:nowrap;">
+    <button type="button" class="btn btn-sm btn-outline-secondary" data-url="{% url 'report_print' %}" data-type="journal" data-token="" data-title="" data-message="Confirm printing of journal?" data-note="" id="printReport" onclick="triggerPrintReport(this)">Print</button>
+    <button type="button" class="btn btn-sm btn-outline-warning" data-url="{% url 'report_view' 'journal' %}" id="loadReport" onclick="triggerLoadReport()">Load Journals</button>
+
+    <select class="form-select form-select-sm report-item" id="types" data-url="">
+        <option value="" disabled selected>Select Journal Type</option>
+        {% for i in books %}
+        <option value="{{ i.token }}">{{ i.label }}</option>
+        {% endfor %}
+    </select>
+    <select class="form-select form-select-sm report-item" id="cutoffs">
+        <option value="" disabled selected>Select Cutoff</option>
+        {% for c in cutoffs %}
+        <option value="{{ c.token }}">{{ c.date_display }}</option>
+        {% endfor %}
+    </select>
+    <select class="form-select form-select-sm report-item" id="funds" data-url="">
+        <option value="" disabled selected>Select Fund</option>
+        {% for i in funds %}
+        <option value="{{ i.token }}">{{ i.fund_code }} {{ i.fund_name }}</option>
+        {% endfor %}
+    </select>
+    <div class="pe-3">
+      <input class="form-check-input me-1" type="checkbox" id="unapproved">
+      <label class="form-check-label mb-0" for="unapproved">Include unapproved</label>
+    </div>
+    <button type="button" class="btn btn-outline-secondary btn-sm" data-url="{% url 'settings_report' %}" onclick="viewSettings(this)"><i class="fas fa-cog"></i></button>
+    <button type="button" class="btn btn-outline-secondary btn-sm" onclick="loadPrintReport('list')"><i class="fas fa-list"></i></button>
+</div>
+{% else %}
+<div class="d-flex justify-content-end gap-2 flex-nowrap flex-shrink-0" style="white-space:nowrap;">
+  <div id="pagination_block">
+      {% include "transaction_panel_page.html" %}
+  </div>
+  <div class="btn-group btn-group-sm" role="group">
+    <button type="button" class="btn btn-outline-secondary {% if page_size == 20 %}active{% endif %}" data-size="20">20</button>
+    <button type="button" class="btn btn-outline-secondary {% if page_size == 50 %}active{% endif %}" data-size="50">50</button>
+    <button type="button" class="btn btn-outline-secondary {% if page_size == 75 %}active{% endif %}" data-size="75">75</button>
+    <button type="button" class="btn btn-outline-secondary {% if page_size == 100 %}active{% endif %}" data-size="100">100</button>
+    <button type="button" class="btn btn-outline-secondary {% if page_size == 1000 %}active{% endif %}" data-size="1000">1000</button>
+  </div>
+  {% if forApproval > 0 %}
+  <button type="button" data-type="unapproved" class="btn btn-warning btn-sm" onclick="viewJournal(this)"><span>For Approval:</span> {{ forApproval }}</button>
+  {% endif %}
+  {% if request.perm.journal_view %}
+  <button type="button" data-type="latest" class="btn btn-outline-warning btn-sm" onclick="viewJournal(this)">Lastest entries</button>
+  {% endif %}
+  <button class="btn btn-outline-secondary btn-sm"
+          data-bs-toggle="dropdown"
+          data-bs-auto-close="outside"
+          id="filter">
+      <i class="fas fa-filter"></i>
+  </button>
+  <ul class="dropdown-menu dropdown-menu-end shadow-sm p-3" id="filter" style="min-width: 400px; max-width: 400px;">
+    <li>
+      <div class="mb-2">
+        <label class="form-label">Fund</label>
+        <select id="filter_fund" class="form-control form-control-sm">
+            <option value="">Select Fund</option>
+            {% for i in funds %}
+            <option value="{{ i.token }}">{{ i.fund_code }} {{ i.fund_name }}</option>
+            {% endfor %}
+        </select>
+      </div>
+    </li>
+    <li>
+      <div class="mb-2">
+        <label class="form-label">Journal Type</label>
+        <select id="filter_type" class="form-control form-control-sm">
+            <option value="">Select Journal Type</option>
+            {% for i in books %}
+            <option value="{{ i.token }}">{{ i.label }}</option>
+            {% endfor %}
+        </select>
+      </div>
+    </li>
+    <li>
+      <div class="mb-2">
+        <label class="form-label">Journal Entry Number</label>
+        <select id="filter_jev" class="form-control form-control-sm" multiple></select>
+      </div>
+    </li>
+    <li>
+      <div class="mb-2">
+        <label class="form-label">Check Number</label>
+        <select id="filter_check" class="form-control form-control-sm" multiple></select>
+      </div>
+    </li>
+    <li>
+      <div class="mb-2">
+        <label class="form-label">Name</label>
+        <select id="filter_name" class="form-control form-control-sm" multiple></select>
+      </div>
+    </li>
+    <li>
+      <div class="mb-2">
+        <label class="form-label">Particulars</label>
+        <select id="filter_particulars" class="form-control form-control-sm" multiple></select>
+      </div>
+    </li>
+    <li>
+      <div class="mb-2">
+        <label class="form-label">Date Range</label>
+        <div class="d-flex gap-2">
+          <input type="date" id="filter_date_from" class="form-control form-control-sm" />
+          <input type="date" id="filter_date_to" class="form-control form-control-sm" />
+        </div>
+      </div>
+    </li>
+    <li class="d-flex justify-content-between mt-2">
+      <button id="clear_filters" class="btn btn-outline-secondary btn-sm">Clear</button>
+      <button id="refresh_filters" class="btn btn-outline-secondary btn-sm">Refresh</button>
+    </li>
+  </ul>
+  <select id="filter_period" class="form-select form-select-sm w-auto">
+    {% for p in periods %}
+      <option value="{{ p.year }}">
+        {{ p.year }}
+      </option>
+    {% endfor %}
+  </select>
+  <div class="btn-group btn-group" role="group">
+    {% if request.perm.journal_add_collection %}
+    <button class="btn btn-primary btn-sm" data-url="{% url 'transaction_collection' %}" onclick="window.location.href=this.dataset.url">New Collections and Deposits Journal</button>
+    {% endif %}
+    {% if request.perm.receipts_view %}
+    <button class="btn btn-outline-primary btn-sm" data-url="" onclick="window.location.href=this.dataset.url">Official Receipts</button>
+    {% endif %}
+  </div>
+  <div class="btn-group btn-group" role="group">
+    {% if request.perm.journal_add_regular %}
+    <button class="btn btn-primary btn-sm" data-url="{% url 'transaction_regular' %}" onclick="window.location.href=this.dataset.url">New Disbursements and General Transactions Journal</button>
+    {% endif %}
+  </div>
+  <button type="button" class="btn btn-outline-secondary btn-sm" onclick="loadPrintReport('report')"><i class="fas fa-print"></i></button>
+</div>
+{% endif %}

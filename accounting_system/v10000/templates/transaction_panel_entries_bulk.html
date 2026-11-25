@@ -1,0 +1,68 @@
+{% load static %}
+<div class="modal-dialog modal-dialog-centered" style="max-height: 90dvh; max-width: 90dvw;">
+    <div class="modal-content" style="height: 90dvh; width: 90dvw;">
+        <div class="modal-body">
+            <div class="card h-100">
+                <div class="card-body d-flex flex-column">
+                    <div class="table-responsive flex-grow-1" style="overflow-y:auto; max-height: 55dvh;">
+                        <table class="table table-sm table-bordered table-hover" style="width:1000px">
+                        <colgroup>
+                            <col style="width:5%">
+                            <col style="width:5%">
+                            <col style="width:5%">
+                            <col style="width:5%">
+                            <col style="width:5%">
+                            <col style="width:5%">
+                            <col style="width:5%">
+                            <col style="width:5%">
+                            <col style="width:5%">
+                            <col style="width:5%">
+                            <col style="width:5%">
+                            <col style="width:5%">
+                            <col style="width:5%">
+                            <col style="width:5%">
+                        </colgroup>
+                        <thead style="font-size: 0.7rem;">
+                            <tr>
+                                <th>Special Account (CODE)</th>
+                                <th>Account (CODE)</th>
+                                <th>Cashflow (CODE)</th>
+                                <th>Bank (CODE)</th>
+                                <th>Tax (CODE)</th>
+                                <th>Tax Subsidiary (Name)</th>
+                                <th>Prior Account (CODE)</th>
+                                <th>Prior JEV (JEV Number)</th>
+                                <th>Control (CODE)</th>
+                                <th>Control Type (subsequent,recognition,derecognition)</th>
+                                <th>Control Quantity</th>
+                                <th>Control Particulars</th>
+                                <th>Debit</th>
+                                <th>Credit</th>
+                            </tr>
+                        </thead>
+                        <tbody style="font-size: 0.7rem;" id="importBody"></tbody>
+                        </table>
+                    </div>
+                    <div class="mb-3">
+                        <button class="btn btn-outline-primary btn-sm mb-2" data-rem="{{ rem_id }}" onclick="">
+                            <i class="fas fa-save"></i> Save
+                        </button>
+                        <button class="btn btn-outline-secondary btn-sm mb-2" data-rem="{{ rem_id }}" onclick="">
+                            <i class="fas fa-check-circle"></i> Verify
+                        </button>
+                        <div class="form-check mb-2">
+                            <input class="form-check-input" type="checkbox" id="hasHeaders" onchange="">
+                            <label class="form-check-label" for="hasHeaders"> Has headers</label>
+                        </div>
+                        <span class="mb-2">All columns with * are required.</span>
+                        <span class="mb-2">To import, paste below data from spreadsheets with the corresponding columns above.</span>
+                        <label for="import" class="form-label">Entries</label>
+                        <textarea id="import" name="import" style="height: 20dvh; width: 100%; font-size: 11px;"></textarea>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="{% static 'js/import_panel.js' %}"></script>

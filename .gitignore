@@ -1,0 +1,80 @@
+
+# ==============================
+# Python cache - all directories
+# ==============================
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# ==============================
+# Entire folders
+# ==============================
+/accounting_frontend/
+/server_backup/
+/server_files/
+/server_logs/
+/server_sqlite3/
+/venv/
+/logs/
+
+# ==============================
+# Database backups / exports
+# ==============================
+*.sql
+*.sql.zip
+*.zip
+*.sqlite3
+*.paqn
+*.paqn3
+*.dump
+*.backup
+
+# ==============================
+# Virtual environments
+# ==============================
+.venv/
+venv/
+ENV/
+
+# ==============================
+# Accounting system
+# ==============================
+/accounting_system/staticfiles/
+/accounting_system/v20000/
+/system_accounting/**/*.[bB][aA][kK]
+
+# ==============================
+# Launcher
+# ==============================
+/server_launcher/build/
+/server_launcher/dist/
+
+# ==============================
+# Environment / Local configurations
+# ==============================
+.env
+.env.*
+!.env.example
+launcher.config
+
+# ==============================
+# Logs and temporary files
+# ==============================
+*.log
+*.tmp
+*.temp
+*.swp
+*.swo
+.DS_Store
+Thumbs.db
+
+# ==============================
+# IDE / Editor configurations
+# ==============================
+.vscode/
+.idea/

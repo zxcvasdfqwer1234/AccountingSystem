@@ -1,0 +1,74 @@
+<style>
+.reportFormat .signature-block {
+    width: 95%;
+    margin: 20px auto 0 auto;
+}
+
+.reportFormat .signature-table {
+    width: 100%;
+    border: none;
+}
+.reportFormat .signature-table td {
+    border: none !important;
+    text-align: center;
+    padding-top: 8px;
+}
+
+.reportFormat .signature-input {
+    border: none;
+    display: block;
+    margin: auto;
+    border-bottom: 1px solid;
+    background: transparent;
+    width: 80%;
+    text-align: center;
+    font-size: 16px;
+    text-transform: uppercase;
+}
+
+.reportFormat .position-input {
+    border: none;
+    display: block;
+    margin: auto;
+    background: transparent;
+    width: 80%;
+    text-align: center;
+    font-size: 14px;
+    text-transform: uppercase;
+}
+</style>
+<table class="mt-5 signature-table">
+    {% if unapproved %}
+    <tr>
+        <span class="fw-bold">Unapproved journals may be included in the report.</span>
+    </tr>
+    {% endif %}
+    <tr>
+        <td style="width:50%; text-align:start;">Prepared by:</td>
+        <td style="width:50%; text-align:start;">Certified Correct by:</td>
+    </tr>
+    <tr>
+        <td><br/>
+            {% if recon %}
+            <span class="fw-bold signature-input">{% if recon.preparer.fullname %}{{ recon.preparer.fullname }}{% else %}.{% endif %}</span>
+            {% else %}
+            <span class="fw-bold signature-input">{% if main_request.preparer %}{{ main_request.preparer }}{% else %}.{% endif %}</span>
+            {% endif %}
+        </td>
+        <td><br/>
+            <span class="fw-bold signature-input">{% if main.signatory %}{{ main.signatory }}{% else %}.{% endif %}</span>
+        </td>
+    </tr>
+    <tr>
+        <td>
+            {% if recon %}
+            <span class="position-input">{{ recon.preparer.position }}</span>
+            {% else %}
+            <span class="position-input">{{ main_request.position }}</span>
+            {% endif %}
+        </td>
+        <td>
+            <span class="position-input">{{ main.signatory_position }}</span>
+        </td>
+    </tr>
+</table>

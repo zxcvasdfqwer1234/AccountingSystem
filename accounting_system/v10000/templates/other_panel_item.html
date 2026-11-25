@@ -1,0 +1,26 @@
+{% load humanize %}
+{% for r in ledgers %}
+    <tr id="{{ r.token }}">
+        {% if r.token == "beginning" %}
+        <td></td>
+        <td colspan="5">{{ r.jev }}</td>
+        <td class="text-end">{% if r.addition == 0 %}-{% else %}{{ r.addition|floatformat:2|intcomma }}{% endif %}</td>
+        <td class="text-end">{% if r.deduction == 0 %}-{% else %}{{ r.deduction|floatformat:2|intcomma }}{% endif %}</td>
+        <td class="text-end fw-bold">{% if r.balance == 0 %}-{% else %}{{ r.balance|floatformat:2|intcomma }}{% endif %}</td>
+        {% else %}
+        <td class="text-center"><button class="btn btn-sm expand-journal" data-loaded="false" data-id="{{ r.token }}" data-token="{{ r.journal }}" data-url="{% url 'transaction_entries' %}" onclick="toggleEntries(this)">+</button></td>
+        <td>{{ r.fund }}</td>
+        <td>{{ r.special }}</td>
+        <td>{{ r.date|default:"" }}</td>
+        <td>{{ r.jev }}</td>
+        <td>{{ r.particulars }}</td>
+        <td class="text-end">{% if r.addition == 0 %}-{% else %}{{ r.addition|floatformat:2|intcomma }}{% endif %}</td>
+        <td class="text-end">{% if r.deduction == 0 %}-{% else %}{{ r.deduction|floatformat:2|intcomma }}{% endif %}</td>
+        <td class="text-end fw-bold">{% if r.balance == 0 %}-{% else %}{{ r.balance|floatformat:2|intcomma }}{% endif %}</td>
+        {% endif %}
+    </tr>
+{% empty %}
+    <tr>
+        <td colspan="9" class="text-center text-muted">No entry found.</td>
+    </tr>
+{% endfor %}

@@ -1,0 +1,33 @@
+<div class="modal-dialog modal-dialog-centered" style="max-height: 90dvh; max-width: 90dvw;">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h3 class="modal-title">More Logs</h3>
+            <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="card shadow-sm">
+            <div class="card-body p-0 overflow-auto" style="max-height: 70dvh; flex-direction: column;">
+            <table class="table table-sm table-hover mb-0">
+                <colgroup>
+                    <col style="width:15%">
+                    <col style="width:15%">
+                    <col style="width:45%">
+                    <col style="width:10%">
+                    <col style="width:15%">
+                </colgroup>
+                <thead>
+                <tr>
+                    <th>Date</th>
+                    <th>Field</th>
+                    <th>Description</th>
+                    <th></th>
+                    <th>User</th>
+                </tr>
+                </thead>
+                <tbody id="tableBody" style="font-size: .7rem;">
+                {% include 'logs_panel_list.html' %}
+                </tbody>
+            </table>
+            </div>
+        </div>
+    </div>
+</div>

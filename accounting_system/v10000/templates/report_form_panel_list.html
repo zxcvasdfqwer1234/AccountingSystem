@@ -1,0 +1,7 @@
+
+<select class="form-select form-select-sm" id="forms">
+  <option value="" selected disabled>Select form</option>
+  {% for i in forms %}
+    <option value="{{ i.token }}" {% if form.token == i.token %} selected {% endif %}>{{ i.form_name }}</option>
+  {% endfor %}
+</select>

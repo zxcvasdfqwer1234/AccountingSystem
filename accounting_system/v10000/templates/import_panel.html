@@ -1,0 +1,462 @@
+{% load static %}
+<div class="modal-dialog modal-dialog-centered" style="max-height: 90dvh; max-width: 90dvw;">
+    <div class="modal-content" style="height: 90dvh; width: 90dvw;">
+        <div class="modal-body">
+            <div class="card h-100">
+                <div class="card-body d-flex flex-column">
+                    <div class="table-responsive flex-grow-1" style="overflow-y:auto; max-height: 50dvh;">
+                        <table class="table table-sm table-bordered table-hover" style="width:3000px">
+                        <colgroup>
+                            {% if import == "account" %}
+                            <col style="width:5%">
+                            <col style="width:5%">
+                            <col style="width:5%">
+                            <col style="width:5%">
+                            <col style="width:5%">
+                            <col style="width:5%">
+                            <col style="width:10%">
+                            <col style="width:10%">
+                            <col style="width:5%">
+                            {% elif import == "sub_account" %}
+                            <col style="width:10%">
+                            <col style="width:10%">
+                            <col style="width:20%">
+                            <col style="width:20%">
+                            <col style="width:60%">
+                            {% elif import == "group" %}
+                            <col style="width:5%">
+                            <col style="width:10%">
+                            <col style="width:10%">
+                            <col style="width:10%">
+                            <col style="width:65%">
+                            {% elif import == "cashflow" %}
+                            <col style="width:5%">
+                            <col style="width:10%">
+                            <col style="width:20%">
+                            <col style="width:65%">
+                            {% elif import == "bank" %}
+                            <col style="width:5%">
+                            <col style="width:10%">
+                            <col style="width:10%">
+                            <col style="width:10%">
+                            <col style="width:10%">
+                            <col style="width:10%">
+                            <col style="width:45%">
+                            {% elif import == "fund" %}
+                            <col style="width:5%">
+                            <col style="width:10%">
+                            <col style="width:10%">
+                            <col style="width:75%">
+                            {% elif import == "special" %}
+                            <col style="width:5%">
+                            <col style="width:10%">
+                            <col style="width:10%">
+                            <col style="width:75%">
+                            {% elif import == "office" %}
+                            <col style="width:5%">
+                            <col style="width:10%">
+                            <col style="width:10%">
+                            <col style="width:10%">
+                            <col style="width:65%">
+                            {% elif import == "tax" %}
+                            <col style="width:5%">
+                            <col style="width:10%">
+                            <col style="width:10%">
+                            <col style="width:10%">
+                            <col style="width:65%">
+                            {% elif import == "supplier" %}
+                            <col style="width:10%">
+                            <col style="width:10%">
+                            <col style="width:10%">
+                            <col style="width:10%">
+                            <col style="width:10%">
+                            <col style="width:50%">
+                            {% elif import == "employee" %}
+                            <col style="width:10%">
+                            <col style="width:10%">
+                            <col style="width:10%">
+                            <col style="width:10%">
+                            <col style="width:60%">
+                            {% elif import == "other" %}
+                            <col style="width:10%">
+                            <col style="width:10%">
+                            <col style="width:80%">
+                            {% elif import == "funds" %}
+                            <col style="width:5%">
+                            <col style="width:10%">
+                            <col style="width:10%">
+                            <col style="width:75%">
+                            {% elif import == "transaction" %}
+                            <col style="width:5%">
+                            <col style="width:10%">
+                            <col style="width:85%">
+                            {% elif import == "document" %}
+                            <col style="width:5%">
+                            <col style="width:10%">
+                            <col style="width:85%">
+                            {% elif import == "entry" %}
+                            <col style="width:5%">
+                            <col style="width:5%">
+                            <col style="width:5%">
+                            <col style="width:5%">
+                            <col style="width:5%">
+                            <col style="width:5%">
+                            <col style="width:5%">
+                            <col style="width:5%">
+                            <col style="width:5%">
+                            <col style="width:5%">
+                            <col style="width:5%">
+                            <col style="width:5%">
+                            <col style="width:5%">
+                            <col style="width:5%">
+                            <col style="width:5%">
+                            {% elif import == "field" %}
+                            <col style="width:2%">
+                            <col style="width:2%">
+                            <col style="width:2%">
+                            <col style="width:2%">
+                            <col style="width:5%">
+                            <col style="width:8%">
+                            <col style="width:2%">
+                            <col style="width:10%">
+                            <col style="width:2%">
+                            <col style="width:2%">
+                            <col style="width:2%">
+                            <col style="width:2%">
+                            <col style="width:2%">
+                            <col style="width:5%">
+                            <col style="width:5%">
+                            <col style="width:2%">
+                            <col style="width:2%">
+                            <col style="width:2%">
+                            <col style="width:2%">
+                            <col style="width:2%">
+                            <col style="width:2%">
+                            <col style="width:2%">
+                            <col style="width:2%">
+                            <col style="width:2%">
+                            <col style="width:2%">
+                            <col style="width:2%">
+                            <col style="width:2%">
+                            <col style="width:2%">
+                            <col style="width:2%">
+                            <col style="width:2%">
+                            <col style="width:2%">
+                            <col style="width:2%">
+                            <col style="width:2%">
+                            <col style="width:2%">
+                            <col style="width:2%">
+                            <col style="width:2%">
+                            {% elif import == "bank_recon" %}
+                            <col style="width:5%">
+                            <col style="width:10%">
+                            <col style="width:10%">
+                            <col style="width:10%">
+                            <col style="width:10%">
+                            <col style="width:50%">
+                            {% endif %}
+                        </colgroup>
+                        <thead style="font-size: 0.7rem;">
+                            <tr>
+                                {% if import == "account" %}
+                                <th>
+                                    <div>Main Group*</div> 
+                                    <div>(asset, liability, equity, pl, oci)</div>
+                                </th>
+                                <th>
+                                    <div>Account Group*</div>
+                                    <div>(code of group with the same main group)</div>
+                                    <div>Account type (cash, petty, bank) cannot be in a non current only group.</div>
+                                    <div>Account type (subsidiary, tax, inventory) cannot be in a current or non current only group.</div>
+                                    <div>Account type (property_inv, property, bio, intangible, progress, tax) cannot be in a current only group.</div>
+                                </th>
+                                <th>
+                                    <div>Account Code*</div>
+                                    <div>(unique)</div>
+                                </th>
+                                <th>Alternate Code</th>
+                                <th>Account Name*</th>
+                                <th>Description</th>
+                                <th>
+                                    <div>Account Type*</div>
+                                    <div>(Asset: normal, cash, bank, subsidiary, inventory, property_inv, property, bio, intangible, progress, tax, adjunct, contra)</div>
+                                    <div>(Liability: normal, subsidiary, tax, adjunct, contra)</div>
+                                    <div>(Equity: normal, oci, cumulative(unique), summary(unique), prior(unique), policy(unique))</div>
+                                    <div>(PL: normal, subsidiary, adjunct, contra)</div>
+                                </th>
+                                <th>
+                                    <div>Account Parent</div>
+                                    <div>(adjunct, contra, and oci accounts only(account code of parent account))</div>
+                                </th>
+                                <th>
+                                    <div>Cashflow Account</div>
+                                    <div>(code of cashflow account)</div>
+                                </th>
+                                {% elif import == "sub_account" %}
+                                <th>
+                                    <div>Parent Account Code*</div>
+                                    <div>(code of account being tied and must be subsidiary accounts only)</div>
+                                </th>
+                                <th>
+                                    <div>Sub Account Code*</div>
+                                    <div>(unique per parent account)</div>
+                                </th>
+                                <th>Sub Account Name*</th>
+                                <th>Description</th>
+                                {% elif import == "group" %}
+                                <th>
+                                    <div>Main Group*</div> 
+                                    <div>(asset, liability, equity, pl, oci)</div>
+                                </th>
+                                <th>
+                                    <div>Sub Group*</div>
+                                    <div>(Asset: current, noncurrent, auto)</div>
+                                    <div>(Liability: current, noncurrent, auto)</div>
+                                    <div>(PL: income, expense)</div>
+                                </th>
+                                <th>
+                                    <div>Group Code*</div>
+                                    <div>(unique)</div>
+                                </th>
+                                <th>Group Name</th>
+                                {% elif import == "cashflow" %}
+                                <th>
+                                    <div>Cashflow Group*</div>
+                                    <div>(Operating: operating_inflow, operating_outflow)</div>
+                                    <div>(Investing: investing_inflow, investing_outflow)</div>
+                                    <div>(Financing: financing_inflow, financing_outflow)</div>
+                                </th>
+                                <th>
+                                    <div>Cashflow Code*</div>
+                                    <div>(unique)</div>
+                                </th>
+                                <th>Cashflow Name*</th>
+                                {% elif import == "bank" %}
+                                <th>
+                                    <div>Bank Code*</div>
+                                    <div>(unique)</div>
+                                </th>
+                                <th>Bank Name*</th>
+                                <th>Bank Account Number</th>
+                                <th>Bank Branch</th>
+                                <th>Bank Abbreviation</th>
+                                <th>Description</th>
+                                {% elif import == "fund" %}
+                                <th>
+                                    <div>Fund Code*</div>
+                                    <div>(unique)</div>
+                                </th>
+                                <th>Fund Name*</th>
+                                <th>Description</th>
+                                {% elif import == "special" %}
+                                <th>
+                                    <div>Special Account Code*</div>
+                                    <div>(unique)</div>
+                                </th>
+                                <th>Special Account Name*</th>
+                                <th>Description</th>
+                                {% elif import == "office" %}
+                                <th>
+                                    <div>Office Account Code*</div>
+                                    <div>(unique)</div>
+                                </th>
+                                <th>Office Name*</th>
+                                <th>In Charge</th>
+                                <th>Description</th>
+                                {% elif import == "tax" %}
+                                <th>
+                                    <div>Tax Code*</div>
+                                    <div>(unique)</div>
+                                </th>
+                                <th>Tax Rate*</th>
+                                <th>Tax Name</th>
+                                <th>Description</th>
+                                {% elif import == "transaction" %}
+                                <th>
+                                    <div>Transaction Code*</div>
+                                    <div>(unique)</div>
+                                </th>
+                                <th>Transaction Name*</th>
+                                <th>Description</th>
+                                {% elif import == "document" %}
+                                <th>
+                                    <div>Document Code*</div>
+                                    <div>(unique)</div>
+                                </th>
+                                <th>Document Name*</th>
+                                <th>Description</th>
+                                {% elif import == "entry" %}
+                                <th>Special Account (CODE)*</th>
+                                <th>Account (CODE)*</th>
+                                <th>Cashflow (CODE)</th>
+                                <th>Bank (CODE)</th>
+                                <th>Tax (CODE)</th>
+                                <th>Tax Subsidiary (Name)</th>
+                                <th>Prior Account (CODE)</th>
+                                <th>Prior JEV (JEV Number)</th>
+                                <th>Control (CODE)</th>
+                                <th>Control Type (subsequent,recognition,derecognition)</th>
+                                <th>Control Quantity</th>
+                                <th>Control Life Depreciated (for accumulated depreciation only)</th>
+                                <th>Control Particulars</th>
+                                <th>Debit</th>
+                                <th>Credit</th>
+                                {% elif import == "field" %}
+                                <th rowspan="2">
+                                    <div>Account Code*</div>
+                                    <div>(code of account with account type subsidiary, inventory, property_inv, property, intangible, bio, progress, others)</div>
+                                </th>
+                                <th rowspan="2">
+                                    <div>Sub Account Code</div>
+                                    <div>(code of sub account)</div>
+                                </th>
+                                <th rowspan="2">
+                                    <div>Office Code</div>
+                                    <div>(code of accountable office - property_inv, property, intangible, bio, progress, others)</div>
+                                </th>
+                                <th rowspan="2">
+                                    <div>Date Received</div>
+                                    <div>(property_inv, property, intangible, bio, progress, others)</div>
+                                </th>
+                                <th rowspan="2">
+                                    <div>ID*</div>
+                                    <div>(unique)</div>
+                                </th>
+                                <th rowspan="2">
+                                    <div>Name*</div>
+                                </th>
+                                <th rowspan="2">
+                                    <div>Accountable</div>
+                                </th>
+                                <th rowspan="2">
+                                    <div>Description</div>
+                                </th>
+                                <th colspan="5">
+                                    <div>Information</div>
+                                    <div>(subsidiary)</div>
+                                </th>
+                                <th rowspan="2">
+                                    <div>Reference Number</div>
+                                    <div>(inventory, property_inv, property, intangible, bio, progress, others)</div>
+                                </th>
+                                <th rowspan="2">
+                                    <div>Remarks</div>
+                                </th>
+                                <th rowspan="2">
+                                    <div>Quantity(Deprecated - quantity are now in journal entry itself)</div>
+                                    <div>(property_inv, property, progress, others)</div>
+                                </th>
+                                <th rowspan="2">
+                                    <div>Location*</div>
+                                    <div>(inventory, property_inv, property, intangible, bio, progress, others)</div>
+                                </th>
+                                <th colspan="5">
+                                    <div>Land</div>
+                                    <div>(property_inv, property, progress, others)</div>
+                                </th>
+                                <th colspan="3">
+                                    <div>Building</div>
+                                    <div>(property_inv, property, progress, others)</div>
+                                </th>
+                                <th colspan="4">
+                                    <div>Road Networks</div>
+                                    <div>(property_inv, property, progress, others)</div>
+                                </th>
+                                <th rowspan="2">
+                                    <div>Method Amortization / Depreciation* - none, straigth, declining, double, bullet, annuity</div>
+                                    <div>(subsidiary, property_inv, property, intangible, bio, progress, others)</div>
+                                </th>
+                                <th rowspan="2">
+                                    <div>Frequency of Amortization / Depreciation* - monthly,quarterly,semistral,annually</div>
+                                    <div>(subsidiary, intangible)</div>
+                                </th>
+                                <th rowspan="2">
+                                    <div>Date start of Amortization / Depreciation</div>
+                                    <div>(subsidiary, property_inv, property, intangible, bio, progress, others)</div>
+                                </th>
+                                <th rowspan="2">
+                                    <div>Date end of Amortization</div>
+                                    <div>(subsidiary)</div>
+                                </th>
+                                <th rowspan="2">
+                                    <div>Amount of Amortization per Schedule</div>
+                                    <div>(subsidiary,intangible)</div>
+                                </th>
+                                <th rowspan="2">
+                                    <div>Rate of Amortization</div>
+                                    <div>(subsidiary,intangible)</div>
+                                </th>
+                                <th rowspan="2">
+                                    <div>Useful life (0 to 100)*</div>
+                                    <div>(property_inv, property, intangible, bio, progress, others)</div>
+                                </th>
+                                <th rowspan="2">
+                                    <div>Salvage Value</div>
+                                    <div>(property_inv, property, intangible, bio, progress, others)</div>
+                                </th>
+                                {% endif %}
+                            </tr>
+                            {% if import == "field" %}
+                            <tr>
+                                <th>Address</th>
+                                <th>Contact</th>
+                                <th>Office</th>
+                                <th>Business</th>
+                                <th>TIN</th>
+
+                                <th>Land Lot Number</th>
+                                <th>Land Title</th>
+                                <th>Land Area</th>
+                                <th>Land Classification</th>
+                                <th>Land TD</th>
+
+                                <th>Building Made</th>
+                                <th>Building Floor</th>
+                                <th>Building Area</th>
+
+                                <th>Road Made</th>
+                                <th>Road Length</th>
+                                <th>Road Width</th>
+                                <th>Road Thickness</th>
+                            </tr>
+                            {% elif import == "bank_recon" %}
+                            <tr>
+                                <th>Date*</th>
+                                <th>Particulars</th>
+                                <th>Other Information</th>
+                                <th>Check/Deposit Number</th>
+                                <th>Debit*</th>
+                                <th>Credit*</th>
+                            </tr>
+                            {% endif %}
+                        </thead>
+                        <tbody style="font-size: 0.7rem;" id="importBody"></tbody>
+                        </table>
+                    </div>
+                    <div class="mb-3">
+                        <button class="btn btn-outline-primary btn-sm mb-2" data-rem="{{ rem }}" data-type="{{ import }}" onclick="saveImport(this)">
+                            {% if import == "entry" %}
+                            <i class="fas fa-add"></i> Add Entry
+                            {% else %}
+                            <i class="fas fa-save"></i> Save
+                            {% endif %}
+                        </button>
+                        <button class="btn btn-outline-secondary btn-sm mb-2" data-rem="{{ rem }}" data-type="{{ import }}" onclick="verifyImport(this)">
+                            <i class="fas fa-check-circle"></i> Load Data
+                        </button>
+                        <div class="form-check mb-2">
+                            <input class="form-check-input" type="checkbox" id="hasHeaders" data-type="{{ import }}" onchange="verifyImport(this)">
+                            <label class="form-check-label" for="hasHeaders"> Has headers</label>
+                        </div>
+                        <span class="mb-2">All columns with * are required.</span>
+                        <span class="mb-2">To import, paste below data from spreadsheets with the corresponding columns above.</span>
+                        <label for="import" class="form-label">{{ import_label }}</label>
+                        <textarea id="import" name="import" style="height: 20dvh; width: 100%; font-size: 11px;"></textarea>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="{% static 'js/import_panel.js' %}"></script>

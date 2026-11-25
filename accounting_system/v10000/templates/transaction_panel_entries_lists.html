@@ -1,0 +1,220 @@
+{% load humanize %}
+<table class="table table-sm mb-0" style="max-height: 100px; overflow-y: auto;">
+  <colgroup>
+    <col style="width: 10%">
+    <col style="width: 25%">
+    <col style="width: 30%">
+    <col style="width: 15%">
+    <col style="width: 10%">
+    <col style="width: 10%">
+  </colgroup>
+  <thead class="fw-bold">
+    <th>Special Account</th>
+    <th>Account</th>
+    <th>Control</th>
+    <th>Cashflow</th>
+    <th class="text-end">Debit</th>
+    <th class="text-end">Credit</th>
+  </thead>
+  <tbody>
+    {% if journal.journal_type == "collection" %}
+      {% for group in entries %}
+        <tr class="journal-entry-row fw-bold">
+          <td class="text-muted">{{ group.rem.label }}</td>
+          <td class="text-muted">
+            {% if request.perm.journal_edit %}
+            <div class="btn-group btn-group-sm float-start pe-2"  role="group">
+            <button class="btn btn-outline-warning btn-sm flex-fill pe-2" style="font-size: .5rem;" data-url="{% url 'transaction_entry_rem_get' %}" data-token="{{ group.rem.token }}" data-reload="{{ reload }}" onclick="viewItem(this)" title="Update Entry"><i class="fas fa-pen"></i></button>
+            </div>
+            {% endif %}
+            {{ group.rem.entry_remittance_number }}
+          </td>
+          <td class="text-muted">{{ group.rem.entry_remittance_name }}</td>
+          <td colspan="3"></td>
+        </tr>
+        {% for e in group.items %}
+            <tr class="journal-entry-row">
+                <td class="text-muted">{{ e.entry_special.special_code }} {{ e.entry_special.special_name }}</td>
+                <td class="text-muted">
+                    {% if not e.entry_remittance_type == "main" and not e.entry_remittance_type == "col" and not e.entry_remittance_type == "dep" %}
+                    {% if request.perm.journal_edit %}
+                    <div class="btn-group btn-group-sm float-start pe-2"  role="group">
+                    <button class="btn btn-outline-warning btn-sm flex-fill pe-2" style="font-size: .5rem;" data-url="{% url 'transaction_entry_get' %}" data-token="{{ e.token }}" data-reload="{{ reload }}" onclick="viewItem(this)" title="Update Entry"><i class="fas fa-pen"></i></button>
+                    </div>
+                    {% endif %}
+                    {% endif %}
+                    {{ e.entry_account.account_code }} {{ e.entry_account.account_name }}
+                </td>
+                {% if e.entry_account.account_type == "bank" %}
+                <td class="text-muted">{{ e.entry_bank.bank_code }} {{ e.entry_bank.bank_name }}</button></td>
+                {% elif e.entry_account.account_type == "tax" %}
+                <td class="text-muted">{{ e.entry_tax.tax_code }} {{ e.entry_tax.tax_name }} <em class="d-block">{{ e.entry_tax_name }}</em></td>
+                {% elif e.entry_account.account_type == "prior" or e.entry_account.account_type == "policy" %}
+                <td class="text-muted">{{ e.entry_prior.account_code}} {{ e.entry_prior.account_name}} <em class="d-block">{{ e.entry_prior_jev.journal_jev }}</em></td>
+                {% else %}
+                  {% if e.entry_control %}
+                  <td class="text-muted">{{ e.entry_control.code }} {{ e.entry_control.name }} <em class="d-block">{% if e.entry_control_particulars %}{{ e.entry_control_particulars }}{% else %}{{ e.entry_journal.journal_particulars }}{% endif %}</em></td>
+                  {% else %}
+                  <td></td>
+                  {% endif %}
+                {% endif %}
+                <td class="text-muted">{% if e.entry_cashflow %}{{ e.entry_cashflow }}{% else %}{% if e.entry_account.account_cashflow %}{{ e.entry_account.account_cashflow }}{% endif %}{% endif %}</td>
+                <td class="text-end">{% if e.entry_amount_debit == 0 %}-{% else %}{{ e.entry_amount_debit|floatformat:2|intcomma }}{% endif %}</td>
+                <td class="text-end">{% if e.entry_amount_credit == 0 %}-{% else %}{{ e.entry_amount_credit|floatformat:2|intcomma }}{% endif %}</td>
+            </tr>
+          {% empty %}
+          <tr class="journal-entry-row">
+            <td colspan="5" class="text-muted">No Entry</td>
+          </tr>
+          {% endfor %}
+      {% empty %}
+      <tr class="journal-entry-row">
+        <td colspan="5" class="text-muted">No Entry</td>
+      </tr>
+      {% endfor %}
+    {% else %}
+      {% for e in entries %}
+        <tr class="journal-entry-row">
+            <td class="text-muted">{{ e.entry_special.special_code }} {{ e.entry_special.special_name }}</td>
+            <td class="text-muted">
+                {% if request.perm.journal_edit %}
+                <div class="btn-group btn-group-sm float-start pe-2"  role="group">
+                <button class="btn btn-outline-warning btn-sm flex-fill pe-2" style="font-size: .5rem;" data-url="{% url 'transaction_entry_get' %}" data-token="{{ e.token }}" data-reload="{{ reload }}" onclick="viewItem(this)" title="Update Entry"><i class="fas fa-pen"></i></button>
+                </div>
+                {% endif %}
+                {{ e.entry_account.account_code }} {{ e.entry_account.account_name }}
+            </td>
+            {% if e.entry_account.account_type == "bank" %}
+            <td class="text-muted">{{ e.entry_bank.bank_code }} {{ e.entry_bank.bank_name }}</button></td>
+            {% elif e.entry_account.account_type == "tax" %}
+            <td class="text-muted">{{ e.entry_tax.tax_code }} {{ e.entry_tax.tax_name }} <em class="d-block">{{ e.entry_tax_name }}</em></td>
+            {% elif e.entry_account.account_type == "prior" or e.entry_account.account_type == "policy" %}
+            <td class="text-muted">{{ e.entry_prior.account_code}} {{ e.entry_prior.account_name}} <em class="d-block">{{ e.entry_prior_jev.journal_jev }}</em></td>
+            {% else %}
+              {% if e.entry_control %}
+              <td class="text-muted">{{ e.entry_control.code }} {{ e.entry_control.name }} <em class="d-block">{% if e.entry_control_particulars %}{{ e.entry_control_particulars }}{% else %}{{ e.entry_journal.journal_particulars }}{% endif %}</em></td>
+              {% else %}
+              <td></td>
+              {% endif %}
+            {% endif %}
+            <td class="text-muted">{% if e.entry_cashflow %}{{ e.entry_cashflow }}{% else %}{% if e.entry_account.account_cashflow %}{{ e.entry_account.account_cashflow }}{% endif %}{% endif %}</td>
+            <td class="text-end">{% if e.entry_amount_debit == 0 %}-{% else %}{{ e.entry_amount_debit|floatformat:2|intcomma }}{% endif %}</td>
+            <td class="text-end">{% if e.entry_amount_credit == 0 %}-{% else %}{{ e.entry_amount_credit|floatformat:2|intcomma }}{% endif %}</td>
+        </tr>
+      {% empty %}
+      <tr class="journal-entry-row">
+        <td colspan="6" class="text-muted">No Entry</td>
+      </tr>
+      {% endfor %}
+    {% endif %}
+  </tbody>
+</table>
+
+{% if reload == "cashflow" %}
+<div class="mt-5">
+  <span class="mt-5 fw-bold">Under different types of cash flows</span>
+</div>
+<table class="table table-sm mb-0" style="max-height: 100px; overflow-y: auto;">
+  <colgroup>
+    <col style="width: 10%">
+    <col style="width: 25%">
+    <col style="width: 30%">
+    <col style="width: 15%">
+    <col style="width: 10%">
+    <col style="width: 10%">
+  </colgroup>
+  <thead class="fw-bold">
+    <th>Special Account</th>
+    <th>Account</th>
+    <th>Control</th>
+    <th>Cashflow</th>
+    <th class="text-end">Debit</th>
+    <th class="text-end">Credit</th>
+  </thead>
+  <tbody>
+    {% if journal.journal_type == "collection" %}
+      {% for group in other_entries %}
+        <tr class="journal-entry-row">
+          <td class="text-muted">{{ group.rem.label }}</td>
+          <td class="text-muted">{{ group.rem.entry_remittance_number }}</td>
+          <td class="text-muted">{{ group.rem.entry_remittance_name }}</td>
+          <td colspan="3"></td>
+        </tr>
+        {% for e in group.items %}
+            <tr class="journal-entry-row">
+                <td class="text-muted">{{ e.entry_special.special_code }} {{ e.entry_special.special_name }}</td>
+                <td class="text-muted">
+                    {% if not e.entry_remittance_type == "main" and not e.entry_remittance_type == "col" and not e.entry_remittance_type == "dep" %}
+                    {% if request.perm.journal_edit %}
+                    <div class="btn-group btn-group-sm float-start pe-2"  role="group">
+                    <button class="btn btn-outline-warning btn-sm flex-fill pe-2" style="font-size: .5rem;" data-url="{% url 'transaction_entry_get' %}" data-token="{{ e.token }}" data-reload="{{ reload }}" onclick="viewItem(this)" title="Update Entry"><i class="fas fa-pen"></i></button>
+                    </div>
+                    {% endif %}
+                    {% endif %}
+                    {{ e.entry_account.account_code }} {{ e.entry_account.account_name }}
+                </td>
+                {% if e.entry_account.account_type == "bank" %}
+                <td class="text-muted">{{ e.entry_bank.bank_code }} {{ e.entry_bank.bank_name }}</button></td>
+                {% elif e.entry_account.account_type == "tax" %}
+                <td class="text-muted">{{ e.entry_tax.tax_code }} {{ e.entry_tax.tax_name }} <em class="d-block">{{ e.entry_tax_name }}</em></td>
+                {% elif e.entry_account.account_type == "prior" or e.entry_account.account_type == "policy" %}
+                <td class="text-muted">{{ e.entry_prior.account_code}} {{ e.entry_prior.account_name}} <em class="d-block">{{ e.entry_prior_jev.journal_jev }}</em></td>
+                {% else %}
+                  {% if e.entry_control %}
+                  <td class="text-muted">{{ e.entry_control.code }} {{ e.entry_control.name }} <em class="d-block">{% if e.entry_control_particulars %}{{ e.entry_control_particulars }}{% else %}{{ e.entry_journal.journal_particulars }}{% endif %}</em></td>
+                  {% else %}
+                  <td></td>
+                  {% endif %}
+                {% endif %}
+                <td class="text-muted">{% if e.entry_cashflow %}{{ e.entry_cashflow }}{% else %}{% if e.entry_account.account_cashflow %}{{ e.entry_account.account_cashflow }}{% endif %}{% endif %}</td>
+                <td class="text-end">{% if e.entry_amount_debit == 0 %}-{% else %}{{ e.entry_amount_debit|floatformat:2|intcomma }}{% endif %}</td>
+                <td class="text-end">{% if e.entry_amount_credit == 0 %}-{% else %}{{ e.entry_amount_credit|floatformat:2|intcomma }}{% endif %}</td>
+            </tr>
+          {% empty %}
+          <tr class="journal-entry-row">
+            <td colspan="5" class="text-muted">No Entry</td>
+          </tr>
+          {% endfor %}
+      {% empty %}
+      <tr class="journal-entry-row">
+        <td colspan="5" class="text-muted">No Entry</td>
+      </tr>
+      {% endfor %}
+    {% else %}
+      {% for e in other_entries %}
+        <tr class="journal-entry-row">
+            <td class="text-muted">{{ e.entry_special.special_code }} {{ e.entry_special.special_name }}</td>
+            <td class="text-muted">
+                {% if request.perm.journal_edit %}
+                <div class="btn-group btn-group-sm float-start pe-2"  role="group">
+                <button class="btn btn-outline-warning btn-sm flex-fill pe-2" style="font-size: .5rem;" data-url="{% url 'transaction_entry_get' %}" data-token="{{ e.token }}" data-reload="{{ reload }}" onclick="viewItem(this)" title="Update Entry"><i class="fas fa-pen"></i></button>
+                </div>
+                {% endif %}
+                {{ e.entry_account.account_code }} {{ e.entry_account.account_name }}
+            </td>
+            {% if e.entry_account.account_type == "bank" %}
+            <td class="text-muted">{{ e.entry_bank.bank_code }} {{ e.entry_bank.bank_name }}</button></td>
+            {% elif e.entry_account.account_type == "tax" %}
+            <td class="text-muted">{{ e.entry_tax.tax_code }} {{ e.entry_tax.tax_name }} <em class="d-block">{{ e.entry_tax_name }}</em></td>
+            {% elif e.entry_account.account_type == "prior" or e.entry_account.account_type == "policy" %}
+            <td class="text-muted">{{ e.entry_prior.account_code}} {{ e.entry_prior.account_name}} <em class="d-block">{{ e.entry_prior_jev.journal_jev }}</em></td>
+            {% else %}
+              {% if e.entry_control %}
+              <td class="text-muted">{{ e.entry_control.code }} {{ e.entry_control.name }} <em class="d-block">{% if e.entry_control_particulars %}{{ e.entry_control_particulars }}{% else %}{{ e.entry_journal.journal_particulars }}{% endif %}</em></td>
+              {% else %}
+              <td></td>
+              {% endif %}
+            {% endif %}
+            <td class="text-muted">{% if e.entry_cashflow %}{{ e.entry_cashflow }}{% else %}{% if e.entry_account.account_cashflow %}{{ e.entry_account.account_cashflow }}{% endif %}{% endif %}</td>
+            <td class="text-end">{% if e.entry_amount_debit == 0 %}-{% else %}{{ e.entry_amount_debit|floatformat:2|intcomma }}{% endif %}</td>
+            <td class="text-end">{% if e.entry_amount_credit == 0 %}-{% else %}{{ e.entry_amount_credit|floatformat:2|intcomma }}{% endif %}</td>
+        </tr>
+      {% empty %}
+      <tr class="journal-entry-row">
+        <td colspan="6" class="text-muted">No Entry</td>
+      </tr>
+      {% endfor %}
+    {% endif %}
+  </tbody>
+</table>
+{% endif %}

@@ -1,0 +1,39 @@
+<div class="modal-dialog modal-wide">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h5 id="group-label">{{ modal_title }}</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body">
+            <form id="form">
+                {% csrf_token %}
+                <div class="col-12 col-md p-1">
+                  <select id="journal_cash" name="cash" {% if mode == 'view' %}disabled{% endif %} title="Cash Flow">
+                    <option value="" selected>Cash Flow</option>
+                    {% for i in cashflows %}
+                      <option value="{{ i.token }}" {% if cashflow|stringformat:"s" == i.token|stringformat:"s" %}selected{% endif %}>{{ i.cashflow_code }} {{ i.cashflow_name }}</option>
+                    {% endfor %}
+                    <option value="true" {% if cashflow == "true" %}selected{% endif %}>Multiple Cash Flows</option>
+                  </select>
+                </div>
+                <div class="modal-footer">
+                    {% if mode == "add" %}
+                        {% if request.perm.journal_add %}
+                        <button type="submit" class="btn btn-success" form="form" data-url="{% url modal_url %}" data-new="new" onclick="save(this,event)" id="saveBtn">Save</button>
+                        {% endif %}
+                    {% elif mode == "view" %}
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>             
+                        {% if request.perm.journal_edit %}
+                        <button type="button" class="btn btn-primary" data-token="{{ token }}" data-mode="edit" data-url="{% url modal_url %}" onclick="oBtn(this)" id="updateBtn">Update</button>
+                        {% endif %}
+                    {% elif mode == "edit" %}
+                        <button type="button" class="btn btn-secondary" data-token="{{ token }}" data-mode="view" data-url="{% url modal_url %}"  onclick="oBtn(this)" id="cancelEdit">Cancel</button>
+                        {% if request.perm.journal_edit %}
+                        <button type="submit" class="btn btn-success" data-token="{{ token }}" data-url="{% url modal_url %}" onclick="save(this,event)" id="saveBtn">Save</button>
+                        {% endif %}
+                    {% endif %}
+                </div>
+            </form>
+        </div>
+    </div>
+</div>

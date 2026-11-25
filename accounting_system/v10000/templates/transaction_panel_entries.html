@@ -1,0 +1,21 @@
+{% load humanize %}
+<td colspan="999" class="p-2">
+  <div style="border-left: 4px solid; padding: 10px 20px;">
+    {% if not mode == "view" %}
+    <button class="btn btn-outline-primary btn-sm flex-fill mb-2" data-reload="{{ reload }}" data-url="{% url 'transaction_journal_get' %}" data-token="{{ token }}" onclick="viewItem(this)" title="View Information">{{ journal.journal_jev|default:"View Information"}}</button>
+      {% if journal.journal_approved_status == 'approved' %}
+        {% if request.perm.journal_unlock %}
+        <button class="btn btn-sm btn-outline-success flex-fill mb-2" data-token="{{ token }}" data-url="{% url 'transaction_modify' %}" data-title="{% if journal.journal_jev %}{{ journal.journal_jev }}{% else %}{{ journal.journal_particulars }}{% endif %}" data-message="Open for modification?" data-note="Modified journals must be re-approved to be included in trial balance." data-password=""  data-reload="transaction" onclick="confirmInput(this)" title="Modify Journal Entry">Modify Transaction</button>
+        {% endif %}
+      {% else %}
+        {% if request.perm.journal_approve %}
+        <button class="btn btn-sm btn-outline-warning flex-fill mb-2" data-token="{{ token }}" data-url="{% url 'transaction_approved' %}" data-title="{% if journal.journal_jev %}{{ journal.journal_jev }}{% else %}{{ journal.journal_particulars }}{% endif %}" data-message="Approve this journal?" data-note="Approved journals can no longer be deleted." data-password=""  data-reload="transaction" onclick="confirmInput(this)" title="Approve Journal Entry">Approve Transaction</button>
+        {% endif %}
+      {% endif %}
+      {% if entry_update %}
+      <button class="btn btn-outline-primary btn-sm flex-fill mb-2" data-reload="{{ reload }}" data-url="{% url 'transaction_entry_get' %}" data-token="{{ entry_update.token }}" onclick="viewItem(this)" title="Update Entry">Update Selected Entry</button>
+      {% endif %}
+    {% endif %}
+    {% include 'transaction_panel_entries_lists.html' %}
+  </div>
+</td>

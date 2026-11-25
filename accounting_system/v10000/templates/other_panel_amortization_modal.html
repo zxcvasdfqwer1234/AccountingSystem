@@ -1,0 +1,87 @@
+<div class="modal-dialog modal-dialog-centered" style="max-height: 80dvh; max-width: 90dvw;">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h5 id="group-label">{{ modal_title }}</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body">
+            <form id="form">
+                {% csrf_token %}
+                <div class="row">
+                    <div class="col-lg-3 col-md">
+                        <div class="mb-3"> 
+                            <label for="depreciationDate">Amortization / Depreciation Date:</label> 
+                            <input type="date" id="depreciationDate" name="depreciationDate" class="form-control form-control-sm" required title="Amortization / Depreciation Date">
+                        </div>
+                        <div class="mb-3">
+                            <label for="account">Accumulated Account:</label>
+                            <select id="account" name="account" required>
+                                <option value="" disabled selected><em>Accumulated Account</em></option>
+                                {% for i in accumulated %}
+                                    <option value="{{ i.token }}" data-account_type="{{ i.account_type }}">{{ i.account_code }} - {{ i.account_name }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="mb-3">
+                            <label for="expense">Expense Account:</label>
+                            <select id="expense" name="expense" required>
+                                <option value="" disabled selected><em>Expense Account</em></option>
+                                {% for i in expenses %}
+                                    <option value="{{ i.token }}" data-account_type="{{ i.account_type }}">{{ i.account_code }} - {{ i.account_name }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="mb-3">
+                            <button type="button" class="btn btn-outline-secondary" form="form" data-url="{% url 'other_amortize' other %}" data-new="new" onclick="updateLedgers(this)">Calculate Depreciation</button>
+                            {% if request.perm.journal_add_regular %}
+                            <button type="submit" class="btn btn-success" form="form" data-url="{% url 'transaction_regular' %}" data-new="new" onclick="createAmortization(this,event)">Create Journal Entry</button>
+                            {% endif %}
+                        </div>
+                    </div>
+                    <div class="col-lg-9 col-md">
+                        <div class="table-responsive flex-grow-1 overflow-auto" style="height: 65dvh;">
+                            <table class="table table-sm table-bordered table-hover">
+                                <colgroup>
+                                    <col style="width:15%">
+                                    <col style="width:5%">
+                                    <col style="width:5%">
+                                    <col style="width:10%">
+                                    <col style="width:10%">
+                                    <col style="width:10%">
+                                    <col style="width:10%">
+                                    <col style="width:10%">
+                                    <col style="width:10%">
+                                    <col style="width:10%">
+                                    <col style="width:5%">
+                                </colgroup>
+                                <thead>
+                                    <tr class="text-center">
+                                        <th class="align-middle" rowspan="2">{% if other == "tax" %}Tax Types {% else %} Account {% endif %}</th>
+                                        <th class="align-middle" colspan="2">Life <span class="d-block">(in Months)</span></th>
+                                        <th class="align-middle" colspan="5">Total</th>
+                                        <th class="align-middle" colspan="3">Calculated</th>
+                                    </tr>
+                                    <tr class="text-center">
+                                        <th>Useful</th>
+                                        <th>Used</th>
+                                        <th>Cost</th>
+                                        <th>Salvage</th>
+                                        <th>Impairment</th>
+                                        <th>Depreciation</th>
+                                        <th>Adjustments</th>
+                                        <th>Prior Period</th>
+                                        <th>Current Period</th>
+                                        <th>Depreciated<span class="d-block">(Months)</span></th>
+                                    </tr>
+                                </thead>
+                                <tbody id="depreciationBody" data-journal="" data-token="" style="font-size:11px;">
+                                {% include 'other_panel_amortization_list.html' %}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>

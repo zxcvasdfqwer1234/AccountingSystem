@@ -1,0 +1,155 @@
+<style>
+.reportFormat table {
+    width: 100%;
+}
+
+.reportFormat th, td {
+    padding: 4px;
+    vertical-align: top;
+}
+
+.reportFormat thead { 
+    display: table-header-group; 
+}
+
+.reportFormat tr { 
+    break-inside: avoid; 
+}
+
+.reportFormat .table_head_main td,
+.reportFormat .table_head_main th {
+    border: 1px solid;
+}
+.reportFormat .table_body_main {
+    font-size: 10px;
+}
+
+.reportFormat .total_row {
+    border-top: 1px solid; 
+    border-bottom: 3px double;
+}
+</style>
+
+<div class="reportFormat">
+    <table class="head-table" style="width: 100%; table-layout: fixed; border-collapse: collapse;">
+        <tr>
+            <td style="width: 1in; vertical-align: top; text-align: right;">
+                {% if main.logo_left %}
+                <img src="{{ main.logo_left }}"
+                    style="width: 1in; height: 1in; object-fit: contain;"
+                    alt="Left Logo">
+                {% endif %}
+            </td>
+            <td style="width: 60%; min-width: 0; padding: 0;">
+                <table class="mb-2">
+                    {% if main.address_1 %}
+                    <tr>
+                        <td colspan="2" class="text-center header-title fw-bold" style="font-size: 1rem;">
+                        <div>{{ main.address_1 }}</div>
+                        </td>
+                    </tr>
+                    {% endif %}
+                    {% if main.address_2 %}
+                    <tr>
+                        <td colspan="2" class="text-center header-title fw-bold" style="font-size: 1rem;">
+                        <div>{{ main.address_2 }}</div>
+                        </td>
+                    </tr>
+                    {% endif %}
+                    {% if main.address_3 %}
+                    <tr>
+                        <td colspan="2" class="text-center header-title fw-bold" style="font-size: 1rem;">
+                        <div>{{ main.address_3 }}</div>
+                        </td>
+                    </tr>
+                    {% endif %}
+                    {% if main.address_4 %}
+                    <tr>
+                        <td colspan="2" class="text-center header-title fw-bold" style="font-size: 1rem;">
+                        <div>{{ main.address_4 }}</div>
+                        </td>
+                    </tr>
+                    {% endif %}
+                    {% if main.name %}
+                    <tr>
+                        <td colspan="2" class="text-center header-title fw-bold" style="font-size: 1.5rem;">
+                        <div>{{ main.name }}</div>
+                        </td>
+                    </tr>
+                    {% endif %}
+                    <tr>
+                        <td colspan="2" class="text-center header-title fw-bold" style="font-size: 2rem;">
+                            <div>
+                                {{ main.accountable }}
+                            </div>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td colspan="2" class="text-center header-title fw-bold" style="font-size: 1rem;">
+                            {% if report_date %}
+                                {{ main.accountable_prefix }} {{ report_date }}
+                            {% endif %}
+                        </td>
+                    </tr>
+                </table>
+            </td>
+            <td style="width: 1in; vertical-align: top; text-align: left;">
+                {% if main.logo_right %}
+                <img src="{{ main.logo_right }}"
+                    style="width: 1in; height: 1in; object-fit: contain;"
+                    alt="Right Logo">
+                {% endif %}
+            </td>
+        </tr>
+    </table>
+    <table class="mb-2 mt-2 head-table">
+        <tr class="info">
+            <td class="text-start header-title fw-bold" style="font-size: 1rem; width: 70%">
+                {{ account }}
+            </td>
+            <td class="text-start header-title" style="font-size: 1rem; width: 30%">
+            </td>
+        </tr>
+    </table>
+    <table class="mb-2 main-table">
+        <colgroup>
+            <col style="width:20%">
+            <col style="width:20%">
+            <col style="width:35%">
+            <col style="width:10%">
+            <col style="width:15%">
+        </colgroup>
+        <tbody class="table_body_main">
+            {% load humanize %}
+            {% for r in ledgers %}
+                {% if r.items %}
+                <tr class="fw-bold">
+                    <td colspan="3">{{ r.label }}</td>
+                    <td></td>
+                </tr>
+                {% endif %}
+                {% if r.token == "total" %}
+                <tr class="fw-bold">
+                    <td colspan="2" class="ps-3">Total</td>
+                    <td class="text-end">{% if r.amount == 0 %}-{% else %}{{ r.amount|floatformat:2|intcomma }}{% endif %}</td>
+                </tr>
+                {% else %}
+                    {% for i in r.items %}
+                    <tr id="" >
+                        <td class="ps-3">{{ i.account_code }} {{ i.account_name }}</td>
+                        <td data-loaded="false" data-id="{{ i.token }}" data-entry="{{ i.token }}" data-token="{{ i.token }}" data-url="" data-type="accountable" onclick="">{{ i.code }} {{ i.name }}</td>
+                        <td>{{ i.description }}</td>
+                        <td class="text-center">{% if i.quantity == 0 %}-{% else %}{{ i.quantity|floatformat:0|intcomma }}{% endif %}</td>
+                        <td class="text-end">{% if i.amount == 0 %}-{% else %}{{ i.amount|floatformat:2|intcomma }}{% endif %}</td>
+                    </tr>
+                    {% endfor %}
+                {% endif %}
+            {% empty %}
+                <tr>
+                    <td colspan="6" class="text-center text-muted">No entry found.</td>
+                </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% include 'forms/signatory_companion.html' %}
+</div>

@@ -1,0 +1,46 @@
+{% for entity in entities %}
+<tr>
+  <td>
+    <div class="d-flex justify-content-between align-items-center">
+      <div class="d-flex align-items-center">
+        <button class="btn btn-sm btn-outline-secondary me-2" data-token="{{ entity.token }}" data-url="{% url 'entity_run' %}" data-title="{{ entity.name }}" data-message="Switch Entity" data-note="Confirm to open entity" onclick="confirmInput(this)" title="Switch Entity">
+            {% if entity.token|stringformat:"s" == request.session.entity_token %}
+              <i class="fas fa-door-open text-success"></i>
+            {% else %}
+              <i class="fas fa-sign-in-alt"></i>
+            {% endif %}
+          </button>
+        <span id="value_{{ entity.token }}" class="fw-bold">{{ entity.name }}</span>
+      </div>
+
+      <div class="btn-group btn-group-sm" role="group">
+        {% if request.perm.main_edit %}
+          {% if entity.token|stringformat:"s" == request.session.entity_token %}
+          <button type="button" class="btn btn-sm btn-outline-secondary ms-3" data-url="{% url 'settings_view' %}" onclick="location.href=this.dataset.url" title="Settings"><i class="fas fa-sliders-h"></i> Settings</button>
+          {% if request.perm.logs_view %}
+            <button class="btn btn-sm btn-outline-secondary" data-url="{% url 'logs_view' %}" onclick="location.href=this.dataset.url" title="Logs">
+              <i class="fas fa-history"></i>
+            </button>
+          {% endif %}
+          {% endif %}
+        <button class="btn btn-outline-info" id="{{ entity.token }}_view" data-token="{{ entity.token }}" data-url="{% url 'entity_get' %}" onclick="viewItem(this)" title="Edit Users">
+          <i class="fas fa-user"></i>
+        </button>
+        <button class="btn btn-outline-warning" id="edit_{{ entity.token }}" data-token="{{ entity.token }}" data-url="{% url 'entity_save' %}" onclick="viewItem(this)" title="Rename Entity">
+          <i class="fas fa-pen"></i>
+        </button>    
+        {% endif %}
+        {% if request.perm.main_delete %}             
+        <button class="btn btn-outline-danger" data-token="{{ entity.token }}" data-url="{% url 'entity_delete' %}" data-title="{{ entity.name }}" data-message="Type the name to confirm deleting" data-note="This action cannot be undone." data-password="confirm,password" onclick="confirmInput(this)" title="Delete Entity">
+          <i class="fas fa-trash-alt"></i>
+        </button>
+        {% endif %}
+      </div>
+    </div>
+  </td>
+</tr>
+{% empty %}
+<tr>
+  <td class="text-center text-muted">No entities found.</td>
+</tr>
+{% endfor %}

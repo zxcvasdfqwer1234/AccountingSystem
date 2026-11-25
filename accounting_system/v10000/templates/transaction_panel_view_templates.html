@@ -1,0 +1,41 @@
+<select id="dep_template" style="display:none;">
+<option value="" disabled selected><em>Bank</em></option>
+{% for i in accounts_bank %}
+    <option value="{{ i.token }}">{{ i.account_code }} - {{ i.account_name }}</option>
+{% endfor %}
+</select>
+
+<select id="cash_template" style="display:none;">
+<option value="" disabled selected><em>Cash</em></option>
+{% for i in accounts_cash %}
+    <option value="{{ i.token }}">{{ i.account_code }} - {{ i.account_name }}</option>
+{% endfor %}
+</select>
+
+<select id="special_template" style="display:none;">
+<option value="" disabled selected><em>Special Account</em></option>
+{% for i in specials %}
+    <option value="{{ i.token }}">{{ i.special_code }} - {{ i.special_name }}</option>
+{% endfor %}
+</select>
+
+<select id="account_template" style="display:none;">
+<option value="" disabled selected><em>Account</em></option>
+{% for i in accounts %}
+    <option value="{{ i.token }}" data-type="{{ i.account_type }}">{{ i.account_code }}{% if i.account_code_alt %} ({{ i.account_code_alt }}) {% endif %} - {{ i.account_name }}</option>
+{% endfor %}
+</select>
+
+<select id="budget_template" style="display:none;">
+<option value="" disabled selected><em>Budget</em></option>
+{% for i in budgets %}
+    <option value="{{ i.token }}">({{ i.budget_period }}) {{ i.budget_code }} - {{ i.budget_name }} <span class="fst-italic">{{ i.budget_reference }}, {{ i.budget_date }}</span></option>
+{% endfor %}
+</select>
+
+<select id="attachment_template" style="display:none;">
+<option value="" disabled selected><em>Attachment</em></option>
+{% for i in documents %}
+    <option value="{{ i.token }}">{{ i.document_code }} {{ i.document_name }}</option>
+{% endfor %}
+</select>

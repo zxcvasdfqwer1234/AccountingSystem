@@ -1,0 +1,231 @@
+<div style="height: 65dvh;">
+  <div class="mb-2">
+    <div class="col-12 col-md mb-2">
+      <div class="d-flex gap-2" style="width: 100%; overflow-y: auto;">
+        <button type="button" class="btn btn-sm btn-outline-secondary" data-url="" onclick="" data-bs-toggle="dropdown" data-bs-auto-close="outside" id="attachment"><i class="fas fa-paperclip"></i></button>
+        <div id="attachment_list" class="dropdown-menu dropdown-menu-end shadow-sm p-3" style="width: 60dvw; height: 60dvh;">
+          <h6>Attachments</h6>
+          <div id="attachmentBody">
+            {% include "transaction_panel_new_attachment.html" %}
+          </div>
+        </div>
+        <button type="button" class="btn btn-sm btn-outline-secondary" data-url="" onclick="" data-bs-toggle="dropdown" data-bs-auto-close="outside" id="budget"><i class="fas fa-money-bill-wave"></i></button>
+        <div id="budget_list" class="dropdown-menu dropdown-menu-end shadow-sm p-3" style="width: 60dvw; height: 60dvh;">
+          <h6>Budget</h6>
+          <div id="budgetBody">
+            {% include "transaction_panel_new_budget.html" %}
+          </div>
+        </div>
+        <button type="button" class="btn btn-sm btn-outline-secondary" data-url="" onclick="" data-bs-toggle="dropdown" data-bs-auto-close="outside" id="summary"><i class="fas fa-calculator"></i></button>
+        <div id="summary_list" class="dropdown-menu dropdown-menu-end shadow-sm p-3" style="width: 60dvw; height: 60dvh;">
+          <h6>Summary</h6>
+          <div class="table-responsive flex-grow-1" style="overflow-y:auto; max-height: 50dvh;">
+            <table class="table table-sm table-bordered table-hover"  style="width: 100%; min-width: 900px; overflow-y: auto;">
+              <colgroup>
+                <col style="width:20%">
+                <col style="width:50%">
+                <col style="width:15%">
+                <col style="width:15%">
+              </colgroup>
+              <thead>
+                <tr>
+                  <th>Special Account</th>
+                  <th>Account</th>
+                  <th>Debit</th>
+                  <th>Credit</th>
+                </tr>
+              </thead>
+              <tbody id="accounts_table_body">
+                  {% if mode == 'view' %}
+                    {% load humanize %}
+                    {% for r in summarized %}
+                      <tr>
+                        <td>{{ r.special.special_code }} {{ r.special.special_name }}</td>
+                        <td>{{ r.account.account_code }} {{ r.account.account_name }}</td>
+                        <td class="text-end">{% if r.debit == 0 %}-{% else %}{{ r.debit|floatformat:2|intcomma }}{% endif %}</td>
+                        <td class="text-end">{% if r.credit == 0 %}-{% else %}{{ r.credit|floatformat:2|intcomma }}{% endif %}</td>
+                      </tr>
+                    {% empty %}
+                        <tr><td colspan=5 class="text-center">No entry</td></tr>
+                    {% endfor %}
+                  {% endif %}
+              </tbody>
+            </table>
+          </div>
+        </div>
+        <button type="button" class="btn btn-sm btn-outline-secondary" data-url="" onclick="" data-bs-toggle="dropdown" data-bs-auto-close="outside" id="addSetup"><i class="fas fa-ellipsis-h"></i></button>
+        <div class="dropdown-menu shadow-sm p-3" id="addSetup" style="width: 300px;">
+          <h6>Add Items</h6>
+          <div class="d-flex flex-column">
+              <select class="mb-2" id="accounts" {% if mode == 'view' %}disabled{% endif %} {% if status == 'modify' %}disabled{% endif %} required title="Select Account">
+                <option value="" disabled selected>Account</option>
+                {% for i in accounts_field %}
+                  <option value="{{ i.token }}">{{ i.account_label }} : {{ i.account_code }} {{ i.account_name }}</option>
+                {% endfor %}
+              </select>
+              {% if request.perm.subsidiary_add %}
+                <button class="btn btn-outline-primary btn-sm mb-2" data-type="" data-url="{% url 'other_get' 'any' %}" onclick="addItem(this)">Add</button>
+              {% endif %}
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="col-12 col-md">
+    {% if status == 'approved' %}
+        {% if request.perm.journal_unlock %}
+        <button class="btn btn-sm btn-outline-success flex-fill" data-token="{{ token }}" data-url="{% url 'transaction_modify' %}" data-title="{{ new }}" data-message="Open for modification?" data-note="Modified journals must be re-approved to be included in trial balance." data-password=""  data-reload="transaction" onclick="confirmInput(this)" title="Modify Journal Entry"><i class="fas fa-edit"></i></button>
+        {% endif %}
+        {% if request.perm.approved_edit %}
+          {% if mode == 'view' %}
+            {% if request.perm.journal_edit %}
+              <button type="button" class="btn btn-sm btn-warning" id="modifyTransactionBtn" form="transactionForm" data-url="{{ form_view }}" onclick="modifyTransaction(this)">Modify</button>
+            {% endif %}
+          {% elif mode == 'edit' %}
+            {% if request.perm.journal_edit %}
+              <button type="button" class="btn btn-sm btn-danger" id="cancelTransactionBtn" form="transactionForm" data-url="{{ form_view }}" onclick="modifyTransaction(this)">Cancel</button>
+              <button type="button" class="btn btn-sm btn-success" id="saveTransactionBtn" form="transactionForm" data-url="{{ form_view }}" onclick="saveTransaction(this)">Save</button>
+            {% endif %}
+          {% elif mode == 'import' %}
+          {% else %}
+            {% if request.perm.journal_add_regular and book_type == "regular"  or book_type == "" %}
+            <button type="button" class="btn btn-sm btn-secondary" id="clearTransactionBtn" form="transactionForm" data-url="" onclick="clearTransaction()">Clear</button>
+            <button type="button" class="btn btn-sm btn-success" id="saveTransactionBtn" form="transactionForm" data-url="{{ transaction_save }}" onclick="saveTransaction(this)">Save</button>
+            {% elif request.perm.journal_add_collection and book_type == "collection" %}
+            <button type="button" class="btn btn-sm btn-secondary" id="clearTransactionBtn" form="transactionForm" data-url="" onclick="clearTransaction()">Clear</button>
+            <button type="button" class="btn btn-sm btn-success" id="saveTransactionBtn" form="transactionForm" data-url="{{ transaction_save }}" onclick="saveTransaction(this)">Save</button>
+            {% elif request.perm.setup_beginning_add and book_type == "beginning" %}
+            <button type="button" class="btn btn-sm btn-secondary" id="clearTransactionBtn" form="transactionForm" data-url="" onclick="clearTransaction()">Clear</button>
+            <button type="button" class="btn btn-sm btn-success" id="saveTransactionBtn" form="transactionForm" data-url="{{ transaction_save }}" onclick="saveTransaction(this)">Save</button>
+            {% endif %}
+          {% endif %}
+        {% endif %}
+        <button type="button" class="btn btn-sm btn-outline-secondary flex-fill" data-url="{% url 'report_jev' %}" data-type="jev" data-token="{{ token }}" data-title="{% if journal.journal_jev %}{{ journal.journal_jev }}{% else %}{{ journal.journal_particulars }}{% endif %}" data-message="Confirm printing of journal entry?" data-note="" id="printReport" onclick="triggerPrintReport(this)" title="Print Journal Entry"><i class="fas fa-print"></i></button>
+        <span class="mb-2">Journal cannot be modified.</span>
+    {% else %}
+      {% if mode == 'view' %}
+          {% if request.perm.journal_approve %}
+          <button class="btn btn-sm btn-outline-warning flex-fill" data-token="{{ token }}" data-url="{% url 'transaction_approved' %}" data-title="{{ new }}" data-message="Approve this journal?" data-note="Approved journals can no longer be deleted." data-password=""  data-reload="transaction" onclick="confirmInput(this)" title="Approve Journal Entry"><i class="fas fa-check-circle"></i></button>
+          {% endif %}
+          {% if request.perm.journal_edit %}
+          <button type="button" class="btn btn-sm btn-warning" id="modifyTransactionBtn" form="transactionForm" data-url="{{ form_view }}" onclick="modifyTransaction(this)">Modify</button>
+          {% endif %}
+          <button type="button" class="btn btn-sm btn-outline-secondary flex-fill" data-url="{% url 'report_jev' %}" data-type="jev" data-token="{{ token }}" data-title="{% if journal.journal_jev %}{{ journal.journal_jev }}{% else %}{{ journal.journal_particulars }}{% endif %}" data-message="Confirm printing of journal entry?" data-note="" id="printReport" onclick="triggerPrintReport(this)" title="Print Journal Entry"><i class="fas fa-print"></i></button>
+      {% elif mode == 'edit' %}
+          {% if request.perm.journal_edit %}
+          <button type="button" class="btn btn-sm btn-danger" id="cancelTransactionBtn" form="transactionForm" data-url="{{ form_view }}" onclick="modifyTransaction(this)">Cancel</button>
+          <button type="button" class="btn btn-sm btn-success" id="saveTransactionBtn" form="transactionForm" data-url="{{ form_view }}" onclick="saveTransaction(this)">Save</button>
+          {% endif %}
+      {% elif mode == 'import' %}
+      {% else %}
+          {% if request.perm.journal_add_regular and book_type == "regular"  or book_type == "" %}
+          <button type="button" class="btn btn-sm btn-secondary" id="clearTransactionBtn" form="transactionForm" data-url="" onclick="clearTransaction()">Clear</button>
+          <button type="button" class="btn btn-sm btn-success" id="saveTransactionBtn" form="transactionForm" data-url="{{ transaction_save }}" onclick="saveTransaction(this)">Save</button>
+          {% elif request.perm.journal_add_collection and book_type == "collection" %}
+          <button type="button" class="btn btn-sm btn-secondary" id="clearTransactionBtn" form="transactionForm" data-url="" onclick="clearTransaction()">Clear</button>
+          <button type="button" class="btn btn-sm btn-success" id="saveTransactionBtn" form="transactionForm" data-url="{{ transaction_save }}" onclick="saveTransaction(this)">Save</button>
+          {% elif request.perm.setup_beginning_add and book_type == "beginning" %}
+          <button type="button" class="btn btn-sm btn-secondary" id="clearTransactionBtn" form="transactionForm" data-url="" onclick="clearTransaction()">Clear</button>
+          <button type="button" class="btn btn-sm btn-success" id="saveTransactionBtn" form="transactionForm" data-url="{{ transaction_save }}" onclick="saveTransaction(this)">Save</button>
+          {% endif %}
+      {% endif %}
+    {% endif %}
+    </div>
+    <div class="col-12 col-md">
+        <span class="mb-2 small">Preparer : {{ preparer }}</span>
+    </div>
+    {% if status == "approved" %}
+    <div class="col-12 col-md">
+        <span class="mb-2 small">Approver : {{ approver }}</span>
+    </div>
+    {% endif %}
+  </div>
+  <h6>Information</h6>
+  <form data-view="{{ form_view }}" data-url="{{ form_save }}" id="transactionForm">
+  {% csrf_token %}
+    <div class="col-12 col-md p-1">
+      <select id="fund" {% if mode == 'view' %}disabled{% endif %} {% if status == 'modify' %}disabled{% endif %} required title="Select fund">
+        <option value="" disabled selected>Fund</option>
+        {% for i in funds %}
+          <option value="{{ i.token }}" {% if journal.journal_fund.token == i.token %}selected{% endif %}>{{ i.fund_code }} {{ i.fund_name }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="col-12 col-md p-1">
+      <select id="book" {% if mode == 'view' %}disabled{% endif %} required title="Select book" onchange="onChangeToolTip(this)">
+        <option value="" disabled selected>Book</option>
+        {% for i in books %}
+          <option value="{{ i.token }}" data-jev="{{i.lastOrder}}" {% if journal.journal_type == i.token %}selected{% endif %}>{{ i.label }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    {% if book_type != "beginning" %}
+    <div class="col-12 col-md p-1">
+      <input type="date" id="date" class="form-control form-control-sm" value="{{ journal.journal_date|date:'Y-m-d' }}" {% if mode == 'view' %}readonly{% endif %} required title="Date">
+    </div>
+    {% endif %}
+    {% if book_type == "collection" or book_type == "regular" or book_type == "" %}
+    <div class="col-12 col-md p-1">
+      <input type="text" class="form-control form-control-sm" id="jev" placeholder="Journal Entry Voucher" value="{{ journal.journal_jev }}" {% if mode == 'view' %}readonly{% endif %} required title="Journal Entry Voucher">
+    </div>
+    <div class="col-12 col-md p-1">
+      <input type="text" class="form-control form-control-sm" id="ref" placeholder="Reference Number" value="{{ journal.journal_ref }}" {% if mode == 'view' %}readonly{% endif %} title="Reference Number">
+    </div>
+    {% endif %}
+    {% if book_type == "regular" or book_type == "" %}
+    <div class="col-12 col-md p-1">
+      <input type="text" class="form-control form-control-sm" id="check" placeholder="Check Number" value="{{ journal.journal_check }}" {% if mode == 'view' %}readonly{% endif %} title="Check Number">
+    </div>
+    <div class="col-12 col-md p-1">
+      <input type="text" class="form-control form-control-sm" id="obr" placeholder="Obligation" value="{{ journal.journal_obr }}" {% if mode == 'view' %}readonly{% endif %} title="Obligation Number">
+    </div>
+    <div class="col-12 col-md p-1">
+      <select id="name" {% if mode == 'view' %}disabled{% endif %} title="Name">
+        <option value="" selected>Name</option>
+        {% for i in names %}
+          <option value="{{ i }}" {% if journal.journal_name == i %}selected{% endif %}>{{ i }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    {% endif %}
+    {% if book_type != "beginning" %}
+    <div class="col-12 col-md p-1">
+      <select id="cash" {% if mode == 'view' %}disabled{% endif %} title="Cash Flow">
+        <option value="" selected>Cash Flow</option>
+        {% for i in cashflows %}
+        <option value="{{ i.token }}" {% if journal.journal_cashflow|stringformat:"s" == i.token|stringformat:"s" %}selected{% endif %}>{{ i.cashflow_code }} {{ i.cashflow_name }}</option>
+        {% endfor %}
+        <option value="true" {% if journal.journal_cashflow == "true" %}selected{% endif %}>Multiple Cash Flows</option>
+      </select>
+    </div>
+    <!-- <div class="col-12 col-md d-flex align-items-center p-1">
+      <input type="checkbox" id="cash" class="ms-3 me-2" {% if journal.journal_cashflow == 'true' %}checked{% endif %} {% if mode == 'view' %}disabled{% endif %}>
+      <label for="cash" class="form-control form-control-sm">Cash Flow Transaction</label>
+    </div> -->
+    {% endif %}
+    {% if book_type == "regular" or book_type == "" %}
+      <div class="col-12 col-md p-1">
+        <select id="transaction" {% if mode == 'view' %}disabled{% endif %} title="Select transaction">
+          <option value="" disabled selected>Transaction</option>
+          {% for i in transactions %}
+            <option value="{{ i.token }}" {% if journal.journal_transaction.token == i.token %}selected{% endif %}>{{ i.transaction_code }} {{ i.transaction_name }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="col-12 col-md p-1">
+        <select id="office" {% if mode == 'view' %}disabled{% endif %} title="Select office">
+          <option value="" disabled selected>Office</option>
+          {% for i in offices %}
+            <option value="{{ i.token }}" {% if journal.journal_office.token == i.token %}selected{% endif %}>{{ i.office_code }} {{ i.office_name }}</option>
+          {% endfor %}
+        </select>
+      </div>
+    {% endif %}
+    {% if book_type == "beginning" or book_type == "regular" or book_type == "" %}
+    <div class="col-12 col-md p-1">
+      <textarea class="form-control form-control-sm" id="particulars" placeholder="Particulars" style="max-height: 150px !important; resize: vertical !important;" {% if mode == 'view' %}readonly{% endif %} title="Particulars">{{ journal.journal_particulars }}</textarea>
+    </div>
+    {% endif %}  
+  </form>
+</div>
+
+<script id="transaction-data" data-entries="{% url 'transaction_entries_multi' %}" data-import="{% url 'import_view' %}" data-data="{% url 'transaction_get_data' edit='transaction' %}" data-journal="{{ book_type }}" data-mode="{{ mode }}" data-type="{{ data_type }}" data-item="{{ token }}" data-status="{{ status }}" type="application/json"></script>

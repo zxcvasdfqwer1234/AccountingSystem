@@ -1,0 +1,46 @@
+<div class="d-flex justify-content-between align-items-center" style="max-width: 100%; overflow-x:auto; overflow-y:hidden; flex-wrap:nowrap;">
+    <div class="d-flex justify-content-end gap-2 flex-nowrap flex-shrink-0 pe-3" style="white-space:nowrap;">
+      {% if mode == 'view' %}
+          {% if request.perm.settings_edit %}
+          <button type="button" class="btn btn-sm btn-warning" id="modifyFormBtn" data-url="" onclick="modifyForm(this)">Modify</button>
+          {% endif %}
+      {% elif mode == 'edit' %}
+          {% if request.perm.settings_edit %}
+          <button type="button" class="btn btn-sm btn-danger" id="clearFormBtn" data-url="" onclick="modifyForm(this)">Cancel</button>
+          <button type="button" class="btn btn-sm btn-success" id="saveFormBtn" data-url="" onclick="saveForm(this)">Save</button>
+          {% endif %}
+      {% endif %}
+    </div>
+    {% if mode != 'view' %}
+    <div class="d-flex justify-content-end gap-2 flex-nowrap flex-shrink-0" style="white-space:nowrap;">
+      <div class="btn-group btn-group-sm mb-1" role="group">
+        <button class="btn btn-outline-primary btn-sm" id="addFormBtn" >
+          <i class="fas fa-plus"></i> Add
+        </button>
+      </div>
+    </div>
+    {% endif %}
+</div>
+<div class="table-responsive flex-grow-1" style="overflow-y:auto; height: 45dvh;">
+  <table class="table table-sm table-bordered table-hover table-fixed" style="width: 100%; min-width: 900px; overflow-y: auto;">
+      <colgroup>
+        <col style="width:5%;">
+        <col style="width:20%;">
+        <col style="width:15%;">
+        <col style="width:10%;">
+        <col style="width:10%;">
+        <col style="width:10%;">
+      </colgroup>
+      <thead>
+        <tr>
+          <th>Order</th>
+          <th>Label</th>
+          <th>Accounts</th>
+          <th></th>
+          <th>Expand Items</th>
+          <th>Expand Sub Items</th>
+        </tr>
+      </thead>
+    <tbody id="reportForm_table_body"></tbody>
+  </table>
+</div>

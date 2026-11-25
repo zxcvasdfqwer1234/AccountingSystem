@@ -1,0 +1,139 @@
+<style>
+.reportFormat table {
+    width: 100%;
+}
+
+.reportFormat th, td {
+    padding: 4px;
+    vertical-align: top;
+}
+
+.reportFormat thead { 
+    display: table-header-group; 
+}
+
+.reportFormat tr { 
+    break-inside: avoid; 
+}
+
+.reportFormat .table_head {
+    border-bottom: 3px solid;
+}
+
+.reportFormat .sub_total_body tr {
+    border: 1px solid;
+}
+
+.reportFormat .sub_total_row {
+    border-top: 1px solid;
+    border-bottom: 1px solid;
+}
+
+.reportFormat .total_row {
+    border-top: 1px solid; 
+    border-bottom: 3px double;
+}
+</style>
+<div class="reportFormat">
+    <table class="head-table" style="width: 100%; table-layout: fixed; border-collapse: collapse;">
+        <tr>
+            <td style="width: 1in; vertical-align: top; text-align: right;">
+                {% if main.logo_left %}
+                <img src="{{ main.logo_left }}"
+                    style="width: 1in; height: 1in; object-fit: contain;"
+                    alt="Left Logo">
+                {% endif %}
+            </td>
+            <td style="width: 60%; min-width: 0; padding: 0;">
+                <table class="mb-5">
+                    {% if main.address_1 %}
+                    <tr>
+                        <td class="text-center header-title fw-bold" style="font-size: 1rem;">
+                        <div>{{ main.address_1 }}</div>
+                        </td>
+                    </tr>
+                    {% endif %}
+                    {% if main.address_2 %}
+                    <tr>
+                        <td class="text-center header-title fw-bold" style="font-size: 1rem;">
+                        <div>{{ main.address_2 }}</div>
+                        </td>
+                    </tr>
+                    {% endif %}
+                    {% if main.address_3 %}
+                    <tr>
+                        <td class="text-center header-title fw-bold" style="font-size: 1rem;">
+                        <div>{{ main.address_3 }}</div>
+                        </td>
+                    </tr>
+                    {% endif %}
+                    {% if main.address_4 %}
+                    <tr>
+                        <td class="text-center header-title fw-bold" style="font-size: 1rem;">
+                        <div>{{ main.address_4 }}</div>
+                        </td>
+                    </tr>
+                    {% endif %}
+                    {% if main.name %}
+                    <tr>
+                        <td class="text-center header-title fw-bold" style="font-size: 1rem;">
+                        <div>{{ main.name }}</div>
+                        </td>
+                    </tr>
+                    {% endif %}
+                    <tr>
+                        <td class="text-center header-title fw-bold" style="font-size: 2rem;">
+                            <div>{{ main.performance }}</div>
+                        </td>
+                    </tr>
+                    <tr class="info">
+                        <td class="text-center header-title fw-bold" style="font-size: 1rem;">
+                            {% if report_date %}
+                            {{ main.performance_prefix }} {{ report_date }}
+                            {% endif %}
+                        </td>
+                    </tr>
+                    <tr class="info">
+                        <td class="text-center header-title fw-bold" style="font-size: 1rem;">
+                            {% if report_fund %}
+                                {% if report_special %}
+                                    {{ report_fund }} - {{ report_special }}
+                                {% else %}
+                                    {{ report_fund }}
+                                {% endif %}
+                            {% endif %}
+                        </td>
+                    </tr>
+                </table>
+            </td>
+            <td style="width: 1in; vertical-align: top; text-align: left;">
+                {% if main.logo_right %}
+                <img src="{{ main.logo_right }}"
+                    style="width: 1in; height: 1in; object-fit: contain;"
+                    alt="Right Logo">
+                {% endif %}
+            </td>
+        </tr>
+    </table>
+    <table class="mb-2 main-table">
+        <colgroup>
+            <col style="width:65%">
+            <col style="width:5%">
+            <col style="width:15%">
+            <col style="width:15%">
+        </colgroup>
+        <thead class="table_head_main text-center align-middle">
+            <tr>
+            <th></th>
+            <th class="text-center">Note</th>
+            <th class="text-end">{{ performance_list.cur_period }}</th>
+            <th class="text-end">{% if performance_list.prev_period %}{{ performance_list.prev_period }}{% endif %}</th>
+            </tr>
+        </thead>
+        <tbody class="table_body_main">
+            {% load humanize %}
+            {% include 'forms/performance_companion_list.html' %}
+        </tbody>
+    </table>
+    {% include 'forms/signatory_companion.html' %}
+</div>

@@ -1,0 +1,101 @@
+<div class="list-group mb-4">
+  <div class="list-group-item d-flex justify-content-between align-items-center">
+    <div style="width: 100%; min-height: 36px;" class="pe-3">
+      <small class="text-muted d-block">USERNAME</small>
+      <span id="value_username">{{ user.username }}</span>
+    </div>
+    <div class="btn-group btn-group-sm" role="group">
+      <button class="btn btn-outline-warning" id="edit_username" data-token="username" data-url="{% url 'profile_get' %}" onclick="editInline(this)" title="Edit Settings">
+        <i class="fas fa-pen"></i>
+      </button>
+    </div>
+    <div class="btn-group btn-group-sm" role="group">
+      <button class="btn btn-outline-secondary" id="cancel_username"  style="display:none;" data-token="username" onclick="cancelInline(this)" title="Cancel Edit Settings">
+        <i class="fas fa-times"></i>
+      </button>
+      <button class="btn btn-outline-success" id="save_username"  style="display:none;" data-token="username" data-url="{% url 'profile_save' %}" onclick="saveInline(this)" title="Save Settings">
+        <i class="fas fa-save"></i>
+      </button>
+    </div>
+  </div>
+
+  <div class="list-group-item d-flex justify-content-between align-items-center">
+    <div style="width: 100%; min-height: 36px;" class="pe-3">
+      <small class="text-muted d-block">FULL NAME</small>
+      <span id="value_fullname">{{ profile.fullname }}</span>
+    </div>
+    <div class="btn-group btn-group-sm" role="group">
+      <button class="btn btn-outline-warning" id="edit_fullname" data-token="fullname" data-url="{% url 'profile_get' %}" onclick="editInline(this)" title="Edit Settings">
+        <i class="fas fa-pen"></i>
+      </button>
+    </div>
+    <div class="btn-group btn-group-sm" role="group">
+      <button class="btn btn-outline-secondary" id="cancel_fullname" style="display:none;" data-token="fullname" onclick="cancelInline(this)" title="Cancel Edit Settings">
+        <i class="fas fa-times"></i>
+      </button>
+      <button class="btn btn-outline-success" id="save_fullname"  style="display:none;" data-token="fullname" data-url="{% url 'profile_save' %}" onclick="saveInline(this)" title="Save Settings">
+        <i class="fas fa-save"></i>
+      </button>
+    </div>
+  </div>
+
+  <div class="list-group-item d-flex justify-content-between align-items-center">
+    <div style="width: 100%; min-height: 36px;" class="pe-3">
+      <small class="text-muted d-block">POSITION</small>
+      <span id="value_position">{{ profile.position }}</span>
+    </div>
+    <div class="btn-group btn-group-sm" role="group">
+      <button class="btn btn-outline-warning" id="edit_position" data-token="position" data-url="{% url 'profile_get' %}" onclick="editInline(this)" title="Edit Settings">
+        <i class="fas fa-pen"></i>
+      </button>
+    </div>
+    <div class="btn-group btn-group-sm" role="group">
+      <button class="btn btn-outline-secondary" id="cancel_position" style="display:none;" data-token="position" onclick="cancelInline(this)" title="Cancel Edit Settings">
+        <i class="fas fa-times"></i>
+      </button>
+      <button class="btn btn-outline-success" id="save_position"  style="display:none;" data-token="position" data-url="{% url 'profile_save' %}" onclick="saveInline(this)" title="Save Settings">
+        <i class="fas fa-save"></i>
+      </button>
+    </div>
+  </div>
+
+  <div class="list-group-item d-flex justify-content-between align-items-center">
+    <div style="width: 100%; min-height: 36px;" class="pe-3">
+      <small class="text-muted d-block">OFFICE</small>
+      <span id="value_office">{{ profile.office }}</span>
+    </div>
+    <div class="btn-group btn-group-sm" role="group">
+      <button class="btn btn-outline-warning" id="edit_office" data-token="office" data-url="{% url 'profile_get' %}" onclick="editInline(this)" title="Edit Settings">
+        <i class="fas fa-pen"></i>
+      </button>
+    </div>
+    <div class="btn-group btn-group-sm" role="group">
+      <button class="btn btn-outline-secondary" id="cancel_office" style="display:none;" data-token="office" onclick="cancelInline(this)" title="Cancel Edit Settings">
+        <i class="fas fa-times"></i>
+      </button>
+      <button class="btn btn-outline-success" id="save_office"  style="display:none;" data-token="office" data-url="{% url 'profile_save' %}" onclick="saveInline(this)" title="Save Settings">
+        <i class="fas fa-save"></i>
+      </button>
+    </div>
+  </div>
+
+  <div class="list-group-item d-flex justify-content-between align-items-center">
+    <div style="width: 100%; min-height: 36px;" class="pe-3">
+      <small class="text-muted d-block">PASSWORD</small>
+      <span id="value_password">••••••••</span>
+    </div>
+    <div class="btn-group btn-group-sm" role="group">
+      <button class="btn btn-outline-warning" id="edit_password" data-token="password" data-url="{% url 'profile_get' %}" onclick="editInline(this)" title="Edit Settings">
+        <i class="fas fa-pen"></i>
+      </button>
+    </div>
+    <div class="btn-group btn-group-sm" role="group">
+      <button class="btn btn-outline-secondary" id="cancel_password" style="display:none;" data-token="password" onclick="cancelInline(this)" title="Cancel Edit Settings">
+        <i class="fas fa-times"></i>
+      </button>
+      <button class="btn btn-outline-success" id="save_password"  style="display:none;" data-token="password" data-url="{% url 'profile_save' %}" onclick="saveInline(this)" title="Save Settings">
+        <i class="fas fa-save"></i>
+      </button>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,25 @@
+.table-wrapper {
+    display: flex;
+    width: 100%;
+    gap: 20px;
+}
+
+.table-left {
+    flex: 1;
+    max-width: 100%;
+    transition: max-width 0.3s ease;
+}
+
+.table-wrapper.has-right .table-left {
+    max-width: 50%;
+}
+
+.table-right {
+    flex: 1;
+    max-width: 50%;
+    display: none;
+}
+
+.table-wrapper.has-right .table-right {
+    display: block;
+}

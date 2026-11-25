@@ -1,0 +1,43 @@
+{% for setting in settings %}
+<tr>
+    <td id="{{ setting.token }}">{{ setting.settings_name }}</td>
+    <td>
+      <select name="report_special" id="special_{{ setting.token }}" {% if setting.mode == "view" %}disabled{% endif %} required>
+        <option value="" disabled selected><em>Special Account</em></option>
+        {% for i in specials %}
+          <option value="{{ i.token }}" {% if setting.special.settings_value|stringformat:"s" == i.token|stringformat:"s" %}selected{% endif %}>{{ i.special_code }} - {{ i.special_name }}</option>
+        {% endfor %}
+      </select>
+    </td>
+    <td>
+      <select name="report_account" id="account_{{ setting.token }}" {% if setting.mode == "view" %}disabled{% endif %} data-token="{{ setting.token }}" data-url="{% url 'settings_report_control' %}" onchange="accountSettings(this)"required>
+        <option value="" disabled selected><em>Account</em></option>
+        {% for i in accounts %}
+          <option value="{{ i.token }}" {% if setting.settings_value|stringformat:"s" == i.token|stringformat:"s" %}selected{% endif %}>{{ i.account_code }} - {{ i.account_name }}</option>
+        {% endfor %}
+      </select>
+    </td>
+    <td>
+        <select name="report_control" id="control_{{ setting.token }}" {% if setting.mode == "view" %}disabled{% endif %} {% if not setting.controls %}disabled{% endif %} required>
+          <option value="" disabled selected><em>Control</em></option>
+          {% for i in setting.controls %}
+            <option value="{{ i.control_token }}" {% if setting.control.settings_value == i.control_token %}selected{% endif %}>{{ i.control_code }} - {{ i.control_name }}</option>
+          {% endfor %}
+        </select>
+    </td>
+    <td>
+        <div class="btn-group btn-group-sm" role="group">
+          {% if setting.mode == "view" %}
+            {% if request.perm.settings_edit %}            
+              <button class="btn btn-outline-warning" data-token="{{ setting.token }}" data-url="{% url 'settings_report' %}" id="edit_{{ setting.token }}" onclick="editSettings(this)"title="Edit Settings"><i class="fas fa-pen"></i></button>
+            {% endif %}
+          {% else %}
+              <button class="btn btn-outline-secondary" data-token="" data-url="{% url 'settings_report' %}" id="cancel_{{ setting.token }}" onclick="editSettings(this)" title="Cancel Edit Settings"><i class="fas fa-times"></i></button>
+            {% if request.perm.settings_edit %}            
+              <button class="btn btn-outline-success" data-token="{{ setting.token }}" data-url="{% url 'settings_report' %}" id="save_{{ setting.token }}" onclick="saveSettings(this)" title="Save Settings"><i class="fas fa-save"></i></button>
+            {% endif %}
+          {% endif %}
+        </div>
+    </td>
+</tr>
+{% endfor %}

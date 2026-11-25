@@ -1,0 +1,44 @@
+{% load humanize %}
+{% for r in ledgers %}
+    {% if r.row_type == "beginning" %}
+        <tr class="fw-bold">
+            <td>{{ r.date|default:"" }}</td>
+            <td>{{ r.description }}</td>
+            <td></td>
+            <td class="text-end">{% if r.debit == 0 %}-{% else %}{{ r.debit|floatformat:2|intcomma }}{% endif %}</td>
+            <td class="text-end">{% if r.credit == 0 %}-{% else %}{{ r.credit|floatformat:2|intcomma }}{% endif %}</td>
+            <td class="text-end">{% if r.net == 0 %}-{% else %}{{ r.net|floatformat:2|intcomma }}{% endif %}</td>
+        </tr>
+    {% elif r.row_type == "balance" %}
+        <tr class="fw-bold">
+            <td>{{ r.date|default:"" }}</td>
+            <td>{{ r.description }}</td>
+            <td></td>
+            <td class="text-end" data-account="{{ r.account_token }}" data-control="{{ r.control_token }}" data-type="" data-special="" data-range="{{ r.date_token }}" {% if request.perm.journal_view %} onclick="viewJournal(this)" {% endif %}>{% if r.debit == 0 %}-{% else %}{{ r.debit|floatformat:2|intcomma }}{% endif %}</td>
+            <td class="text-end" data-account="{{ r.account_token }}" data-control="{{ r.control_token }}" data-type="" data-special="" data-range="{{ r.date_token }}" {% if request.perm.journal_view %} onclick="viewJournal(this)" {% endif %}>{% if r.credit == 0 %}-{% else %}{{ r.credit|floatformat:2|intcomma }}{% endif %}</td>
+            <td class="text-end" data-account="{{ r.account_token }}" data-control="{{ r.control_token }}" data-type="" data-special="" data-range="{{ r.date_token }}" {% if request.perm.journal_view %} onclick="viewJournal(this)" {% endif %}>{% if r.net == 0 %}-{% else %}{{ r.net|floatformat:2|intcomma }}{% endif %}</td>
+        </tr>
+    {% elif r.row_type == "empty" %}
+        <tr>
+            <td>{{ r.date|default:"" }}</td>
+            <td><em>{{ r.description }}</em></td>
+            <td class="text-center">{{ r.special_code }}</td>
+            <td class="text-end">-</td>
+            <td class="text-end">-</td>
+            <td class="text-end">-</td>
+        </tr>
+    {% else %}
+        <tr>
+            <td>{{ r.date|default:"" }}</td>
+            <td>{{ r.description }}</td>
+            <td class="text-center">{{ r.special_code }}</td>
+            <td class="text-end" data-account="{{ r.account_token }}" data-control="{{ r.control_token }}" data-type="{{ r.type }}" data-special="{{ r.special_token }}" data-range="{{ r.date_token }}" {% if request.perm.journal_view %} onclick="viewJournal(this)" {% endif %}>{% if r.debit == 0 %}-{% else %}{{ r.debit|floatformat:2|intcomma }}{% endif %}</td>
+            <td class="text-end" data-account="{{ r.account_token }}" data-control="{{ r.control_token }}" data-type="{{ r.type }}" data-special="{{ r.special_token }}" data-range="{{ r.date_token }}" {% if request.perm.journal_view %} onclick="viewJournal(this)" {% endif %}>{% if r.credit == 0 %}-{% else %}{{ r.credit|floatformat:2|intcomma }}{% endif %}</td>
+            <td class="text-end" data-account="{{ r.account_token }}" data-control="{{ r.control_token }}" data-type="{{ r.type }}" data-special="{{ r.special_token }}" data-range="{{ r.date_token }}" {% if request.perm.journal_view %} onclick="viewJournal(this)" {% endif %}>{% if r.net == 0 %}-{% else %}{{ r.net|floatformat:2|intcomma }}{% endif %}</td>
+        </tr>
+    {% endif %}
+{% empty %}
+    <tr>
+        <td colspan="6" class="text-center text-muted">No ledger rows found.</td>
+    </tr>
+{% endfor %}

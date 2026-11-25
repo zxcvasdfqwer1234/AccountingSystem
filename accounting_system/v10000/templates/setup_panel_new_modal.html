@@ -1,0 +1,111 @@
+<div class="modal-dialog modal-wide modal-dialog-centered">
+    <div class="modal-content">
+    <div class="modal-header">
+        <h3 id="userForm_label" class="modal-title">{{ modal_title }}</h3>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+    </div>
+    <form id="form">
+        {% csrf_token %}
+        <div class="modal-body modal-form-wrapper d-flex gap-3">
+        <div class="flex-fill">
+            {% if setup == 'bank' %}
+                <input type="text" id="code" name="code" class="form-control mb-2" value="{{ item.bank_code }}" placeholder="Code" title="Code" required {% if mode == 'view' %}disabled{% endif %}>
+                <input type="text" id="name" name="name"  class="form-control mb-2" value="{{ item.bank_name }}" placeholder="Name" title="Name" required {% if mode == 'view' %}disabled{% endif %}>
+                <input type="text" id="account" name="account" class="form-control mb-2" value="{{ item.bank_account_number }}"placeholder="Account Number" title="Account Number" {% if mode == 'view' %}disabled{% endif %}>
+                <input type="text" id="branch" name="branch" class="form-control mb-2" value="{{ item.bank_branch }}" placeholder="Branch" title="Branch" {% if mode == 'view' %}disabled{% endif %}>
+                <input type="text" id="abbrv" name="abbrv" class="form-control mb-2" value="{{ item.bank_abbrv }}" placeholder="Abbreviation" title="Abbreviation" {% if mode == 'view' %}disabled{% endif %}>
+                <input type="text" id="description" name="description" class="form-control mb-2" value="{{ item.bank_description }}" placeholder="Description" title="Description" {% if mode == 'view' %}disabled{% endif %}>
+            {% elif setup == 'fund' %}
+                <input type="text" id="code" name="code" class="form-control mb-2" value="{{ item.fund_code }}" placeholder="Code" title="Code" required {% if mode == 'view' %}disabled{% endif %}>
+                <input type="text" id="name" name="name"  class="form-control mb-2" value="{{ item.fund_name }}" placeholder="Name" title="Name" required {% if mode == 'view' %}disabled{% endif %}>
+                <input type="text" id="description" name="description" class="form-control mb-2" value="{{ item.fund_description }}" placeholder="Description" title="Description" {% if mode == 'view' %}disabled{% endif %}>
+            {% elif setup == 'special' %}
+                <input type="text" id="code" name="code" class="form-control mb-2" value="{{ item.special_code }}" placeholder="Code" title="Code" required {% if mode == 'view' %}disabled{% endif %}>
+                <input type="text" id="name" name="name" class="form-control mb-2" value="{{ item.special_name }}" placeholder="Name" title="Name" required {% if mode == 'view' %}disabled{% endif %}>
+                <input type="text" id="description" name="description" class="form-control mb-2" value="{{ item.special_description }}" placeholder="Description" title="Description" {% if mode == 'view' %}disabled{% endif %}>
+            {% elif setup == 'cutoff' %}
+                <input type="date" id="date" name="date" class="form-control mb-2" value="{{ item.cutoff_date|date:'Y-m-d' }}" placeholder="Date" title="Date" required {% if mode == 'view' %}disabled{% endif %}>
+                <input type="text" id="description" name="description" class="form-control mb-2" value="{{ item.cutoff_description }}" placeholder="Label" title="Label" {% if mode == 'view' %}disabled{% endif %}>
+            {% elif setup == 'office' %}
+                <input type="text" id="code" name="code" class="form-control mb-2" value="{{ item.office_code }}" placeholder="Code" title="Code" required {% if mode == 'view' %}disabled{% endif %}>
+                <input type="text" id="name" name="name" class="form-control mb-2" value="{{ item.office_name }}" placeholder="Name" title="Name" required {% if mode == 'view' %}disabled{% endif %}>
+                <input type="text" id="incharge" name="incharge" class="form-control mb-2" value="{{ item.office_incharge }}" placeholder="In Charge" title="In Charge" required {% if mode == 'view' %}disabled{% endif %}>
+                <input type="text" id="description" name="description" class="form-control mb-2" value="{{ item.office_description }}" placeholder="Description" title="Description" {% if mode == 'view' %}disabled{% endif %}>
+            {% elif setup == 'tax' %}
+                <input type="text" id="code" name="code" class="form-control mb-2" value="{{ item.tax_code }}" placeholder="Code" title="Code" required {% if mode == 'view' %}disabled{% endif %}>
+                <input type="text" id="rate" name="rate" class="form-control mb-2" value="{{ item.tax_rate }}" placeholder="Rate" title="Rate" required {% if mode == 'view' %}disabled{% endif %}>
+                <input type="text" id="name" name="name" class="form-control mb-2" value="{{ item.tax_name }}" placeholder="Name" title="Name" required {% if mode == 'view' %}disabled{% endif %}>
+                <input type="text" id="description" name="description" class="form-control mb-2" value="{{ item.tax_description }}" placeholder="Description" title="Description" {% if mode == 'view' %}disabled{% endif %}>
+            {% elif setup == 'transaction' %}
+                <input type="text" id="code" name="code" class="form-control mb-2" value="{{ item.transaction_code }}" placeholder="Code" title="Code" required {% if mode == 'view' %}disabled{% endif %}>
+                <input type="text" id="name" name="name"  class="form-control mb-2" value="{{ item.transaction_name }}" placeholder="Name" title="Name" required {% if mode == 'view' %}disabled{% endif %}>
+                <input type="text" id="description" name="description" class="form-control mb-2" value="{{ item.transaction_description }}" placeholder="Description" title="Description" {% if mode == 'view' %}disabled{% endif %}>
+            {% elif setup == 'document' %}
+                <input type="text" id="code" name="code" class="form-control mb-2" value="{{ item.document_code }}" placeholder="Code" title="Code" required {% if mode == 'view' %}disabled{% endif %}>
+                <input type="text" id="name" name="name"  class="form-control mb-2" value="{{ item.document_name }}" placeholder="Name" title="Name" required {% if mode == 'view' %}disabled{% endif %}>
+                <input type="text" id="description" name="description" class="form-control mb-2" value="{{ item.document_description }}" placeholder="Description" title="Description" {% if mode == 'view' %}disabled{% endif %}>
+            {% endif %}
+        </div>
+        </div>
+        <div class="modal-footer">
+            {% if mode == 'add' %}
+                {% if request.perm.setup_bank_add and setup == 'bank' %}  
+                <button type="submit" class="btn btn-success" form="form" data-url="{% url 'setup_get' setup=setup %}" data-new="new" onclick="save(this,event)" id="saveBtn">Add</button>
+                {% elif request.perm.setup_fund_add and setup == 'fund' %}  
+                <button type="submit" class="btn btn-success" form="form" data-url="{% url 'setup_get' setup=setup %}" data-new="new" onclick="save(this,event)" id="saveBtn">Add</button>
+                {% elif request.perm.setup_special_add and setup == 'special' %}  
+                <button type="submit" class="btn btn-success" form="form" data-url="{% url 'setup_get' setup=setup %}" data-new="new" onclick="save(this,event)" id="saveBtn">Add</button>
+                {% elif request.perm.setup_cutoff_add and setup == 'cutoff' %}  
+                <button type="submit" class="btn btn-success" form="form" data-url="{% url 'setup_get' setup=setup %}" data-new="new" onclick="save(this,event)" id="saveBtn">Add</button>
+                {% elif request.perm.setup_office_add and setup == 'office' %}  
+                <button type="submit" class="btn btn-success" form="form" data-url="{% url 'setup_get' setup=setup %}" data-new="new" onclick="save(this,event)" id="saveBtn">Add</button>
+                {% elif request.perm.setup_tax_add and setup == 'tax' %}  
+                <button type="submit" class="btn btn-success" form="form" data-url="{% url 'setup_get' setup=setup %}" data-new="new" onclick="save(this,event)" id="saveBtn">Add</button>
+                {% elif request.perm.setup_transaction_add and setup == 'transaction' %}  
+                <button type="submit" class="btn btn-success" form="form" data-url="{% url 'setup_get' setup=setup %}" data-new="new" onclick="save(this,event)" id="saveBtn">Add</button>
+                {% elif request.perm.setup_document_add and setup == 'document' %}  
+                <button type="submit" class="btn btn-success" form="form" data-url="{% url 'setup_get' setup=setup %}" data-new="new" onclick="save(this,event)" id="saveBtn">Add</button>
+                {% endif %}
+            {% elif mode == 'view' %}
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>      
+                {% if request.perm.setup_bank_edit and setup == 'bank' %}  
+                <button type="button" class="btn btn-primary" data-token="{{ token }}" data-mode="edit" data-url="{% url 'setup_get' setup=setup %}" onclick="oBtn(this)" id="updateBtn">Update</button>
+                {% elif request.perm.setup_fund_edit and setup == 'fund' %}  
+                <button type="button" class="btn btn-primary" data-token="{{ token }}" data-mode="edit" data-url="{% url 'setup_get' setup=setup %}" onclick="oBtn(this)" id="updateBtn">Update</button>
+                {% elif request.perm.setup_special_edit and setup == 'special' %}  
+                <button type="button" class="btn btn-primary" data-token="{{ token }}" data-mode="edit" data-url="{% url 'setup_get' setup=setup %}" onclick="oBtn(this)" id="updateBtn">Update</button>
+                {% elif request.perm.setup_cutoff_edit and setup == 'cutoff' %}  
+                <button type="button" class="btn btn-primary" data-token="{{ token }}" data-mode="edit" data-url="{% url 'setup_get' setup=setup %}" onclick="oBtn(this)" id="updateBtn">Update</button>
+                {% elif request.perm.setup_office_edit and setup == 'office' %}  
+                <button type="button" class="btn btn-primary" data-token="{{ token }}" data-mode="edit" data-url="{% url 'setup_get' setup=setup %}" onclick="oBtn(this)" id="updateBtn">Update</button>
+                {% elif request.perm.setup_tax_edit and setup == 'tax' %}  
+                <button type="button" class="btn btn-primary" data-token="{{ token }}" data-mode="edit" data-url="{% url 'setup_get' setup=setup %}" onclick="oBtn(this)" id="updateBtn">Update</button>
+                {% elif request.perm.setup_transaction_edit and setup == 'transaction' %}  
+                <button type="button" class="btn btn-primary" data-token="{{ token }}" data-mode="edit" data-url="{% url 'setup_get' setup=setup %}" onclick="oBtn(this)" id="updateBtn">Update</button>
+                {% elif request.perm.document_edit and setup == 'document' %}  
+                <button type="button" class="btn btn-primary" data-token="{{ token }}" data-mode="edit" data-url="{% url 'setup_get' setup=setup %}" onclick="oBtn(this)" id="updateBtn">Update</button>
+                {% endif %}       
+            {% elif mode == 'edit' %}
+                <button type="button" class="btn btn-secondary" data-token="{{ token }}" data-mode="view" data-url="{% url 'setup_get' setup=setup %}" onclick="oBtn(this)" id="cancelEdit">Cancel</button>
+                {% if request.perm.setup_bank_edit and setup == 'bank' %}  
+                <button type="submit" class="btn btn-success" data-token="{{ token }}" data-url="{% url 'setup_get' setup=setup %}" onclick="save(this,event)" id="saveBtn">Save</button>
+                {% elif request.perm.setup_fund_edit and setup == 'fund' %}  
+                <button type="submit" class="btn btn-success" data-token="{{ token }}" data-url="{% url 'setup_get' setup=setup %}" onclick="save(this,event)" id="saveBtn">Save</button>
+                {% elif request.perm.setup_special_edit and setup == 'special' %}  
+                <button type="submit" class="btn btn-success" data-token="{{ token }}" data-url="{% url 'setup_get' setup=setup %}" onclick="save(this,event)" id="saveBtn">Save</button>
+                {% elif request.perm.setup_cutoff_edit and setup == 'cutoff' %}  
+                <button type="submit" class="btn btn-success" data-token="{{ token }}" data-url="{% url 'setup_get' setup=setup %}" onclick="save(this,event)" id="saveBtn">Save</button>
+                {% elif request.perm.setup_office_edit and setup == 'office' %}  
+                <button type="submit" class="btn btn-success" data-token="{{ token }}" data-url="{% url 'setup_get' setup=setup %}" onclick="save(this,event)" id="saveBtn">Save</button>
+                {% elif request.perm.setup_tax_edit and setup == 'tax' %}  
+                <button type="submit" class="btn btn-success" data-token="{{ token }}" data-url="{% url 'setup_get' setup=setup %}" onclick="save(this,event)" id="saveBtn">Save</button>
+                {% elif request.perm.setup_transaction_edit and setup == 'transaction' %}  
+                <button type="submit" class="btn btn-success" data-token="{{ token }}" data-url="{% url 'setup_get' setup=setup %}" onclick="save(this,event)" id="saveBtn">Save</button>
+                {% elif request.perm.document_edit and setup == 'document' %}  
+                <button type="submit" class="btn btn-success" data-token="{{ token }}" data-url="{% url 'setup_get' setup=setup %}" onclick="save(this,event)" id="saveBtn">Save</button>
+                {% endif %} 
+            {% endif %}
+        </div>
+    </form>
+    </div>
+</div>

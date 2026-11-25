@@ -1,0 +1,35 @@
+<div class="modal-dialog modal-dialog-centered" style="max-height: 90dvh; max-width: 90dvw;">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h3 class="modal-title">More Report</h3>
+            <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="card shadow-sm">
+            <div class="card-body p-0 overflow-auto" style="max-height: 70dvh; flex-direction: column;">
+            <table class="table table-sm table-hover mb-0">
+              <colgroup>
+                  <col style="width:20%">
+                  <col style="width:10%">
+                  <col style="width:10%">
+                  <col style="width:40%">
+                  <col style="width:10%">
+                  <col style="width:10%">
+              </colgroup>
+              <thead>
+                <tr>
+                    <th>UUID</th>
+                    <th>Date generated</th>
+                    <th>Form type</th>
+                    <th>Description</th>
+                    <th>Created by</th>
+                    <th></th>
+                </tr>
+              </thead>
+              <tbody id="tableBody">
+                {% include 'report_list_panel_list.html' %}
+              </tbody>
+            </table>
+            </div>
+        </div>
+    </div>
+</div>

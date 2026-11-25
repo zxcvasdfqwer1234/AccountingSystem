@@ -1,0 +1,11 @@
+{% if parent %}
+<div id="account_parent_block">
+    <label for="parent">Parent Account</label> 
+    <select class="form-select" id="parent" name="parent" {% if mode == "view" %}disabled{% endif %} {% if exist %} disabled {% endif %} required>
+        <option value="">— Select Parent Account —</option>
+        {% for t in parent_list %} 
+        <option value="{{ t.token }}" {% if t.token == account_parent %} selected {% endif %} {% if t.void %}disabled{% endif %}>{{ t.account_code }} - {{ t.account_name }}</option>
+        {% endfor %} 
+    </select>
+</div>
+{% endif %}

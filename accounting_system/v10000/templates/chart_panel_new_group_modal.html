@@ -1,0 +1,67 @@
+<div class="modal-dialog modal-lg">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h5 class="modal-title">{{ modal_title }}</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body">
+            <form id="form">
+                {% csrf_token %}
+                <div class="mb-3"> 
+                    <label for="group">Main Group</label> 
+                    <select class="form-select" id="group" name="group" data-url="{% url 'group_cat' %}" onchange="changeGroup(this)" {% if mode == "view" %}disabled{% endif %} {% if exist %} disabled {% endif %} required>
+                        <option value="">— Main Group —</option>
+                        {% for group in groups %}
+                            <option value="{{ group.token }}" {% if group.token == group_class %} selected {% endif %}>
+                                {{ group.label }}
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="mb-3" id="holder_class">
+                    {% if sub_class %}
+                    <label for="group_sub">Account Sub Group</label> 
+                    <select class="form-select" id="group_sub" name="group_sub" {% if mode == "view" %}disabled{% endif %}>
+                        <option value="">— Select Sub Group —</option>
+                        {% for c in cat_list %} 
+                        <option value="{{ c.token }}" {% if c.token == group_class_sub %} selected {% endif %} >{{ c.label }}</option>
+                        {% endfor %} 
+                    </select>
+                    {% endif %}
+                </div>
+                <div class="mb-3">
+                    <label for="code">Group Code</label> 
+                    <input type="text" class="form-control" id="code" name="code" value="{{ group.group_code }}" data-url="{% url 'group_code' %}" oninput="checkCode(this)" {% if mode == "view" %}disabled{% endif %} required> 
+                </div>
+                <div class="mb-3">
+                    <label for="name">Group Name</label>
+                    <input type="text" class="form-control" id="name" name="name" value="{{ group.group_name }}" title="Account Name" {% if mode == "view" %}disabled{% endif %} required>
+                </div>
+                <div class="mb-3" id="holder_type"></div>
+                <div class="mb-3" id="holder_parent"></div>
+                {% if exist and mode != "view" %}
+                <div class="alert alert-warning mb-3" id="holder_close" {% if mode == "view" %}disabled{% endif %}>
+                    <span>Cannot update group if it is being referenced.</span>
+                </div>
+                {% endif %}
+                <div class="modal-footer">
+                    {% if mode == "add" %}
+                        {% if request.perm.group_add %}
+                        <button type="submit" id="saveBtn" class="btn btn-success" form="form" data-url="{% url 'group_get' %}" data-new="new" onclick="save(this,event)">Save Group</button>
+                        {% endif %}
+                    {% elif mode == "view" %}
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>             
+                        {% if request.perm.group_edit %}
+                        <button type="button" class="btn btn-primary" data-token="{{ token }}" data-mode="edit" data-url="{% url 'group_get' %}" onclick="oBtn(this)" id="updateBtn">Update</button>
+                        {% endif %}
+                    {% elif mode == "edit" %}
+                        <button type="button" class="btn btn-secondary" data-token="{{ token }}" data-mode="view" data-url="{% url 'group_get' %}" onclick="oBtn(this)" id="cancelEdit">Cancel</button>
+                        {% if request.perm.group_edit %}
+                        <button type="submit" id="saveBtn" class="btn btn-success" data-token="{{ token }}" data-url="{% url 'group_get' %}" onclick="save(this,event)">Save</button>
+                        {% endif %}
+                    {% endif %}
+                </div>
+            </form>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,61 @@
+{% extends 'home.html' %}
+{% load static %}
+
+{% block content %}
+<div class="container-fluid main-container transaction" id="itemContainer" data-item="journal">
+  <div class="row h-100 g-2">
+    <div class="card h-auto">
+      <div class="card-body d-flex flex-column flex-nowrap">
+        <div class="d-flex justify-content-between align-items-center" style="max-width: 100%; overflow-x:auto; overflow-y:hidden; flex-wrap:nowrap;">
+          <h3 class="mb-0 flex-shrink-0 pe-3">Journals</h3>
+          <div id="transaction_header" style="zoom: 0.85;">
+          {% include "transaction_panel_head.html" %}
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="card h-100">
+      <div class="card-body d-flex flex-column">
+        <div class="table-responsive flex-grow-1 sheetContainer">
+          <div id="tableBody" data-journal="{% url 'unapproved_journal' %}" style="overflow-y:auto; height: 70dvh;">
+            {% include "transaction_panel_body.html" %}
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="{% static 'js/transaction_main.js' %}"></script>
+<script src="{% static 'js/report_panel.js' %}"></script>
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+  flatpickr("#filter_date_range", {
+    mode: "range",
+    dateFormat: "Y-m-d",
+    defaultDate: [
+      "{{ filters.date_from|default:'' }}",
+      "{{ filters.date_to|default:'' }}"
+    ],
+    onChange: function(selectedDates, dateStr) {
+      const [from, to] = dateStr.split(" to ");
+      loadJournals({
+        fund: document.querySelector("#filter_fund").value,
+        date_from: from || "",
+        date_to: to || "",
+        type: document.querySelector("#filter_type").value,
+        jev: document.querySelector("#filter_jev").value,
+        check: document.querySelector("#filter_check").value,
+        name: document.querySelector("#filter_name").value,
+        particulars: document.querySelector("#filter_particulars").value,
+        period: document.querySelector("#filter_period").value,
+        page_size: document.querySelector("[data-size].active")?.dataset.size || 20,
+        page: 1
+      });
+    }
+  });
+});
+</script>
+
+{% endblock %}

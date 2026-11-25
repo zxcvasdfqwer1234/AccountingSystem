@@ -1,0 +1,30 @@
+<div class="modal-dialog modal-sm">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title">{{ modal_title }}</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body">
+        <form id="form" method="post">
+          {% csrf_token %}
+          <div class="mb-3">
+            <label for="name" class="form-label">Entity Name</label>
+            <input type="text" id="name" name="name" class="form-control" placeholder="Entity Name" value="{{ entity.name }}" {% if mode == "view" %}disabled{% endif %} required>
+          </div>
+          <div class="modal-footer">
+            {% if mode == "add" %}
+              <button type="submit" class="btn btn-success" form="form" data-url="{% url 'entity_save' %}" data-new="new" onclick="save(this,event)" id="saveBtn" >Add</button>
+            {% elif mode == "view" %}
+              <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>       
+              {% if request.perm.main_edit %}       
+              <button type="button" class="btn btn-primary" data-token="{{ token }}" data-mode="edit" data-url="{% url 'entity_save' %}" onclick="oBtn(this)" id="updateBtn">Update</button>
+              {% endif %}
+            {% elif mode == "edit" %}
+              <button type="button" class="btn btn-secondary" data-token="{{ token }}" data-mode="view" data-url="{% url 'entity_save' %}" onclick="oBtn(this)" id="cancelEdit">Cancel</button>
+              <button type="submit" class="btn btn-success" data-token="{{ token }}" data-url="{% url 'entity_save' %}" onclick="save(this,event)" id="saveBtn" >Save</button>
+            {% endif %}
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>

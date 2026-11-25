@@ -1,0 +1,64 @@
+{% extends "home.html" %}
+{% load static %}
+
+{% block content %}
+<div class="container-fluid main-container transaction" id="itemContainer">
+  <div class="row h-100 g-2">
+    <div class="card h-auto">
+      <div class="card-body d-flex flex-column">
+        <div class="d-flex justify-content-between align-items-center" style="max-width: 100%; overflow-x:auto; overflow-y:hidden; flex-wrap:nowrap;">
+          <h3 class="mb-0 flex-shrink-0 pe-3">Budget Accounts</h3>
+          <div class="d-flex justify-content-end gap-2 flex-nowrap flex-shrink-0" style="white-space:nowrap;">
+            <select class="form-select form-select-sm report-item" id="cutoffs">
+              {% for c in cutoffs %}
+                <option value="{{ c.token }}">{{ c.date_display }}</option>
+              {% endfor %}
+            </select>
+            <div class="pe-3">              
+              {% if request.perm.budget_add %}
+              <div class="d-flex justify-content-end gap-2 flex-nowrap flex-shrink-0" style="white-space:nowrap;">
+                  <button class="btn btn-outline-warning btn-sm" data-bs-toggle="dropdown" data-bs-auto-close="outside" id="period_"><i class="fas fa-plus"></i></button>
+                  <ul class="dropdown-menu dropdown-menu-end shadow-sm p-3" id="period_">
+                    <li>
+                      <div class="mb-2">
+                        <button class="btn btn-outline-primary btn-sm w-100 mb-2" data-type="category" data-budget="" data-token="" data-url="{% url 'budget_get' %}" onclick="addBudget(this)">Category</button>
+                      </div>
+                    </li>
+                  </ul>
+              </div> 
+              {% endif %}
+            </div>
+          </div>     
+        </div>
+      </div>
+    </div>
+    <div class="card h-100">
+      <div class="card-body d-flex flex-column">
+        <div class="table-responsive flex-grow-1 overflow-auto" style="height: 65dvh;">
+          <table class="table table-sm table-bordered table-hover">
+            <colgroup>
+              <col style="width:5%">
+              <col style="width:50%">
+              <col style="width:15%">
+              <col style="width:15%">
+              <col style="width:15%">
+            </colgroup>
+            <thead>
+              <tr class="text-center">
+                <th colspan="2">Budget</th>
+                <th>Budgeted Amount</th>
+                <th>Actual Amount</th>
+                <th>Difference of Budgeted and Actual Amounts</th>
+              </tr>
+            </thead>
+            <tbody id="tableBody" data-journal="{% url 'budget_journal' %}">
+              {% include "budget_panel_list.html" with budgets=i.children %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<script src="{% static 'js/budget_panel.js' %}"></script>
+{% endblock %}

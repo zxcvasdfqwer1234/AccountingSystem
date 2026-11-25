@@ -1,0 +1,54 @@
+{% for label, settings in settings_list.items %}
+<tr>
+  <td colspan="3" class="fw-bold text-primary">{{ label }}</td>
+</tr>
+  {% for setting in settings %}
+    <tr>
+      <td>{{ setting.settings_name }}</td>
+      <td>{{ setting.settings_explanation }}</td>
+      <td>
+        <div class="d-flex justify-content-between align-items-center">
+          <div class="d-flex align-items-center">
+            {% if setting.settings_selection == 'boolean' %}
+              {% if setting.settings_value == 'true' %}
+                <span id="value_{{ setting.token }}" class="fw-bold">Enabled</span>
+              {% else %}
+                <span id="value_{{ setting.token }}" class="fw-bold">Disabled</span>
+              {% endif %}
+            {% else %}
+              <span id="value_{{ setting.token }}" class="fw-bold">{{ setting.settings_value }}</span>
+            {% endif %}
+          </div>
+          <div class="btn-group btn-group-sm" role="group">
+            {% if request.perm.settings_edit %}            
+              <button class="btn btn-outline-warning" data-token="{{ setting.token }}" data-url="{% url 'settings_get' %}"
+                      id="edit_{{ setting.token }}"
+                      onclick="editInline(this)"
+                      title="Edit Settings">
+                <i class="fas fa-pen"></i>
+              </button>
+            {% endif %}
+              <button class="btn btn-outline-secondary" data-token="{{ setting.token }}"
+                      id="cancel_{{ setting.token }}"
+                      onclick="cancelInline(this)"
+                      style="display:none;" title="Cancel Edit Settings">
+                <i class="fas fa-times"></i>
+              </button>
+            {% if request.perm.settings_edit %}            
+              <button class="btn btn-outline-success" data-token="{{ setting.token }}" data-url="{% url 'settings_save' %}"
+                      id="save_{{ setting.token }}"
+                      onclick="saveInline(this)"
+                      style="display:none;" title="Save Settings">
+                <i class="fas fa-save"></i>
+              </button>
+            {% endif %}
+          </div>
+        </div>
+      </td>
+  </tr>
+  {% endfor %}
+{% empty %}
+<tr>
+  <td colspan="3" class="text-center text-muted"><em>No settings found.</em></td>
+</tr>
+{% endfor %}

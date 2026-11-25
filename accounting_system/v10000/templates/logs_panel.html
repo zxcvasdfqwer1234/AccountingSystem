@@ -1,0 +1,37 @@
+{% extends 'home.html' %}
+{% load static %}
+
+{% block content %}
+<div class="container-fluid my-4">
+  <h3 class="mb-3 pe-3">Logs</h3>
+  <div class="mb-3">
+    <button class="btn btn-outline-primary btn-sm" data-type="" data-limit="none" data-url="{% url 'logs_view' %}" onclick="addItem(this)">View More</button>
+  </div>
+  <div class="card shadow-sm">
+    <div class="card-body p-0 overflow-auto" style="max-height: 70dvh; flex-direction: column;">
+      <table class="table table-sm table-hover mb-0">
+        <colgroup>
+            <col style="width:15%">
+            <col style="width:15%">
+            <col style="width:45%">
+            <col style="width:10%">
+            <col style="width:15%">
+        </colgroup>
+        <thead>
+          <tr>
+              <th>Date</th>
+              <th>Field</th>
+              <th>Description</th>
+              <th></th>
+              <th>User</th>
+          </tr>
+        </thead>
+        <tbody id="tableBody">
+          {% include 'logs_panel_list.html' %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+<div style="display:none"><div id="reportBody" data-token=""></div></div>
+{% endblock %}

@@ -1,0 +1,79 @@
+<div class="modal-dialog modal-sm">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h5 id="group-label">{{ modal_title }}</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body">
+            <form id="form">
+                {% csrf_token %}
+                {% if type == "office" %}
+                    <div class="mb-3">
+                    <label for="office">Office:</label>
+                    <select class="form-select form-select-sm w-100" id="office" name="office" {% if mode == "view" %}disabled{% endif %} required>
+                        <option value="" selected disabled>Select Office</option>
+                    {% for i in offices %}
+                        <option value="{{ i.token }}" {% if budget.budget_office == i.token %}selected{% endif %}>
+                        {{ i.office_code }} - {{ i.office_name }}
+                        </option>
+                    {% endfor %}
+                    </select>
+                    </div>
+                {% elif type == "category" %}
+                    <div class="mb-3">
+                        <label for="name">Name:</label>
+                        <input type="text" class="form-control" id="name" name="name" value="{{ budget.budget_name }}" {% if mode == "view" %}disabled{% endif %} required>
+                    </div>
+                {% elif type == "account" %}
+                    <div class="mb-3">
+                        <label for="account">Budget Account:</label>
+                        <select class="form-select form-select-sm w-100" id="account" name="account" {% if mode == "view" %}disabled{% endif %} required>
+                            <option value="" selected disabled>Select Account</option>
+                            {% for i in accounts %}
+                            <option value="{{ i.token }}" {% if budget.budget_account.token == i.token %}selected{% endif %}>{{ i.account_code }} - {{ i.account_name }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                {% elif type == "budget" %}
+                    <div class="mb-3">
+                        <label for="date">Date Approved:</label>
+                        <input type="date" class="form-control" id="date" name="date" value="{{ budget.budget_date|date:'Y-m-d' }}" {% if mode == "view" %}disabled{% endif %} required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="code">Budget Code:</label>
+                        <input type="text" class="form-control" id="code" name="code" value="{{ budget.budget_code }}" {% if mode == "view" %}disabled{% endif %} required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="name">Budget Name:</label>
+                        <input type="text" class="form-control" id="name" name="name" value="{{ budget.budget_name }}" {% if mode == "view" %}disabled{% endif %} required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="reference">Budget Reference:</label>
+                        <input type="text" class="form-control" id="reference" name="reference" value="{{ budget.budget_reference }}" {% if mode == "view" %}disabled{% endif %} required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="amount">Budget Amount:</label>
+                        <input type="text" class="form-control" step="0.01" min="0" id="amount" name="amount" value="{{ budget.budget_amount }}" {% if mode == "view" %}disabled{% endif %}>
+                    </div>
+                {% endif %}
+                <div class="modal-footer">
+                    {% if mode == "add" %}
+                        {% if request.perm.budget_add %}
+                        <button type="submit" class="btn btn-success" form="form" data-type="{{ type }}" data-period="{{ period }}" data-budget="{{ parent }}" data-url="{% url modal_url %}"  data-new="new" onclick="save(this,event)" id="saveBtn">Save</button>
+                        {% endif %}
+                    {% elif mode == "view" %}
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>             
+                        {% if request.perm.budget_edit %}
+                        <button type="button" class="btn btn-primary" data-token="{{ token }}"  data-type="{{ type }}" data-budget="{{ parent }}" data-mode="edit" data-url="{% url modal_url %}" onclick="oBtn(this)" id="updateBtn">Update</button>
+                        {% endif %}
+                    {% elif mode == "edit" %}
+                        <button type="button" class="btn btn-secondary" data-token="{{ token }}"  data-type="{{ type }}" data-budget="{{ parent }}" data-mode="view" data-url="{% url modal_url %}" onclick="oBtn(this)" id="cancelEdit">Cancel</button>
+                        {% if request.perm.budget_edit %}
+                        <button type="submit" class="btn btn-success" data-token="{{ token }}"  data-type="{{ type }}" data-budget="{{ parent }}" data-url="{% url modal_url %}" onclick="save(this,event)" id="saveBtn">Save</button>
+                        {% endif %}
+                    {% endif %}
+                </div>
+            </form>
+        </div>
+    </div>
+</div>

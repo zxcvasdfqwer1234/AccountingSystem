@@ -1,0 +1,647 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en" class="theme-dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Accounting</title>
+  <link rel="icon" type="image/png" href="{% static 'images/logo.png' %}">
+  <link rel="stylesheet" href="{% static 'bootstrap/css/bootstrap.min.css' %}">
+  <link rel="stylesheet" href="{% static 'fonts/css/all.min.css' %}">
+  <link rel="stylesheet" href="{% static 'tom-select/tom-select.css' %}">
+  <link rel="stylesheet" href="{% static 'flatpickr/flatpickr.min.css' %}">
+  <link rel="stylesheet" href="{% static 'css/dashboard.css' %}">
+  <link rel="stylesheet" href="{% static 'css/ledger_panel.css' %}">
+  <link rel="stylesheet" href="{% static 'css/transaction_panel.css' %}">
+  <link rel="stylesheet" href="{% static 'css/theme.css' %}">
+</head>
+<body>
+  <div class="page-wrapper d-flex flex-column min-vh-100">
+    <div class="dashboard-container d-flex">
+        <nav id="sidebar" class="d-flex flex-column h-100" style="max-width:300px;">
+          <button id="sidebarToggle" class="btn btn-primary m-2" aria-label="Toggle sidebar" title="Toggle sidebar">
+            <i class="fas fa-bars"></i>
+          </button>
+          <div class="p-3 sidebar-content">
+            {% if user.is_authenticated %}
+            <ul class="nav flex-column">
+                <li><a class="nav-link" href="{% url 'dashboard' %}" title="Home"><i class="fas fa-home"></i><span class="nav-text"> Home</span></a></li>
+                {% if request.entity %}
+                  {% if request.perm.journal_view %}
+                  <li><a class="nav-link" href="{% url 'transaction_view' %}" title="Journals"><i class="fas fa-exchange-alt"></i><span class="nav-text"> Journals</span></a></li>
+                  {% endif %}
+                  {% if request.perm.ledger_view or request.perm.subsidiary_view or request.perm.inventory_view or request.perm.property_view or request.perm.property_inv_view or request.perm.intangible_view or request.perm.bio_view or request.perm.progress_view or request.perm.others_view %}
+                  <li class="nav-item">
+                  <a class="nav-link" data-bs-toggle="collapse" href="#ledgersMenu" title="Ledgers">
+                      <i class="fas fa-book"></i> 
+                      <span class="nav-text">Ledgers</span> 
+                  </a>
+                  <ul id="ledgersMenu" class="collapse list-unstyled ps-3">
+                      {% if request.perm.ledger_view %}
+                      <li><a class="nav-link" href="{% url 'ledger_view' %}" title="General Ledger"><i class="fas fa-book"></i><span class="nav-text"> General Ledger</span></a></li>
+                      {% endif %}
+                      {% if request.perm.tax_view %}
+                      <li><a class="nav-link" href="{% url 'other_view' 'tax' %}" title="Tax Ledger"><i class="fas fa-sitemap"></i><span class="nav-text"> Tax Ledger</span></a></li>
+                      {% endif %}
+                      {% if request.perm.subsidiary_view %}
+                      <li><a class="nav-link" href="{% url 'other_view' 'subsidiary' %}" title="Subsidiary Ledger"><i class="fas fa-file-invoice-dollar"></i><span class="nav-text"> Subsidiary Ledger</span></a></li>
+                      {% endif %}
+                      {% if request.perm.inventory_view %}
+                      <li><a class="nav-link" href="{% url 'other_view' 'inventory' %}" title="Inventories"><i class="fas fa-boxes"></i><span class="nav-text"> Inventories</span></a></li>
+                      {% endif %}
+                      {% if request.perm.property_inv_view %}
+                      <li><a class="nav-link" href="{% url 'other_view' 'property_inv' %}" title="Investment Property"><i class="fas fa-building"></i><span class="nav-text"> Investment Property</span></a></li>
+                      {% endif %}
+                      {% if request.perm.property_view %}
+                      <li><a class="nav-link" href="{% url 'other_view' 'property' %}" title="Property, Plant, and Equipment"><i class="fas fa-industry"></i><span class="nav-text"> Property, Plant, and Equipment</span></a></li>
+                      {% endif %}
+                      {% if request.perm.intangible_view %}
+                      <li><a class="nav-link" href="{% url 'other_view' 'intangible' %}" title="Intangible Assets"><i class="fas fa-lightbulb"></i><span class="nav-text"> Intangible Assets</span></a></li>
+                      {% endif %}
+                      {% if request.perm.bio_view %}
+                      <li><a class="nav-link" href="{% url 'other_view' 'bio' %}" title="Biological Assets"><i class="fas fa-seedling"></i><span class="nav-text"> Biological Assets</span></a></li>
+                      {% endif %}
+                      {% if request.perm.progress_view %}
+                      <li><a class="nav-link" href="{% url 'other_view' 'progress' %}" title="Construction in Progress"><i class="fas fa-hard-hat"></i><span class="nav-text"> Construction in Progress</span></a></li>
+                      {% endif %}
+                      {% if request.perm.others_view %}
+                      <li><a class="nav-link" href="{% url 'other_view' 'others' %}" title="Other Assets"><i class="fas fa-ellipsis-h"></i><span class="nav-text"> Other Assets</span></a></li>
+                      {% endif %}
+                  </ul>
+                  </li>
+                  {% endif %}
+                  {% if request.perm.report_view %}
+                  <li class="nav-item">
+                  <a class="nav-link" data-bs-toggle="collapse" href="#reportsMenu" title="Reports">
+                      <i class="fas fa-chart-bar"></i><span class="nav-text"> Reports</span>
+                  </a>
+                  <ul id="reportsMenu" class="collapse list-unstyled ps-3">
+                      {% if request.perm.bank_recon_view %}
+                      <li><a class="nav-link" href="{% url 'bank_recon_view' %}" title="Bank Reconciliation"><i class="fas fa-bank"></i><span class="nav-text"> Bank Reconciliation</span></a></li>
+                      {% endif %}
+                      {% if request.perm.report_tb_view %}
+                      <li><a class="nav-link" href="{% url 'report_view' 'tb' %}" title="Trial Balance"><i class="fas fa-calculator"></i><span class="nav-text"> Trial Balance</span></a></li>
+                      {% endif %}
+                      {% if request.perm.report_pos_view %}
+                      <li><a class="nav-link" title="Position"><i class="fas fa-balance-scale"></i><span class="nav-text"> Position</span></a></li>
+                      {% endif %}
+                      {% if request.perm.report_per_view %}
+                      <li><a class="nav-link" href="{% url 'report_view' 'performance' %}" title="Performance"><i class="fas fa-chart-line"></i><span class="nav-text"> Performance</span></a></li>
+                      {% endif %}
+                      {% if request.perm.report_eq_view %}
+                      <li><a class="nav-link" title="Net Assets"><i class="fas fa-coins"></i><span class="nav-text"> Net Assets</span></a></li>
+                      {% endif %}
+                      {% if request.perm.report_cf_view %}
+                      <li><a class="nav-link" href="{% url 'report_view' 'cashflow' %}" title="Cash Flows"><i class="fas fa-random"></i><span class="nav-text"> Cash Flows</span></a></li>
+                      {% endif %}
+                      {% if request.perm.report_nfs_view %}
+                      <li><a class="nav-link" title="Notes"><i class="fas fa-sticky-note"></i><span class="nav-text"> Notes</span></a></li>
+                      {% endif %}
+                  </ul>
+                  </li>
+                  {% endif %}
+                  {% if request.perm.chart_view or request.perm.cashflow_view %}
+                  <li class="nav-item">
+                  <a class="nav-link" data-bs-toggle="collapse" href="#chartMenu" title="Chart of Accounts">
+                      <i class="fas fa-project-diagram"></i><span class="nav-text"> Chart of Accounts</span>
+                  </a>
+                  <ul id="chartMenu" class="collapse list-unstyled ps-3">
+                      {% if request.perm.chart_view %}
+                      <li><a class="nav-link" href="{% url 'chart_view' %}" title="Accounts Chart"><i class="fas fa-layer-group"></i><span class="nav-text"> Accounts</span></a></li>
+                      {% endif %}
+                      {% if request.perm.cashflow_view %}
+                      <li><a class="nav-link" href="{% url 'cashflow_view' %}" title="Cash Flow Chart"><i class="fas fa-water"></i><span class="nav-text"> Cash Flows</span></a></li>
+                      {% endif %}
+                  </ul>
+                  </li>
+                  {% endif %}
+                  {% if request.perm.setup_view %}
+                  <li class="nav-item">
+                  <a class="nav-link" data-bs-toggle="collapse" href="#setupMenu" title="Control Setup">
+                      <i class="fas fa-cogs"></i><span class="nav-text"> Control Setup</span>
+                  </a>
+                  <ul id="setupMenu" class="collapse list-unstyled ps-3">
+                      {% if request.perm.setup_bank_view %}
+                      <li><a class="nav-link" href="{% url 'setup_view' 'bank' %}" title="Banks"><i class="fas fa-piggy-bank"></i><span class="nav-text"> Banks</span></a></li>
+                      {% endif %}
+                      {% if request.perm.setup_fund_view %}
+                      <li><a class="nav-link" href="{% url 'setup_view' 'fund' %}" title="Funds"><i class="fas fa-donate"></i><span class="nav-text"> Funds</span></a></li>
+                      {% endif %}
+                      {% if request.perm.setup_special_view %}
+                      <li><a class="nav-link" href="{% url 'setup_view' 'special' %}" title="Special Accounts"><i class="fas fa-th-large"></i><span class="nav-text"> Special Accounts</span></a></li>
+                      {% endif %}
+                      {% if request.perm.setup_cutoff_view %}
+                      <li><a class="nav-link" href="{% url 'setup_view' 'cutoff' %}" title="Period Cutoffs"><i class="fas fa-cut"></i><span class="nav-text"> Period Cutoffs</span></a></li>
+                      {% endif %}
+                      {% if request.perm.setup_office_view %}
+                      <li><a class="nav-link" href="{% url 'setup_view' 'office' %}" title="Responsibility Centers"><i class="fas fa-users-cog"></i><span class="nav-text"> Responsibility Centers</span></a></li>
+                      {% endif %}
+                      {% if request.perm.setup_tax_view %}
+                      <li><a class="nav-link" href="{% url 'setup_view' 'tax' %}" title="Tax Classifications"><i class="fas fa-percent"></i><span class="nav-text"> Tax Classification</span></a></li>
+                      {% endif %}
+                      {% if request.perm.setup_transaction_view %}
+                      <li><a class="nav-link" href="{% url 'setup_view' 'transaction' %}" title="Transaction Types"><i class="fas fa-clone"></i><span class="nav-text"> Transactions</span></a></li>
+                      {% endif %}
+                      {% if request.perm.setup_document_view %}
+                      <li><a class="nav-link" href="{% url 'setup_view' 'document' %}" title="Supporting Documents"><i class="fas fa-file-alt"></i><span class="nav-text"> Supporting Documents</span></a></li>
+                      {% endif %}
+                      {% if request.perm.setup_beginning_view %}
+                      <li><a class="nav-link" href="{% url 'setup_view' 'beginning' %}" title="Beginning Balances"><i class="fas fa-calendar-check"></i><span class="nav-text"> Beginning Balances</span></a></li>
+                      {% endif %}
+                  </ul>
+                  </li>
+                  {% endif %}
+                  {% if request.perm.settings_view %}
+                  <li><a class="nav-link" href="{% url 'settings_view' %}" title="Settings"><i class="fas fa-sliders-h"></i><span class="nav-text"> Settings</span></a></li>
+                  {% endif %}
+                {% endif %}
+                {% if request.perm.admin_view %}
+                  <li><a class="nav-link" href="{% url 'admin_view' %}" title="Administrator Panel"><i class="fas fa-user-shield"></i><span class="nav-text"> Administrator Panel</span></a></li>
+                {% endif %}
+            </ul>
+            {% else %}
+                {% include 'login.html' %}
+            {% endif %}
+            </div>
+            <div class="p-3 sidebar-extra side-bar-info border-top">
+              <div class="d-flex align-items-center justify-content-between gap-2">
+              {% if request.entity %}
+                <h4 class="fw-bold mb-2 text-truncate-1" style="white-space:normal;">
+                  <strong>{{ request.entity.name }}</strong>
+                </h4>
+              {% else %}
+                <h4 class="fw-bold mb-2 text-truncate-1" style="white-space:normal;">
+                  Select an entity to start
+                </h4>
+              {% endif %}
+              </div>
+              {% if request.user.is_authenticated %}
+              <div class="d-flex align-items-center justify-content-between gap-2">
+                <h4 class="fs-5 text-muted mb-0 text-truncate-1" style="white-space:normal;">
+                  <a href="{% url 'user_view' %}" class="card-title text-decoration-none"> {{ request.user.profile.fullname }}</a>
+                </h4>
+                <div class="btn-group btn-group-sm ms-2" role="group">
+                    <button class="btn btn-sm btn-outline-danger nav-link w-100 d-block text-start" data-token="" data-url="{% url 'logout' %}" data-title="{{ user.profile.fullname }}" data-message="Logout?" data-note="Any unfinished work might not be saved" onclick="confirmInput(this)" title="Logout User">
+                      <i class="fas fa-sign-out-alt"></i>
+                    </button>                  
+                </div>
+              </div>
+              {% endif %}
+            </div>
+            <div class="p-3 sidebar-extra border-top">
+              <select id="themeSelect" class="form-select form-select-sm w-100">
+                <option value="theme-light">Light</option>
+                <option value="theme-dark">Dark</option>
+                <option value="theme-neon">Neon</option>
+                <option value="theme-sapphire">Sapphire</option>
+                <option value="theme-ocean">Ocean</option>
+                <option value="theme-teal">Teal</option>
+                <option value="theme-forest">Forest</option>
+                <option value="theme-ruby">Ruby</option>
+                <option value="theme-crimson">Crimson</option>
+                <option value="theme-chocolate">Chocolate</option>
+                <option value="theme-mint">Mint</option>
+                <option value="theme-sky">Sky</option>
+                <option value="theme-indigo">Indigo</option>
+                <option value="theme-pastel">Pastel</option>
+                <option value="theme-lavender">Lavender</option>
+                <option value="theme-rose">Rose</option>
+                <option value="theme-sunset">Sunset</option>
+                <option value="theme-copper">Copper</option>
+                <option value="theme-lemon">Lemon</option>
+                <option value="theme-gold">Gold</option>
+              </select>
+            </div>
+        </nav>
+      
+        <div class="main-content" id="main">
+            <div id="custom-alert" class="alert alert-warning alert-dismissible fade show d-none" role="alert">
+              <span id="alert-message"></span>
+              <button type="button" class="btn-close" onclick="closeAlert()"></button>
+            </div>
+            {% if breadcrumbs %}
+              <div class="breadcrumb-container mb-3">
+                  <nav aria-label="breadcrumb">
+                      <ol class="breadcrumb mb-0">
+                          {% for crumb in breadcrumbs %}
+                              {% if forloop.last %}
+                                  <li class="breadcrumb-item active" aria-current="page">
+                                      {{ crumb.label }}
+                                  </li>
+                              {% else %}
+                                  <li class="breadcrumb-item">
+                                      <a href="{{ crumb.url }}">{{ crumb.label }}</a>
+                                  </li>
+                              {% endif %}
+                          {% endfor %}
+                      </ol>
+                  </nav>
+              </div>
+            {% endif %}
+            {% block content %}          
+              <div id="dashboard-categories" class="row g-4">
+                {% if request.entity %}
+                
+                  {% if request.perm.journal_view or request.perm.budget_view or request.perm.journal_add_collection or request.perm.journal_add_regular or request.perm.journal_add_import %}
+                  <div class="col-md-4">
+                    <div class="card" style="overflow-y:hidden; height:340px;">
+                        {% if request.perm.journal_view %}
+                        <div class="card-header d-flex justify-content-between align-items-center">
+                          <h5 class="card-title"><i class="fas fa-exchange-alt"></i> Journals</h5>
+                          {% if request.perm.journal_add_import %}
+                          <button class="btn btn-outline-primary btn-sm" data-url="{% url 'transaction_bulk_view' %}" onclick="window.location.href=this.dataset.url"><i class="fas fa-upload"></i></button>
+                          {% endif %}
+                        </div>
+                        {% endif %}
+                        <ul class="list-group list-group-flush" style="overflow-y:auto; max-height:200px;">
+                          {% if request.perm.journal_view %}
+                          <li class="list-group-item"><a href="{% url 'transaction_view' %}" class="text-decoration-none"> Journal Entry Lists</a></li>
+                          {% endif %}
+                          {% if request.perm.journal_add_collection %}
+                          <li class="list-group-item"><a href="{% url 'transaction_collection' %}" class="text-decoration-none"> New Collection and Deposit Entry</a></li>
+                          {% endif %}
+                          {% if request.perm.journal_add_regular %}
+                          <li class="list-group-item"><a href="{% url 'transaction_regular' %}" class="text-decoration-none"> New Regular and Disbursement Entry</a></li>
+                          {% endif %}
+                        </ul>
+                        {% if request.perm.budget_view %}
+                        <div class="card-header">
+                          <h5 class="card-title">
+                            <a href="{% url 'budget_view' %}" class="card-title text-decoration-none"><i class="fas fa-wallet"></i> Budget</a>
+                          </h5>
+                        </div>
+                        {% endif %}
+                    </div>
+                  </div>
+                  {% endif %}
+
+                  {% if request.perm.tax_view or request.perm.subsidiary_view or request.perm.inventory_view or request.perm.property_view or request.perm.property_inv_view or request.perm.intangible_view or request.perm.bio_view or request.perm.progress_view or request.perm.others_view %}
+                  <div class="col-md-4">
+                    <div class="card" style="overflow-y:hidden; height:340px;">
+                        <div class="card-header d-flex justify-content-between align-items-center">
+                          <h5 class="card-title"><i class="fas fa-book"></i> Ledgers</h5>
+                          {% if request.perm.field_import %}
+                          <button class="btn btn-outline-primary btn-sm" data-import="{% url 'other_multi' %}" data-url="{% url 'import_view' %}" data-type="field" onclick="addImport(this)"><i class="fas fa-upload"></i></button>
+                          {% endif %}
+                        </div>
+                        <ul class="list-group list-group-flush" style="overflow-y:auto; max-height:340px;">
+                          {% if request.perm.ledger_view %}
+                          <li class="list-group-item"><a href="{% url 'ledger_view' %}" class="text-decoration-none"> General Ledger</a></li>
+                          {% endif %}
+                          {% if request.perm.tax_view %}
+                          <li class="list-group-item"><a href="{% url 'other_view' 'tax' %}" class="text-decoration-none"> Tax Ledger</a></li>
+                          {% endif %}
+                          {% if request.perm.subsidiary_view %}
+                          <li class="list-group-item"><a href="{% url 'other_view' 'subsidiary' %}" class="text-decoration-none"> Subsidiary Ledger</a></li>
+                          {% endif %}
+                          {% if request.perm.inventory_view %}
+                          <li class="list-group-item"><a href="{% url 'other_view' 'inventory' %}" class="text-decoration-none"> Inventories</a></li>
+                          {% endif %}
+                          {% if request.perm.property_inv_view %}
+                          <li class="list-group-item"><a href="{% url 'other_view' 'property_inv' %}" class="text-decoration-none"> Investment Property</a></li>
+                          {% endif %}
+                          {% if request.perm.property_view %}
+                          <li class="list-group-item"><a href="{% url 'other_view' 'property' %}" class="text-decoration-none"> Property, Plant, and Equipment</a></li>
+                          {% endif %}
+                          {% if request.perm.intangible_view %}
+                          <li class="list-group-item"><a href="{% url 'other_view' 'intangible' %}" class="text-decoration-none"> Intangible Assets</a></li>
+                          {% endif %}
+                          {% if request.perm.bio_view %}
+                          <li class="list-group-item"><a href="{% url 'other_view' 'bio' %}" class="text-decoration-none"> Biological Assets</a></li>
+                          {% endif %}
+                          {% if request.perm.progress_view %}
+                          <li class="list-group-item"><a href="{% url 'other_view' 'progress' %}" class="text-decoration-none"> Construction in Progress</a></li>
+                          {% endif %}
+                          {% if request.perm.others_view %}
+                          <li class="list-group-item"><a href="{% url 'other_view' 'others' %}" class="text-decoration-none"> Other Assets</a></li>
+                          {% endif %}
+                        </ul>
+                    </div>
+                  </div>
+                  {% endif %}
+
+                  {% if request.perm.report_view %}
+                  <div class="col-md-4">
+                    <div class="card" style="overflow-y:hidden; height:340px;">
+                      <div class="card-header sticky-top">
+                        <h5 class="card-title">
+                          <a href="{% url 'report_list' %}" class="card-title text-decoration-none"><i class="fas fa-chart-bar"></i> Reports</a>
+                        </h5>
+                      </div>
+                      <ul class="list-group list-group-flush" style="overflow-y:auto; max-height:300px;">
+                        {% if request.perm.bank_recon_view %}
+                        <li class="list-group-item"><a href="{% url 'bank_recon_view' %}" class="text-decoration-none"> Bank Reconciliation</a></li>
+                        {% endif %}
+                        {% if request.perm.report_tb_view %}
+                        <li class="list-group-item"><a href="{% url 'report_view' 'tb' %}" class="text-decoration-none"> Trial Balance</a></li>
+                        {% endif %}
+                        {% if request.perm.report_pos_view %}
+                        <li class="list-group-item"><a href="#" class="text-decoration-none"> Position</a></li>
+                        {% endif %}
+                        {% if request.perm.report_per_view %}
+                        <li class="list-group-item"><a href="{% url 'report_view' 'performance' %}" class="text-decoration-none"> Performance</a></li>
+                        {% endif %}
+                        {% if request.perm.report_eq_view %}
+                        <li class="list-group-item"><a href="#" class="text-decoration-none"> Equity</a></li>
+                        {% endif %}
+                        {% if request.perm.report_cf_view %}
+                        <li class="list-group-item"><a href="{% url 'report_view' 'cashflow' %}" class="text-decoration-none"> Cash Flows</a></li>
+                        {% endif %}
+                        {% if request.perm.report_nfs_view %}
+                        <li class="list-group-item"><a href="#" class="text-decoration-none"> Notes</a></li>
+                        {% endif %}
+                      </ul>
+                    </div>
+                  </div>
+                  {% endif %}
+                
+                  {% if request.perm.chart_view or request.perm.cashflow_view or request.perm.name_view or request.perm.accountable_view %}
+                  <div class="col-md-4">
+                    <div class="card" style="overflow-y:hidden; height:340px;">
+                      {% if request.perm.chart_view or request.perm.cashflow_view %}
+                      <div class="card-header">
+                        <h5 class="card-title"><i class="fas fa-project-diagram"></i> Chart of Accounts</h5>
+                      </div>
+                      <ul class="list-group list-group-flush" style="overflow-y:auto; max-height:300px;">
+                        {% if request.perm.chart_view %}
+                        <li class="list-group-item"><a href="{% url 'chart_view' %}" class="text-decoration-none"> Accounts</a></li>
+                        {% endif %}
+                        {% if request.perm.cashflow_view %}
+                        <li class="list-group-item"><a href="{% url 'cashflow_view' %}" class="text-decoration-none"> Cash Flows</a></li>
+                        {% endif %}
+                      </ul>
+                      {% endif %}
+                      {% if request.perm.name_view or request.perm.accountable_view %}
+                      <div class="card-header">
+                        <h5 class="card-title"><i class="fas fa-circle-plus"></i> Others</h5>
+                      </div>
+                      <ul class="list-group list-group-flush" style="overflow-y:auto; max-height:300px;">
+                        {% if request.perm.name_view %}
+                          <li class="list-group-item"><a href="{% url 'setup_view' 'name' %}" class="text-decoration-none"> Names</a></li>
+                        {% endif %}
+                        {% if request.perm.accountable_view %}
+                          <li class="list-group-item"><a href="{% url 'other_view' 'accountable' %}" class="text-decoration-none"> Accountabilities</a></li>
+                        {% endif %}
+                      </ul>
+                      {% endif %}
+                    </div>
+                  </div>
+                  {% endif %}
+            
+                  {% if request.perm.setup_bank_view or request.perm.setup_fund_view or request.perm.setup_special_view or request.perm.setup_cutoff_view or request.perm.setup_office_view or request.perm.setup_transaction_view or request.perm.setup_document_view or request.perm.setup_beginning_view %}
+                  <div class="col-md-4">
+                    <div class="card" style="overflow-y:hidden; height:340px;;">
+                      <div class="card-header">
+                        <h5 class="card-title"><i class="fas fa-tasks"></i> Control Setup</h5>
+                      </div>
+                      <ul class="list-group list-group-flush" style="overflow-y:auto; max-height:300px;">
+                        {% if request.perm.setup_bank_view %}
+                        <li class="list-group-item"><a href="{% url 'setup_view' 'bank' %}" class="text-decoration-none"> Banks</a></li>
+                        {% endif %}
+                        {% if request.perm.setup_fund_view %}
+                        <li class="list-group-item"><a href="{% url 'setup_view' 'fund' %}" class="text-decoration-none"> Funds</a></li>
+                        {% endif %}
+                        {% if request.perm.setup_special_view %}
+                        <li class="list-group-item"><a href="{% url 'setup_view' 'special' %}" class="text-decoration-none"> Special Accounts</a></li>
+                        {% endif %}
+                        {% if request.perm.setup_cutoff_view %}
+                        <li class="list-group-item"><a href="{% url 'setup_view' 'cutoff' %}" class="text-decoration-none"> Period Cutoffs</a></li>
+                        {% endif %}
+                        {% if request.perm.setup_office_view %}
+                        <li class="list-group-item"><a href="{% url 'setup_view' 'office' %}" class="text-decoration-none"> Responsibility Centers</a></li>
+                        {% endif %}
+                        {% if request.perm.setup_tax_view %}
+                        <li class="list-group-item"><a href="{% url 'setup_view' 'tax' %}" class="text-decoration-none"> Tax Classification</a></li>
+                        {% endif %}
+                        {% if request.perm.setup_transaction_view %}
+                        <li class="list-group-item"><a href="{% url 'setup_view' 'transaction' %}" class="text-decoration-none"> Transaction Types</a></li>
+                        {% endif %}
+                        {% if request.perm.setup_document_view %}
+                        <li class="list-group-item"><a href="{% url 'setup_view' 'document' %}" class="text-decoration-none"> Supporting Documents</a></li>
+                        {% endif %}
+                        {% if request.perm.setup_beginning_view %}
+                        <li class="list-group-item"><a href="{% url 'setup_view' 'beginning' %}" class="text-decoration-none"> Beginning Balances</a></li>
+                        {% endif %}
+                      </ul>
+                    </div>
+                  </div>
+                  {% endif %}
+                {% endif %}
+                    
+                {% if request.perm.admin_view or request.perm.main_view %}
+                <div {% if request.entity %}class="col-md-4"{% else %}class="col-12"{% endif %}>
+                  <div class="card" {% if request.entity %}style="overflow-y:hidden; height:340px;"{% endif %}>
+                    {% if request.perm.admin_view %}
+                    <div class="card-header">
+                        <h5 class="card-title">
+                          <a href="{% url 'admin_view' %}" class="card-title text-decoration-none"><i class="fas fa-user-shield"></i> Administrator Panel</a>
+                        </h5>
+                    </div>
+                    {% endif %}
+                    {% if request.perm.main_view %}
+                    <div class="card-header">
+                      <h5 class="card-title">
+                        <a href="{% url 'entity_view' %}" class="card-title text-decoration-none"><i class="fas fa-university"></i> Entities {% if request.entity %}({{ request.entity.name }}){% else %}(Please select an entity){% endif %}</a>
+                      </h5>
+                    </div> 
+                    <ul class="list-group list-group-flush" {% if request.entity %}style="overflow-y:auto; height:300px;"{% else %}style="overflow-y:auto; max-height: 65dvh; flex-direction: column;"{% endif %}>
+                      {% for entity in entities %}
+                        <li class="list-group-item">
+                          <div class="d-flex justify-content-between align-items-center ps-3">
+                            <div class="d-flex align-items-center">
+                              <button class="btn btn-sm btn-outline-secondary me-2" data-token="{{ entity.token }}" data-url="{% url 'entity_run' %}" data-title="{{ entity.name }}" data-message="Switch Entity" data-note="Confirm to open entity" onclick="confirmInput(this)" title="Switch Entity">
+                                {% if entity.token|stringformat:"s" == request.session.entity_token %}
+                                  <i class="fas fa-door-open text-success"></i>
+                                {% else %}
+                                  <i class="fas fa-sign-in-alt"></i>
+                                {% endif %}
+                              </button>
+                              <span id="entity_value_{{ entity.token }}" class="fw-bold">
+                                {{ entity.name }}
+                              </span>
+                            </div>
+                          </div>
+                        </li>
+                      {% endfor %}
+                    </ul>
+                    {% endif %}
+                  </div>
+                </div>
+                {% endif %}
+                {% if request.entity %}
+                <div class="col-12" style="overflow-y:auto; font-size: .8rem; max-height: 6dvh;">
+                  <span class="mb-3 verse-text" style="text-align: justify;" id="verse"></span>
+                </div>
+                {% endif %}
+              </div> 
+            {% endblock %}
+            </div> 
+        </div>
+
+        <footer class="text-white text-center py-3 mt-auto">
+            <p class="mb-0" style="font-size:.65rem;" >&copy; {{ year }} Pat Anthony Q. Nalugon. All rights reserved.
+                <i class="fas fa-envelope"></i>
+                <a href="mailto:nalugon222@gmail.com">nalugon222@gmail.com</a>
+            </p>
+        </footer>
+      
+        <script src="{% static 'bootstrap/js/bootstrap.bundle.min.js' %}"></script>
+        <script src="{% static 'flatpickr/flatpickr.js' %}"></script>
+        <script src="{% static 'tom-select/tom-select.min.js' %}"></script>
+        <script src="{% static 'js/dashboard.js' %}"></script>
+        <script src="{% static 'js/transaction_entry.js' %}"></script>
+        <script src="{% static 'js/import_panel.js' %}"></script>
+        <script src="{% static 'js/load_report.js' %}"></script>
+
+        <div class="modal fade" id="modal" tabindex="-1"></div>
+        <div class="modal fade" id="modalImport" tabindex="-1"></div>
+        <div class="modal fade" id="modalJournal" tabindex="-1"></div>
+        <div class="modal fade" id="modalEntry" tabindex="-1"></div>
+        <div class="modal fade" id="modalCashflow" tabindex="-1"></div>
+
+        <div class="modal fade logout-modal" id="logoutModal" tabindex="-1">
+          <div class="modal-dialog modal-sm modal-dialog-centered">
+            <div class="modal-content text-center">
+              <div class="modal-header">
+                <h5 class="modal-title">Session Ended</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+              </div>
+              <div class="modal-body">
+                <p>You have been logged out due to inactivity.</p>
+              </div>
+              <div class="modal-footer justify-content-center">
+                <button id="logoutConfirm" class="btn btn-primary">Continue</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      
+        <div class="toast-container position-fixed top-0 end-0 p-3" style="z-index: 3000">
+          <div id="bs-alert-toast" class="toast" role="alert" aria-live="assertive" aria-atomic="true">
+            <div class="toast-header">
+              <strong id="bs-alert-title" class="me-auto">Notice</strong>
+              <button type="button" class="btn-close" data-bs-dismiss="toast"></button>
+            </div>
+            <div id="bs-alert-body" class="toast-body"></div>
+          </div>
+        </div>
+
+        <div class="modal fade" id="confirmModal" tabindex="-1">
+          <div class="modal-dialog modal-sm modal-dialog-centered">
+            <div class="modal-content">
+              <div class="modal-header">
+                <h5 id="confirmModalTitle" class="modal-title text-danger">Confirm Action</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+              </div>
+              <form id="confirmForm">
+                {% csrf_token %}
+                <div class="modal-body">
+                  <p id="confirmModalMessage">Are you sure you want to proceed?</p>
+                  <small class="text-muted" id="confirmModalNote"></small>
+                </div>
+                <div class="modal-footer">
+                  <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                  <button type="submit" id="confirmModalBtn" class="btn btn-danger" data-url="" onclick="acceptConfirm(this,event,'confirmModal')">Confirm</button>
+                </div>
+              </form>
+            </div>
+          </div>
+        </div> 
+
+        <div class="modal fade" id="confirmTypeModal" tabindex="-1">
+          <div class="modal-dialog modal-sm modal-dialog-centered">
+            <div class="modal-content">
+              <div class="modal-header">
+                <h5 id="confirmTypeModalTitle" class="modal-title text-danger">Confirm Action</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+              </div>
+              <form id="confirmTypeForm">
+                {% csrf_token %}
+                <div class="modal-body">
+                  <p id="confirmTypeModalMessage">Input to confirm this action.</p>
+                  <small class="text-muted" id="confirmTypeModalNote">This action cannot be undone.</small>
+                  <input type="text" id="confirmInput" autocomplete="" name="confirm" class="form-control mt-3" placeholder="Input to confirm this action." required>
+                  <input type="password" id="confirmPassword" autocomplete="current-password" name="password" class="form-control mt-3" placeholder="Input Password" autocomplete="off" required>
+                </div>
+                <div class="modal-footer">
+                  <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                  <button type="submit" id="confirmTypeModalBtn" class="btn btn-danger" data-url="" onclick="acceptConfirm(this,event,'confirmTypeModal')">Confirm</button>
+                </div>
+              </form>
+            </div>
+          </div>
+        </div>
+
+        <div class="modal fade" id="confirmPrintModal" tabindex="-1">
+          <div class="modal-dialog modal-sm modal-dialog-centered">
+            <div class="modal-content">
+              <div class="modal-header">
+                <h5 id="confirmPrintModalTitle" class="modal-title text-danger">Confirm Action</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+              </div>
+              <form id="confirmPrintForm">
+                {% csrf_token %}
+                <div class="modal-body">
+                  <p id="confirmPrintModalMessage">Input to confirm this action.</p>
+                  <small class="text-muted" id="confirmPrintModalNote"></small>
+                </div>
+                <div class="modal-footer">
+                  <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                  <button type="submit" id="confirmPrintModalBtn" class="btn btn-danger" data-url="" onclick="acceptPrint(this,event,'confirmPrintModal')">Confirm</button>
+                </div>
+              </form>
+            </div>
+          </div>
+        </div>
+        
+        <div class="modal fade" id="confirmTransactionModal" tabindex="-1">
+          <div class="modal-dialog modal-xl modal-dialog-centered">
+            <div class="modal-content">
+              <div class="modal-header">
+                <h5 id="confirmTransactionModalTitle" class="modal-title"></h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+              </div>
+              <div class="modal-body">
+                <p id="confirmTransactionModalOthers"></p>
+                <p id="confirmTransactionModalMessage" class="d-block"></p>
+              </div>
+              <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                <button type="button" id="confirmSaveTransactionBtn" class="btn btn-primary">Save</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="modal fade" id="bs-info-modal" tabindex="-1" aria-hidden="true">
+          <div class="modal-dialog modal-dialog-centered">
+              <div class="modal-content">
+                  <div class="modal-header">
+                      <h5 class="modal-title" id="bs-info-modal-title">Info</h5>
+                      <button type="button"
+                              class="btn-close"
+                              data-bs-dismiss="modal"
+                              aria-label="Close"></button>
+                  </div>
+
+                  <div class="modal-body" id="bs-info-modal-body" style="max-height: 60vh; overflow-y: auto;"></div>
+
+                  <div class="modal-footer">
+                      <button type="button"
+                              class="btn btn-secondary"
+                              data-bs-dismiss="modal">
+                          OK
+                      </button>
+                  </div>
+              </div>
+          </div>
+      </div>
+        {% if messages %}
+          {% for message in messages %}
+            <script>
+              showAlert("{{ message|escapejs }}", "{{ message.tags|escapejs }}");
+            </script>
+          {% endfor %}
+        {% endif %}
+      </body>
+    </html>

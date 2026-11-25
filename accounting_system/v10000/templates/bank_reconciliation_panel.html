@@ -1,0 +1,138 @@
+{% extends "home.html" %}
+{% load static %}
+
+{% block content %}
+<div class="container-fluid main-container transaction" id="itemContainer">
+  <div class="row h-100 g-2">
+    <div class="card h-auto">
+      <div class="card-body d-flex flex-column">
+        <div class="d-flex justify-content-between align-items-center" style="max-width: 100%; overflow-x:auto; overflow-y:hidden; flex-wrap:nowrap;">
+          <h3 class="mb-0 flex-shrink-0 pe-3">Bank Reconciliation</h3>
+          <div class="d-flex justify-content-end gap-2 flex-nowrap flex-shrink-0" style="white-space:nowrap;">
+            <select class="form-select form-select-sm report-item" id="banks">
+              {% for b in banks %}
+                <option value="{{ b.token }}">{{ b.bank_code }} {{ b.bank_name }} {{ b.bank_account_number }}</option>
+              {% endfor %}
+            </select>
+            <select class="form-select form-select-sm report-item" id="cutoffs">
+              {% for c in cutoffs %}
+                <option value="{{ c.token }}">{{ c.date_display }}</option>
+              {% endfor %}
+            </select>
+            <div class="ps-3">
+              <input class="form-check-input me-1" type="checkbox" id="unapproved">
+              <label class="form-check-label mb-0" for="unapproved">Unapproved</label>
+            </div>
+          </div>     
+        </div>
+      </div>
+    </div>
+    <div class="card h-auto">
+      <div class="card-body d-flex flex-column">
+        <div class="d-flex flex-row flex-nowrap align-items-center gap-2">
+          <button type="button" class="btn btn-sm btn-primary mb-2" data-url="" onclick="" data-bs-toggle="dropdown" data-bs-auto-close="false" id="">Bank</button>
+          <div id="" class="dropdown-menu dropdown-menu-end shadow-sm p-3" style="overflow-y: auto; width: 90dvw; height: 65dvh;">
+            <div>
+              {% if request.perm.bank_recon_add %}
+              <button class="btn btn-outline-primary btn-sm mb-2" data-type="bankDebit" data-token="" data-url="{% url 'bank_recon_get' %}" onclick="addItem(this)">Add Debit Memo</button>
+              <button class="btn btn-outline-primary btn-sm mb-2" data-type="bankCredit" data-token="" data-url="{% url 'bank_recon_get' %}" onclick="addItem(this)">Add Credit Memo</button>
+              <button class="btn btn-outline-primary btn-sm mb-2" data-type="bankAdjusting" data-token="" data-url="{% url 'bank_recon_get' %}" onclick="addItem(this)">Add Bank Adjusting Entry</button>
+              <button class="btn btn-outline-secondary btn-sm mb-2" data-type="statement" data-token="" data-url="{% url 'bank_recon_get' %}" onclick="addItem(this)"><i class="fas fa-plus"></i></button>
+              {% endif %}
+              {% if request.perm.bank_statement_import and request.perm.bank_recon_add %}
+              <button class="btn btn-outline-secondary btn-sm mb-2" data-import="{% url 'bank_recon_multi' %}" data-url="{% url 'import_view' %}" data-type="bank_recon" onclick="addImport(this)"><i class="fas fa-upload"></i></button>
+              {% endif %}
+              {% if request.perm.bank_recon_delete %}
+                <button class="btn btn-sm btn-outline-danger mb-2" data-type="bank" data-url="{% url 'bank_recon_reset' %}" data-title="Reset Bank Reconciling Entries" data-message="Type DELETE to confirm resetting" data-note="This action cannot be undone." data-password="confirm" data-reload="{{ j.reload }}" onclick="confirmInput(this)" title="Reset Reconciliation Entries"><i class="fas fa-rotate-left"></i></button>
+              {% endif %}
+            </div>
+            <div style="overflow-y: auto; height: 55dvh;">
+              <table class="table table-sm table-bordered table-hover">
+                <colgroup>
+                  <col style="width:10%">
+                  <col style="width:20%">
+                  <col style="width:10%">
+                  <col style="width:10%">
+                  <col style="width:10%">
+                  <col style="width:10%">
+                  <col style="width:15%">
+                  <col style="width:5%">
+                </colgroup>
+                <thead>
+                  <tr class="text-center">
+                    <th>Date</th>
+                    <th>Description</th>
+                    <th>Other Details</th>
+                    <th>Check</th>
+                    <th>Debit</th>
+                    <th>Credit</th>
+                    <th>Status</th>
+                    <th></th>
+                  </tr>
+                </thead>
+                <tbody id="tableBankBody" data-journal="">
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <button type="button" class="btn btn-sm btn-success mb-2" data-url="" onclick="" data-bs-toggle="dropdown" data-bs-auto-close="false" id="">Book</button>
+          <div id="" class="dropdown-menu dropdown-menu-end shadow-sm p-3" style="overflow-y: auto; width: 90dvw; height: 65dvh;">
+            <div>
+              {% if request.perm.bank_recon_add %}
+                <button class="btn btn-outline-success btn-sm mb-2" data-type="bookCheck" data-token="" data-url="{% url 'bank_recon_get' %}" onclick="addItem(this)">Add Outstanding Check</button>
+                <button class="btn btn-outline-success btn-sm mb-2" data-type="bookInTransit" data-token="" data-url="{% url 'bank_recon_get' %}" onclick="addItem(this)">Add Deposit in Transit</button>
+                <button class="btn btn-outline-success btn-sm mb-2" data-type="bookAdjusting" data-token="" data-url="{% url 'bank_recon_get' %}" onclick="addItem(this)">Add Book Adjusting Entry</button>
+              {% endif %}
+              {% if request.perm.bank_recon_delete %}
+                <button class="btn btn-sm btn-outline-danger mb-2" data-type="book" data-url="{% url 'bank_recon_reset' %}" data-title="Reset Book Reconciling Entries" data-message="Type DELETE to confirm resetting" data-note="This action cannot be undone." data-password="confirm" data-reload="{{ j.reload }}" onclick="confirmInput(this)" title="Reset Reconciliation Entries"><i class="fas fa-rotate-left"></i></button>
+              {% endif %}
+            </div>
+            <div style="overflow-y: auto; height: 55dvh;">
+              <table class="table table-sm table-bordered table-hover">
+                <colgroup>
+                  <col style="width:10%">
+                  <col style="width:10%">
+                  <col style="width:10%">
+                  <col style="width:25%">
+                  <col style="width:5%">
+                  <col style="width:10%">
+                  <col style="width:10%">
+                  <col style="width:15%">
+                  <col style="width:5%">
+                </colgroup>
+                <thead>
+                  <tr class="text-center">
+                    <th>Date</th>
+                    <th>Reference</th>
+                    <th>Payee</th>
+                    <th>Particulars</th>
+                    <th>Check</th>
+                    <th>Debit</th>
+                    <th>Credit</th>
+                    <th>Status</th>
+                    <th></th>
+                  </tr>
+                </thead>
+                <tbody id="tableBookBody" data-journal="">
+                </tbody>
+              </table>
+            </div>
+          </div>
+          
+          <button type="button" class="btn btn-sm btn-outline-warning mb-2" data-url="{% url 'report_view' 'bank_recon' %}" id="loadReport" onclick="triggerLoadReport()">Load Reconciliation</button>
+          <button type="button" class="btn btn-sm btn-outline-secondary mb-2" data-url="{% url 'report_print' %}" data-type="bank_recon" data-token="" data-title="Bank Reconciliation" data-message="Confirm printing of bank statement?" data-note="" id="printReport" onclick="triggerPrintReport(this)">Print</button>
+          <button class="btn btn-sm btn-outline-secondary mb-2" onclick="toggleReportDetails()" id="toggleReport"><i class="fas fa-eye"></i></button>
+          <button class="btn btn-outline-secondary btn-sm mb-2" onclick="reloadResult()"><i class="fas fa-refresh"></i></button>
+        </div>
+      </div>
+    </div>
+    <div class="card h-100">
+      <div class="card-body d-flex flex-column sheetContainer" style="height: 65dvh;">
+        <div class="table-responsive flex-grow-1 overflow-auto" id="selectBody"></div>
+      </div>
+    </div>
+  </div>
+</div>
+<script src="{% static 'js/recon_panel.js' %}"></script>
+{% endblock %}

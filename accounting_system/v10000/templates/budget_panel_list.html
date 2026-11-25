@@ -1,0 +1,104 @@
+{% load humanize %}
+{% for i in budget_list %}
+    <tr>
+        {% if i.item.budget_type == "office" %}
+        <td>
+            <button class="btn btn-outline-primary btn-sm" data-bs-toggle="dropdown" data-bs-auto-close="outside" id="{{ i.item.token }}"><i class="fas fa-plus"></i></button>
+            <ul class="dropdown-menu dropdown-menu-end shadow-sm p-3" id="{{ i.item.token }}">
+                <button class="btn btn-outline-primary btn-sm w-100 mb-2" data-type="office" data-budget="{{ i.item.token }}" data-url="{% url 'budget_get' %}" onclick="addBudget(this)">Office</button>
+                <button class="btn btn-outline-primary btn-sm w-100 mb-2" data-type="category" data-budget="{{ i.item.token }}" data-url="{% url 'budget_get' %}" onclick="addBudget(this)">Category</button>
+                <button class="btn btn-outline-primary btn-sm w-100 mb-2" data-type="account" data-budget="{{ i.item.token }}" data-url="{% url 'budget_get' %}" onclick="addBudget(this)">Account</button>
+                <button class="btn btn-outline-primary btn-sm w-100 mb-2" data-type="budget" data-budget="{{ i.item.token }}" data-url="{% url 'budget_get' %}" onclick="addBudget(this)">Budget</button>
+            </ul>
+        </td>
+        <td>
+            <span class="fst-italic" style="font-size: .5rem;">{{ i.label }}</span>
+            <span {{ i.indent_style }}>{{ i.item.budget_office.office_code }} - {{ i.item.budget_office.office_name }}</span>
+            <div class="btn-group btn-group-sm float-end">
+            <button class="btn btn-outline-warning btn-sm" data-token="{{ i.item.token }}" data-url="{% url 'budget_get' %}" onclick="viewItem(this)" title="Edit Office"><i class="fas fa-pen"></i></button>
+            {% if request.perm.budget_delete %}
+            <button class="btn btn-outline-danger" data-token="{{ i.item.token }}" data-url="{% url 'budget_delete' %}" data-title="{{ i.item.budget_office.office_name }}" data-message="Type DELETE to confirm deleting" data-note="This action cannot be undone." data-password="confirm" onclick="confirmInput(this)" title="Remove budget">
+                <i class="fas fa-trash-alt"></i>
+            </button>
+            {% endif %}
+            </div>
+        </td>
+        <td class="text-end fst-italic">{% if i.item.budget_amount == 0 %}-{% else %}{{ i.item.budget_amount|floatformat:2|intcomma }}{% endif %}</td>
+        <td class="text-end fst-italic" data-budget="{{ i.item.token }}" {% if request.perm.journal_view %} onclick="viewJournal(this)" {% endif %}>{% if i.item.budget_actual == 0 %}-{% else %}{{ i.item.budget_actual|floatformat:2|intcomma }}{% endif %}</td>
+        <td class="text-end fst-italic">{% if i.item.budget_difference == 0 %}-{% else %}{{ i.item.budget_difference|floatformat:2|intcomma }}{% endif %}</td>
+        {% elif i.item.budget_type == "category" %}
+        <td>
+            <button class="btn btn-outline-primary btn-sm" data-bs-toggle="dropdown" data-bs-auto-close="outside" id="{{ i.item.token }}"><i class="fas fa-plus"></i></button>
+            <ul class="dropdown-menu dropdown-menu-end shadow-sm p-3" id="{{ i.item.token }}">
+                <button class="btn btn-outline-primary btn-sm w-100 mb-2" data-type="office" data-budget="{{ i.item.token }}" data-url="{% url 'budget_get' %}" onclick="addBudget(this)">Office</button>
+                <button class="btn btn-outline-primary btn-sm w-100 mb-2" data-type="category" data-budget="{{ i.item.token }}" data-url="{% url 'budget_get' %}" onclick="addBudget(this)">Category</button>
+                <button class="btn btn-outline-primary btn-sm w-100 mb-2" data-type="account" data-budget="{{ i.item.token }}" data-url="{% url 'budget_get' %}" onclick="addBudget(this)">Account</button>
+                <button class="btn btn-outline-primary btn-sm w-100 mb-2" data-type="budget" data-budget="{{ i.item.token }}" data-url="{% url 'budget_get' %}" onclick="addBudget(this)">Budget</button>
+            </ul>
+        </td>
+        <td>
+            <span class="fst-italic" style="font-size: .5rem;">{{ i.label }}</span>
+            <span {{ i.indent_style }}>{{ i.item.budget_name }}</span>
+            <div class="btn-group btn-group-sm float-end">
+            <button class="btn btn-outline-warning btn-sm" data-token="{{ i.item.token }}" data-url="{% url 'budget_get' %}" onclick="viewItem(this)" title="Edit Office"><i class="fas fa-pen"></i></button>
+            {% if request.perm.budget_delete %}
+            <button class="btn btn-outline-danger" data-token="{{ i.item.token }}" data-url="{% url 'budget_delete' %}" data-title="{{ i.item.budget_name }}" data-message="Type DELETE to confirm deleting" data-note="This action cannot be undone." data-password="confirm" onclick="confirmInput(this)" title="Remove budget">
+                <i class="fas fa-trash-alt"></i>
+            </button>
+            {% endif %}
+            </div>
+        </td>
+        <td class="text-end fst-italic">{% if i.item.budget_amount == 0 %}-{% else %}{{ i.item.budget_amount|floatformat:2|intcomma }}{% endif %}</td>
+        <td class="text-end fst-italic" data-budget="{{ i.item.token }}" {% if request.perm.journal_view %} onclick="viewJournal(this)" {% endif %}>{% if i.item.budget_actual == 0 %}-{% else %}{{ i.item.budget_actual|floatformat:2|intcomma }}{% endif %}</td>
+        <td class="text-end fst-italic">{% if i.item.budget_difference == 0 %}-{% else %}{{ i.item.budget_difference|floatformat:2|intcomma }}{% endif %}</td>
+        {% elif i.item.budget_type == "account" %}
+        <td>
+            <button class="btn btn-outline-primary btn-sm" data-bs-toggle="dropdown" data-bs-auto-close="outside" id="{{ i.item.token }}"><i class="fas fa-plus"></i></button>
+            <ul class="dropdown-menu dropdown-menu-end shadow-sm p-3" id="{{ i.item.token }}">
+                <button class="btn btn-outline-primary btn-sm w-100 mb-2" data-type="category" data-budget="{{ i.item.token }}" data-url="{% url 'budget_get' %}" onclick="addBudget(this)">Category</button>
+                <button class="btn btn-outline-primary btn-sm w-100 mb-2" data-type="budget" data-budget="{{ i.item.token }}" data-url="{% url 'budget_get' %}" onclick="addBudget(this)">Budget</button>
+            </ul>
+        </td>
+        <td>
+            <span class="fst-italic" style="font-size: .5rem;">{{ i.label }}</span>
+            <span {{ i.indent_style }}>{% if i.item.budget_account %}{{ i.item.budget_account.account_code }} - {{ i.item.budget_account.account_name }}{% else %}No specified account{% endif %}</span>
+            <div class="btn-group btn-group-sm float-end">
+            <button class="btn btn-outline-warning btn-sm" data-token="{{ i.item.token }}" data-url="{% url 'budget_get' %}" onclick="viewItem(this)" title="Edit Office"><i class="fas fa-pen"></i></button>
+            {% if request.perm.budget_delete %}
+            <button class="btn btn-outline-danger" data-token="{{ i.item.token }}" data-url="{% url 'budget_delete' %}" data-title="{{ i.item.budget_account.account_code }} {{ i.item.budget_account.account_name }}" data-message="Type DELETE to confirm deleting" data-note="This action cannot be undone." data-password="confirm" onclick="confirmInput(this)" title="Remove budget">
+                <i class="fas fa-trash-alt"></i>
+            </button>
+            {% endif %}
+            </div>
+        </td>
+        <td class="text-end fst-italic">{% if i.item.budget_amount == 0 %}-{% else %}{{ i.item.budget_amount|floatformat:2|intcomma }}{% endif %}</td>
+        <td class="text-end fst-italic" data-budget="{{ i.item.token }}" {% if request.perm.journal_view %} onclick="viewJournal(this)" {% endif %}>{% if i.item.budget_actual == 0 %}-{% else %}{{ i.item.budget_actual|floatformat:2|intcomma }}{% endif %}</td>
+        <td class="text-end fst-italic">{% if i.item.budget_difference == 0 %}-{% else %}{{ i.item.budget_difference|floatformat:2|intcomma }}{% endif %}</td>
+        {% elif i.item.budget_type == "budget" %}
+        <td></td>
+        <td>
+            <div>
+            <span class="fst-italic" style="font-size: .5rem;">{{ i.label }}</span>
+            <span {{ i.indent_style }} class="fw-bold">{{ i.item.budget_code }} - {{ i.item.budget_name }}</span>
+                <div class="btn-group btn-group-sm float-end">
+                    <button class="btn btn-outline-warning btn-sm"  data-token="{{ i.item.token }}" data-url="{% url 'budget_get' %}" onclick="viewItem(this)" title="Edit Office"><i class="fas fa-pen"></i></button>
+                    {% if request.perm.budget_delete %}
+                    <button class="btn btn-outline-danger" data-token="{{ i.item.token }}" data-url="{% url 'budget_delete' %}" data-title="{{ i.item.budget_code }} {{ i.item.budget_name }}" data-message="Type DELETE to confirm deleting" data-note="This action cannot be undone." data-password="confirm" onclick="confirmInput(this)" title="Remove budget">
+                        <i class="fas fa-trash-alt"></i>
+                    </button>
+                    {% endif %}
+                </div>
+            </div>
+            <div>
+            <span {{ i.indent_style }} class="fst-italic">{{ i.item.budget_reference }}, Approved on {{ i.item.budget_date }}</span>
+            </div>
+        </td>
+        <td class="text-end fw-bold">{% if i.item.budget_amount == 0 %}-{% else %}{{ i.item.budget_amount|floatformat:2|intcomma }}{% endif %}</td>
+        <td class="text-end fw-bold" data-budget="{{ i.item.token }}" {% if request.perm.journal_view %} onclick="viewJournal(this)" {% endif %}>{% if i.item.budget_actual == 0 %}-{% else %}{{ i.item.budget_actual|floatformat:2|intcomma }}{% endif %}</td>
+        <td class="text-end fw-bold">{% if i.item.budget_difference == 0 %}-{% else %}{{ i.item.budget_difference|floatformat:2|intcomma }}{% endif %}</td>
+        {% endif %}
+    </tr>
+    {% if i.children %}
+        {% include "budget_panel_list.html" with budget_list=i.children %}
+    {% endif %}
+{% endfor %}

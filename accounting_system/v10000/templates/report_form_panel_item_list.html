@@ -1,0 +1,104 @@
+{% for i in form_list %}
+<tr class="form-row" data-order="{{ i.item.token }}" data-order-parent="{{ i.item.form_parent.token }}">
+  {% if i.item.form_type == "category_main" %}
+    <td>
+      <div class="btn-group btn-group-sm float-end">
+        <button class="btn btn-outline-primary btn-sm w-100 mb-2" data-type="category_sub" data-form="{{ i.item.token }}" data-url="{% url 'form_get' %}" onclick="addForm(this)">Add</button>
+      </div>
+    </td>
+    <td colspan="3"><span {{ i.indent_style }} class="fw-bold">{{ i.item.form_name }}</span></td>
+    <td>
+      <div class="btn-group btn-group-sm float-end">
+      <button class="btn btn-outline-warning btn-sm" data-token="{{ i.item.token }}" data-url="{% url 'form_get' %}" onclick="viewItem(this)" title="Edit Category"><i class="fas fa-pen"></i></button>
+      {% if request.perm.form_delete %}
+      <button class="btn btn-outline-danger" data-token="{{ i.item.token }}" data-url="{% url 'form_delete' %}" data-title="{{ i.item.form_name }}" data-message="Type DELETE to confirm deleting" data-note="This action cannot be undone." data-password="confirm" onclick="confirmInput(this)" title="Remove category">
+          <i class="fas fa-trash-alt"></i>
+      </button>
+      {% endif %}
+    </div>
+    </td>
+  {% elif i.item.form_type == "category_sub" %}
+  <td>
+    {% if not i.item.form_category == "summation" and not i.item.form_category == "sub_summation" %}
+    <div class="btn-group btn-group-sm float-end">
+      <button class="btn btn-outline-primary btn-sm w-100 mb-2" data-type="category" data-form="{{ i.item.token }}" data-url="{% url 'form_get' %}" onclick="addForm(this)">Add</button>
+    </div>
+    {% endif %}
+  </td>
+  <td>
+    <span {{ i.indent_style }}>
+      {% if not forloop.first %}
+        {% if i.item.form_category == "expense" %}Less: {% elif i.item.form_category == "income" %}Add: {% endif %}
+      {% endif %}
+      {{ i.item.form_name }}
+    </span>
+  </td>
+  <td class="text-center">{{ i.item.form_note }}</td>
+  <td class="text-center">{% if i.item.form_expand == "on" %}{% if i.item.form_category == "summation" or i.item.form_category == "sub_summation" %}Double Ruled{% endif %}{% endif %}</td>
+  <td>
+    <div class="btn-group btn-group-sm float-end">
+    <button type="button" class="btn btn-outline-secondary form-move" data-order="{{ i.item.token }}" data-direction="up" title="Move Up"><i class="fas fa-chevron-up"></i></button>
+    <button type="button" class="btn btn-outline-secondary form-move" data-order="{{ i.item.token }}" data-direction="down" title="Move Down"><i class="fas fa-chevron-down"></i></button>
+    <button class="btn btn-outline-warning btn-sm" data-token="{{ i.item.token }}" data-url="{% url 'form_get' %}" onclick="viewItem(this)" title="Edit Category"><i class="fas fa-pen"></i></button>
+    {% if request.perm.form_delete %}
+    <button class="btn btn-outline-danger" data-token="{{ i.item.token }}" data-url="{% url 'form_delete' %}" data-title="{{ i.item.form_name }}" data-message="Type DELETE to confirm deleting" data-note="This action cannot be undone." data-password="confirm" onclick="confirmInput(this)" title="Remove category">
+        <i class="fas fa-trash-alt"></i>
+    </button>
+    {% endif %}
+    </div>
+  </td>
+  {% elif i.item.form_type == "category" %}
+  <td>
+    {% if not i.item.form_category == "summation" and not i.item.form_category == "sub_summation" %}
+    <div class="btn-group btn-group-sm float-end">
+      <button class="btn btn-outline-primary btn-sm w-100 mb-2" data-type="category" data-form="{{ i.item.token }}" data-url="{% url 'form_get' %}" onclick="addForm(this)">Add</button>
+    </div>
+    {% endif %}
+  </td>
+  <td>
+    <span {{ i.indent_style }}>
+      {% if not forloop.first %}
+      {% if i.item.form_category == "expense" %}Less: {% elif i.item.form_category == "income" %}Add: {% endif %}
+      {% endif %}
+      {{ i.item.form_name }}
+    </span>
+  </td>
+  <td class="text-center">{{ i.item.form_note }}</td>
+  <td class="text-center">{% if i.item.form_expand == "on" %}{% if i.item.form_category == "summation" or i.item.form_category == "sub_summation" %}Double Ruled{% else %}Expanded{% endif %}{% endif %}</td>
+  <td>
+    <div class="btn-group btn-group-sm float-end">
+    <button type="button" class="btn btn-outline-secondary form-move" data-order="{{ i.item.token }}" data-direction="up" title="Move Up"><i class="fas fa-chevron-up"></i></button>
+    <button type="button" class="btn btn-outline-secondary form-move" data-order="{{ i.item.token }}" data-direction="down" title="Move Down"><i class="fas fa-chevron-down"></i></button>
+    <button class="btn btn-outline-warning btn-sm" data-token="{{ i.item.token }}" data-url="{% url 'form_get' %}" onclick="viewItem(this)" title="Edit Category"><i class="fas fa-pen"></i></button>
+    {% if request.perm.form_delete %}
+    <button class="btn btn-outline-danger" data-token="{{ i.item.token }}" data-url="{% url 'form_delete' %}" data-title="{{ i.item.form_name }}" data-message="Type DELETE to confirm deleting" data-note="This action cannot be undone." data-password="confirm" onclick="confirmInput(this)" title="Remove category">
+        <i class="fas fa-trash-alt"></i>
+    </button>
+    {% endif %}
+  </div>
+  </td>
+  {% elif i.item.form_type == "group" %}
+  <td></td>
+  <td>
+    <span {{ i.indent_style }}>
+      {{ i.item.form_group.group_code }} {{ i.item.form_group.group_name }}
+    </span>
+  </td>
+  <td class="text-center">{{ i.item.form_note }}</td>
+  <td class="text-center">{% if i.item.form_expand == "on" %}Expanded{% endif %}</td>
+  <td>
+    <div class="btn-group btn-group-sm float-end">
+    <button class="btn btn-outline-warning btn-sm" data-token="{{ i.item.token }}" data-url="{% url 'form_get' %}" onclick="viewItem(this)" title="Edit Group"><i class="fas fa-pen"></i></button>
+    {% if request.perm.form_delete %}
+    <button class="btn btn-outline-danger" data-token="{{ i.item.token }}" data-url="{% url 'form_delete' %}" data-title="{{ i.item.form_group.group_code }} {{ i.item.form_group.group_name }}" data-message="Type DELETE to confirm deleting" data-note="This action cannot be undone." data-password="confirm" onclick="confirmInput(this)" title="Remove group">
+        <i class="fas fa-trash-alt"></i>
+    </button>
+    {% endif %}
+  </div>
+  </td>
+  {% endif %}
+</tr>
+  {% if i.children %}
+      {% include "report_form_panel_item_list.html" with form_list=i.children %}
+  {% endif %}
+{% endfor %}

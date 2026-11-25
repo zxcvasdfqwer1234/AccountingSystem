@@ -1,0 +1,31 @@
+{% extends 'home.html' %}
+{% load static %}
+
+{% block content %}
+<div class="container-fluid my-4">
+  <h3 class="mb-3 pe-3">Entities</h3>
+
+  {% if request.perm.main_add %}
+  <div class="mb-3">
+    <button class="btn btn-outline-primary btn-sm" data-type="" data-url="{% url 'entity_save' %}" onclick="addItem(this)">
+      <i class="fas fa-plus"></i> Add Entity
+    </button>
+  </div>
+  {% endif %}
+
+  <div class="card shadow-sm">
+    <div class="card-body p-0 overflow-auto" style="max-height: 65dvh; flex-direction: column;">
+      <table class="table table-hover mb-0">
+        <thead>
+          <tr>
+            <th>Name</th>
+          </tr>
+        </thead>
+        <tbody id="tableBody">
+          {% include 'entity_panel_list.html' %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

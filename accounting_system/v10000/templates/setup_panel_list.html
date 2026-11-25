@@ -1,0 +1,190 @@
+
+{% for item in setup %}
+  <tr>
+    {% if setup.type == 'bank' %}
+      <td>{{ item.bank_code }}</td>
+      <td>{{ item.bank_name }}</td>
+      <td>{{ item.bank_account_number }}</td>
+      <td>{{ item.bank_branch }}</td>
+      <td>{{ item.bank_abbrv }}</td>
+      <td>
+        {{ item.bank_description }}
+        <div class="btn-group btn-group-sm float-end">
+          <button class="btn btn-outline-warning" data-token="{{ item.token }}" data-url="{% url 'setup_get' setup=setup.type %}" onclick="viewItem(this)" title="Edit Bank">
+            <i class="fas fa-eye"></i>
+          </button>
+          {% if request.perm.setup_bank_delete %}            
+          <button class="btn btn-outline-danger" data-token="{{ item.token }}" data-url="{% url 'setup_delete' setup=setup.type %}" data-title="{{ item.bank_name }}" data-message="Type the name to confirm deleting" data-note="This action cannot be undone." data-password="confirm" onclick="confirmInput(this)" title="Remove">
+            <i class="fas fa-trash-alt"></i>
+          </button>
+          {% endif %}
+        </div>
+      </td>
+    {% elif setup.type == 'fund' %}
+      <td>{{ item.fund_code }}</td>
+      <td>{{ item.fund_name }}</td>
+      <td>
+        {{ item.fund_description }}
+        <div class="btn-group btn-group-sm float-end">
+          <button class="btn btn-outline-warning" data-token="{{ item.token }}" data-url="{% url 'setup_get' setup=setup.type %}" onclick="viewItem(this)" title="Edit Fund">
+            <i class="fas fa-eye"></i>
+          </button>
+          {% if request.perm.setup_fund_delete %}            
+          <button class="btn btn-outline-danger" data-token="{{ item.token }}" data-url="{% url 'setup_delete' setup=setup.type %}" data-title="{{ item.fund_name }}" data-message="Type the name to confirm deleting" data-note="This action cannot be undone." data-password="confirm" onclick="confirmInput(this)" title="Remove">
+            <i class="fas fa-trash-alt"></i>
+          </button>
+          {% endif %}
+        </div>
+      </td>
+    {% elif setup.type == 'special' %}
+      <td>{{ item.special_code }}</td>
+      <td>{{ item.special_name }}</td>
+      <td>
+        {{ item.special_description }}
+        <div class="btn-group btn-group-sm float-end">
+          <button class="btn btn-outline-warning" data-token="{{ item.token }}" data-url="{% url 'setup_get' setup=setup.type %}" onclick="viewItem(this)" title="Edit Special Account">
+            <i class="fas fa-eye"></i>
+          </button>
+          {% if request.perm.setup_special_delete %}            
+          <button class="btn btn-outline-danger" data-token="{{ item.token }}" data-url="{% url 'setup_delete' setup=setup.type %}" data-title="{{ item.special_name }}" data-message="Type the name to confirm deleting" data-note="This action cannot be undone." data-password="confirm" onclick="confirmInput(this)" title="Remove">
+            <i class="fas fa-trash-alt"></i>
+          </button>
+          {% endif %}
+        </div>
+      </td>
+    {% elif setup.type == 'cutoff' %}
+      <td>{{ item.cutoff_date }}</td>
+      <td>
+        {{ item.cutoff_description }}
+        <div class="btn-group btn-group-sm float-end">
+          <button class="btn btn-outline-warning" data-token="{{ item.token }}" data-url="{% url 'setup_get' setup=setup.type %}" onclick="viewItem(this)" title="Edit Cutoff">
+            <i class="fas fa-eye"></i>
+          </button>
+          {% if request.perm.setup_cutoff_delete %}            
+          <button class="btn btn-outline-danger" data-token="{{ item.token }}" data-url="{% url 'setup_delete' setup=setup.type %}" data-title="{{ item.cutoff_description }}" data-message="Type the description to confirm deleting" data-note="This action cannot be undone." data-password="confirm" onclick="confirmInput(this)" title="Remove">
+            <i class="fas fa-trash-alt"></i>
+          </button>
+          {% endif %}
+        </div>
+      </td>
+    {% elif setup.type == 'office' %}
+      <td>{{ item.office_code }}</td>
+      <td>{{ item.office_name }}</td>
+      <td>{{ item.office_incharge }}</td>
+      <td>
+        {{ item.office_description }}
+        <div class="btn-group btn-group-sm float-end">
+          <button class="btn btn-outline-warning" data-token="{{ item.token }}" data-url="{% url 'setup_get' setup=setup.type %}" onclick="viewItem(this)" title="Edit Office">
+            <i class="fas fa-eye"></i>
+          </button>
+          {% if request.perm.journal_view %}
+          <button class="btn btn-outline-warning" data-setup="{{ item.token }}" onclick="viewJournal(this)" title="Journal">
+            Journals
+          </button>
+          {% endif %}
+          {% if request.perm.setup_office_delete %}            
+          <button class="btn btn-outline-danger" data-token="{{ item.token }}" data-url="{% url 'setup_delete' setup=setup.type %}" data-title="{{ item.office_name }}" data-message="Type the name to confirm deleting" data-note="This action cannot be undone." data-password="confirm" onclick="confirmInput(this)" title="Remove">
+            <i class="fas fa-trash-alt"></i>
+          </button>
+          {% endif %}
+        </div>
+      </td>
+    {% elif setup.type == 'tax' %}
+      <td>{{ item.tax_code }}</td>
+      <td>{{ item.tax_rate }}</td>
+      <td>{{ item.tax_name }}</td>
+      <td>
+        {{ item.tax_description }}
+        <div class="btn-group btn-group-sm float-end">
+          <button class="btn btn-outline-warning" data-token="{{ item.token }}" data-url="{% url 'setup_get' setup=setup.type %}" onclick="viewItem(this)" title="Edit Tax Classification">
+            <i class="fas fa-eye"></i>
+          </button>
+          {% if request.perm.setup_tax_delete %}            
+          <button class="btn btn-outline-danger" data-token="{{ item.token }}" data-url="{% url 'setup_delete' setup=setup.type %}" data-title="{{ item.tax_code }}" data-message="Type the tax code to confirm deleting" data-note="This action cannot be undone." data-password="confirm" onclick="confirmInput(this)" title="Remove">
+            <i class="fas fa-trash-alt"></i>
+          </button>
+          {% endif %}
+        </div>
+      </td>
+    {% elif setup.type == 'transaction' %}
+        <td>{{ item.transaction_code }}</td>
+        <td>{{ item.transaction_name }}</td>
+        <td>
+          {{ item.transaction_description }}
+          <div class="btn-group btn-group-sm float-end">
+            <button class="btn btn-outline-warning" data-token="{{ item.token }}" data-url="{% url 'setup_get' setup=setup.type %}" onclick="viewItem(this)" title="Edit Fund">
+              <i class="fas fa-eye"></i>
+            </button>
+            {% if request.perm.journal_view %}
+            <button class="btn btn-outline-warning" data-setup="{{ item.token }}" onclick="viewJournal(this)" title="Journal">
+              Journals
+            </button>
+            {% endif %}
+            {% if request.perm.setup_transaction_delete %}            
+            <button class="btn btn-outline-danger" data-token="{{ item.token }}" data-url="{% url 'setup_delete' setup=setup.type %}" data-title="{{ item.transaction_name }}" data-message="Type the name to confirm deleting" data-note="This action cannot be undone." data-password="confirm" onclick="confirmInput(this)" title="Remove">
+              <i class="fas fa-trash-alt"></i>
+            </button>
+            {% endif %}
+          </div>
+        </td>
+    {% elif setup.type == 'beginning' %}
+      <td>{{ item.journal_fund }}</td>
+      <td>
+        {{ item.journal_particulars }}
+        <div class="btn-group btn-group-sm float-end">
+          <div class="dropdown btn-group btn-group-sm" role="group" style="overflow: visible;">   
+            <button {% if item.journal_approved_status == "approved" %}class="btn btn-outline-success btn-sm"{% else %}class="btn btn-outline-primary btn-sm"{% endif %}  data-url="{% url 'transaction_get' journal_token=item.token mode='view' %}" onclick="window.location.href=this.dataset.url">View</button>
+            <button type="button" class="btn btn-sm btn-outline-secondary flex-fill" data-url="{% url 'report_jev' %}" data-type="jev" data-token="{{ item.token }}" data-title="{{ item.journal_fund }}" data-message="Confirm printing of journal entry?" data-note="" id="printReport" onclick="triggerPrintReport(this)" title="Print Journal Entry"><i class="fas fa-print"></i></button>
+            {% if request.perm.setup_beginning_delete %}            
+            <button class="btn btn-sm btn-outline-danger flex-fill" {% if item.remove %} disabled {% else %} data-token="{{ item.token }}" data-url="{% url 'transaction_delete' %}" data-title="{{ item.journal_fund }}" {% endif %} data-message="Type DELETE to confirm deleting" data-note="This action cannot be undone." data-password="confirm" onclick="confirmInput(this)" title="Remove Journal Entry"><i class="fas fa-trash"></i></button>
+            {% endif %}
+          </div>
+        </div>
+      </td>
+    {% elif setup.type == 'document' %}
+        <td>{{ item.document_code }}</td>
+        <td>{{ item.document_name }}</td>
+        <td>
+          {{ item.document_description }}
+          <div class="btn-group btn-group-sm float-end">
+            <button class="btn btn-outline-warning" data-token="{{ item.token }}" data-url="{% url 'setup_get' setup=setup.type %}" onclick="viewItem(this)" title="Edit Fund">
+              <i class="fas fa-eye"></i>
+            </button>
+            {% if request.perm.setup_document_delete %}            
+            <button class="btn btn-outline-danger" data-token="{{ item.token }}" data-url="{% url 'setup_delete' setup=setup.type %}" data-title="{{ item.document_name }}" data-message="Type the name to confirm deleting" data-note="This action cannot be undone." data-password="confirm" onclick="confirmInput(this)" title="Remove">
+              <i class="fas fa-trash-alt"></i>
+            </button>
+            {% endif %}
+          </div>
+        </td>
+      {% elif setup.type == 'name' %}
+          <td>{{ item }}
+            {% if request.perm.journal_view %}
+            <div class="btn-group btn-group-sm float-end">
+              <button class="btn btn-outline-warning" data-setup="{{ item }}" onclick="viewJournal(this)" title="Journal">
+                Journals
+              </button>
+            </div>
+            {% endif %}
+          </td>
+    {% endif %}
+  </tr>
+{% empty %}
+  <tr>
+    {% if setup.type == 'bank' %}
+      <td colspan="6" class="text-center text-muted">{{ setup.empty }}</td>
+    {% elif setup.type == 'tax' %}
+      <td colspan="4" class="text-center text-muted">{{ setup.empty }}</td>
+    {% elif setup.type == 'office' %}
+      <td colspan="4" class="text-center text-muted">{{ setup.empty }}</td>
+    {% elif setup.type == 'cutoff' %}
+      <td colspan="2" class="text-center text-muted">{{ setup.empty }}</td>
+    {% elif setup.type == 'beginning' %}
+      <td colspan="2" class="text-center text-muted">{{ setup.empty }}</td>
+    {% elif setup.type == 'name' %}
+      <td colspan="1" class="text-center text-muted">{{ setup.empty }}</td>
+    {% else %}
+      <td colspan="3" class="text-center text-muted">{{ setup.empty }}</td>
+    {% endif %}
+  </tr>
+{% endfor %}

@@ -1,0 +1,114 @@
+{% extends 'home.html' %}
+{% load static %}
+
+{% block content %}
+<div class="container-fluid my-4">
+  <h3 class="mb-3 pe-3">{{ setup.name }}</h3>
+  
+  {% if request.perm.setup_beginning_add and setup.type == 'beginning' %}
+    <button class="btn btn-outline-primary btn-sm mb-2" data-url="{% url 'transaction_beginning' %}" onclick="window.location.href=this.dataset.url">New {{ setup.button }}</button>
+  {% elif request.perm.setup_bank_add and setup.type == 'bank' %}  
+    <button class="btn btn-outline-primary btn-sm mb-2" data-type="" data-url="{% url 'setup_get' setup=setup.type %}" onclick="addItem(this)"><i class="fas fa-plus"></i> Add {{ setup.button }}</button>
+    <button class="btn btn-outline-primary btn-sm mb-2" data-import="{% url 'setup_multi' setup=setup.type %}" data-url="{% url 'import_view' %}" data-type="{{ setup.type }}" onclick="addImport(this)"><i class="fas fa-upload"></i></button>
+  {% elif request.perm.setup_fund_add and setup.type == 'fund' %}  
+    <button class="btn btn-outline-primary btn-sm mb-2" data-type="" data-url="{% url 'setup_get' setup=setup.type %}" onclick="addItem(this)"><i class="fas fa-plus"></i> Add {{ setup.button }}</button>
+    <button class="btn btn-outline-primary btn-sm mb-2" data-import="{% url 'setup_multi' setup=setup.type %}" data-url="{% url 'import_view' %}" data-type="{{ setup.type }}" onclick="addImport(this)"><i class="fas fa-upload"></i></button>
+  {% elif request.perm.setup_special_add and setup.type == 'special' %}  
+    <button class="btn btn-outline-primary btn-sm mb-2" data-type="" data-url="{% url 'setup_get' setup=setup.type %}" onclick="addItem(this)"><i class="fas fa-plus"></i> Add {{ setup.button }}</button>
+    <button class="btn btn-outline-primary btn-sm mb-2" data-import="{% url 'setup_multi' setup=setup.type %}" data-url="{% url 'import_view' %}" data-type="{{ setup.type }}" onclick="addImport(this)"><i class="fas fa-upload"></i></button>
+  {% elif request.perm.setup_cutoff_add and setup.type == 'cutoff' %}  
+    <button class="btn btn-outline-primary btn-sm mb-2" data-type="" data-url="{% url 'setup_get' setup=setup.type %}" onclick="addItem(this)"><i class="fas fa-plus"></i> Add {{ setup.button }}</button>
+    <button class="btn btn-outline-primary btn-sm mb-2" data-import="{% url 'setup_multi' setup=setup.type %}" data-url="{% url 'import_view' %}" data-type="{{ setup.type }}" onclick="addImport(this)"><i class="fas fa-upload"></i></button>
+  {% elif request.perm.setup_office_add and setup.type == 'office' %}  
+    <button class="btn btn-outline-primary btn-sm mb-2" data-type="" data-url="{% url 'setup_get' setup=setup.type %}" onclick="addItem(this)"><i class="fas fa-plus"></i> Add {{ setup.button }}</button>
+    <button class="btn btn-outline-primary btn-sm mb-2" data-import="{% url 'setup_multi' setup=setup.type %}" data-url="{% url 'import_view' %}" data-type="{{ setup.type }}" onclick="addImport(this)"><i class="fas fa-upload"></i></button>
+  {% elif request.perm.setup_tax_add and setup.type == 'tax' %}  
+    <button class="btn btn-outline-primary btn-sm mb-2" data-type="" data-url="{% url 'setup_get' setup=setup.type %}" onclick="addItem(this)"><i class="fas fa-plus"></i> Add {{ setup.button }}</button>
+    <button class="btn btn-outline-primary btn-sm mb-2" data-import="{% url 'setup_multi' setup=setup.type %}" data-url="{% url 'import_view' %}" data-type="{{ setup.type }}" onclick="addImport(this)"><i class="fas fa-upload"></i></button>
+  {% elif request.perm.setup_transaction_add and setup.type == 'transaction' %}  
+    <button class="btn btn-outline-primary btn-sm mb-2" data-type="" data-url="{% url 'setup_get' setup=setup.type %}" onclick="addItem(this)"><i class="fas fa-plus"></i> Add {{ setup.button }}</button>
+    <button class="btn btn-outline-primary btn-sm mb-2" data-import="{% url 'setup_multi' setup=setup.type %}" data-url="{% url 'import_view' %}" data-type="{{ setup.type }}" onclick="addImport(this)"><i class="fas fa-upload"></i></button>
+  {% elif request.perm.setup_document_add and setup.type == 'document' %}  
+    <button class="btn btn-outline-primary btn-sm mb-2" data-type="" data-url="{% url 'setup_get' setup=setup.type %}" onclick="addItem(this)"><i class="fas fa-plus"></i> Add {{ setup.button }}</button>
+    <button class="btn btn-outline-primary btn-sm mb-2" data-import="{% url 'setup_multi' setup=setup.type %}" data-url="{% url 'import_view' %}" data-type="{{ setup.type }}" onclick="addImport(this)"><i class="fas fa-upload"></i></button>
+  {% endif %}
+
+  <div class="card shadow-sm">
+    <div class="card-body p-0 overflow-auto" style="max-height: 65dvh; flex-direction: column;">
+      <table class="table table-sm table-hover mb-0">
+        <colgroup>
+          {% if setup.type == 'bank' %}
+            <col style="width:10%">
+            <col style="width:20%">
+            <col style="width:15%">
+            <col style="width:15%">
+            <col style="width:20%">
+            <col style="width:20%">
+          {% elif setup.type == 'tax' %}
+            <col style="width:10%">
+            <col style="width:10%">
+            <col style="width:15%">
+            <col style="width:65%">
+          {% elif setup.type == 'office' %}
+            <col style="width:10%">
+            <col style="width:20%">
+            <col style="width:20%">
+            <col style="width:50%">
+          {% elif setup.type == 'cutoff' %}
+            <col style="width:15%">
+            <col style="width:85%">
+          {% elif setup.type == 'beginning' %}
+            <col style="width:15%">
+            <col style="width:85%">
+          {% elif setup.type == 'name' %}
+            <col style="width:100%">
+          {% else %}
+            <col style="width:10%">
+            <col style="width:40%">
+            <col style="width:50%">
+          {% endif %}
+        </colgroup>
+        <thead>
+          <tr>
+            {% if setup.type == 'bank' %}
+              <th>{{ setup.head1 }}</th>
+              <th>{{ setup.head2 }}</th>
+              <th>{{ setup.head3 }}</th>
+              <th>{{ setup.head4 }}</th>
+              <th>{{ setup.head5 }}</th>
+              <th>{{ setup.head6 }}</th>
+            {% elif setup.type == 'tax' %}
+              <th>{{ setup.head1 }}</th>
+              <th>{{ setup.head2 }}</th>
+              <th>{{ setup.head3 }}</th>
+              <th>{{ setup.head4 }}</th>
+            {% elif setup.type == 'office' %}
+              <th>{{ setup.head1 }}</th>
+              <th>{{ setup.head2 }}</th>
+              <th>{{ setup.head3 }}</th>
+              <th>{{ setup.head4 }}</th>
+            {% elif setup.type == 'cutoff' %}
+              <th>{{ setup.head1 }}</th>
+              <th>{{ setup.head2 }}</th>
+            {% elif setup.type == 'beginning' %}
+              <th>{{ setup.head1 }}</th>
+              <th>{{ setup.head2 }}</th>
+            {% elif setup.type == 'name' %}
+              <th>{{ setup.head1 }}</th>
+            {% else %}
+              <th>{{ setup.head1 }}</th>
+              <th>{{ setup.head2 }}</th>
+              <th>{{ setup.head3 }}</th>
+            {% endif %}
+          </tr>
+        </thead>
+        <tbody id="tableBody" data-journal="{% url 'setup_journal' setup=setup.type %}">
+          {% include 'setup_panel_list.html' %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<script src="{% static 'js/setup_panel.js' %}"></script>
+{% endblock %}

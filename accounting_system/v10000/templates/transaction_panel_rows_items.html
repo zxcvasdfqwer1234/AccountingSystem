@@ -1,0 +1,75 @@
+{% if cashflow %}
+    <select id="cashflow_template" name="cashflow_name" class="extra-input" {% if mode == "view" %}disabled{% endif %}>
+        <option value="" disabled selected><em>Cashflow</em></option>
+        {% for i in cashflows %}
+            <option value="{{ i.token }}" {% if entry.entry_cashflow.token == i.token %}selected{% endif %}>{% if i.cashflow_code %}{{ i.cashflow_code }} - {% endif %}{{ i.cashflow_name }}</option>
+        {% endfor %}
+    </select>
+{% endif %}
+
+{% if account_type == "bank" %}
+    <select id="bank_template" name="bank_name" class="extra-input" {% if mode == "view" %}disabled{% endif %} required>
+        <option value="" disabled selected><em>Bank</em></option>
+        {% for i in banks %}
+            <option value="{{ i.token }}" {% if entry.entry_bank.token == i.token %}selected{% endif %}>{{ i.bank_code }} - {{ i.bank_name }} ({{ i.bank_description }})</option>
+        {% endfor %}
+    </select>
+{% endif %}
+
+{% if account_type == "tax" %}
+    <select id="tax_template" name="tax_name" class="extra-input" {% if mode == "view" %}disabled{% endif %} required>
+        <option value="" disabled selected><em>Tax Classification</em></option>
+        {% for i in taxes %}
+            <option value="{{ i.token }}" {% if entry.entry_tax.token == i.token %}selected{% endif %}>{{ i.tax_code }} - {{ i.tax_rate }} <span class="fst-italic">{{ i.tax_name }}</span></option>
+        {% endfor %}
+    </select>
+    <select id="tax_name_template" name="tax_subsidiary_name" class="extra-input" {% if mode == "view" %}disabled{% endif %} required>
+        <option value="" disabled selected><em>Tax Subsidiary</em></option>
+        {% for i in tax_names %}
+            <option value="{{ i }}" {% if entry.entry_tax_name == i %}selected{% endif %}>{{ i }}</option>
+        {% endfor %}
+    </select>
+{% endif %}
+
+{% if account_type == "prior" %}
+    <select id="prior_template" name="prior_name" class="extra-input" {% if mode == "view" %}disabled{% endif %} required>
+        <option value="" disabled selected><em>Adjusted Account</em></option>
+        {% for i in accounts %}
+            <option value="{{ i.token }}" data-value-type="{{ i.account_type }}" {% if entry.entry_prior.token == i.token %}selected{% endif %}>{{ i.account_code }} - {{ i.account_name }}</option>
+        {% endfor %}
+    </select>
+    
+    <select id="jev_template" name="prior_jev" class="extra-input" {% if mode == "view" %}disabled{% endif %} required>
+        <option value="" disabled selected><em>Journal Entry Number</em></option>
+        {% for i in journals %}
+            <option value="{{ i.token }}" {% if entry.entry_prior_jev.token == i.token %}selected{% endif %}>{% if i.journal_type == "beginning" %}{{ i.journal_fund.fund_name }} - Beginning Entries ({{ i.journal_particulars}}){% else %}{{ i.journal_jev }}{% endif %}</option>
+        {% endfor %}
+    </select>
+{% endif %}
+
+{% if account_type == "control" %}
+    <select id="control_template" name="control_name" class="extra-input" {% if mode == "view" %}disabled{% endif %} required>
+        <option value="" disabled selected><em>{{ control_name }}</em></option>
+        {% for i in controls %}
+            <option value="{{ i.token }}" {% if entry.entry_control.token == i.token %}selected{% endif %}>{% if i.accountable %}({{ i.accountable }}) {% endif %}{{ i.code }} - {{ i.name }}</option>
+        {% endfor %}
+    </select>
+    {% if not type_sub %}
+        {% if control == "property" or control == "property_inv" or control == "intangible" or control == "bio" or control == "progress" or control == "others" %}
+        <select id="control_type_template" name="control_type" class="extra-input" {% if mode == "view" %}disabled{% endif %} required>
+            <option value="" disabled selected><em>{{ control_name }} Control</em></option>
+            {% for i in control_types %}
+                <option value="{{ i.type }}" {% if entry.entry_control_type == i.type %}selected{% endif %}>{{ i.label }}</option>
+            {% endfor %}
+        </select>
+        {% endif %}
+        {% if control == "inventory" or control == "property" or control == "property_inv" or control == "intangible" or control == "bio" or control == "progress" or control == "others" %}
+            <input id="control_quantity_template" name="control_quantity" type="text" class="form-control form-control-sm extra-input" {% if mode == "view" %}disabled{% endif %} placeholder="Quantity" value="{{ entry.entry_control_quantity }}" required>
+        {% endif %}
+    {% endif %}
+    
+    {% if type_m == "contra_dep" %}
+    <input id="control_life_template" name="control_life" type="text" class="form-control form-control-sm extra-input" {% if mode == "view" %}disabled{% endif %} placeholder="Life Depreciated" value="{{ entry.entry_control_life }}" required>
+    {% endif %}
+    <input id="control_particulars_template" name="control_particulars" type="text" class="form-control form-control-sm extra-input" {% if mode == "view" %}disabled{% endif %} placeholder="Particulars" value="{{ entry.entry_control_particulars }}">
+{% endif %}

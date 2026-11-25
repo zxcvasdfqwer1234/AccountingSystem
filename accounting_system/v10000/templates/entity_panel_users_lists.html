@@ -1,0 +1,14 @@
+<tbody>
+  {% for permission in permissions %}
+  <tr>
+    <td>
+      <div class="form-check">
+        <input class="form-check-input" type="checkbox" name="permissions" value="{{ permission.type }}" {% if permission.type in permitted %}checked{% endif %} {% if mode == 'view' %}disabled{% endif %}>
+      </div>
+    </td>
+    <td><span {% if mode == 'view' %}disabled{% endif %}>{{ permission.label }}</span></td>
+  </tr>
+  {% empty %}
+  <tr><td colspan="3">No permission found.</td></tr>
+  {% endfor %}
+</tbody>

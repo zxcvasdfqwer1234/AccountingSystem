@@ -1,0 +1,217 @@
+<style>
+.reportFormat table {
+    width: 100%;
+}
+
+.reportFormat th, td {
+    padding: 4px;
+    vertical-align: top;
+}
+
+.reportFormat thead { 
+    display: table-header-group; 
+}
+
+.reportFormat tr { 
+    break-inside: avoid; 
+}
+
+.reportFormat .table_head {
+    border-bottom: 3px solid;
+}
+
+.reportFormat .sub_total_body tr {
+    border: 1px solid;
+}
+
+.reportFormat .sub_total_row {
+    border-top: 1px solid;
+    border-bottom: 1px solid;
+}
+
+.reportFormat .total_row {
+    border-top: 1px solid; 
+    border-bottom: 3px double ;
+}
+</style>
+<div class="reportFormat">
+    <table class="head-table" style="width: 100%; table-layout: fixed; border-collapse: collapse;">
+        <tr>
+            <td style="width: 1in; vertical-align: top; text-align: right;">
+                {% if main.logo_left %}
+                <img src="{{ main.logo_left }}"
+                    style="width: 1in; height: 1in; object-fit: contain;"
+                    alt="Left Logo">
+                {% endif %}
+            </td>
+            <td style="width: 60%; min-width: 0; padding: 0;">
+                <table class="mb-2">
+                    {% if main.address_1 %}
+                    <tr>
+                        <td class="text-center header-title fw-bold" style="font-size: 1rem;">
+                        <div>{{ main.address_1 }}</div>
+                        </td>
+                    </tr>
+                    {% endif %}
+                    {% if main.address_2 %}
+                    <tr>
+                        <td class="text-center header-title fw-bold" style="font-size: 1rem;">
+                        <div>{{ main.address_2 }}</div>
+                        </td>
+                    </tr>
+                    {% endif %}
+                    {% if main.address_3 %}
+                    <tr>
+                        <td class="text-center header-title fw-bold" style="font-size: 1rem;">
+                        <div>{{ main.address_3 }}</div>
+                        </td>
+                    </tr>
+                    {% endif %}
+                    {% if main.address_4 %}
+                    <tr>
+                        <td class="text-center header-title fw-bold" style="font-size: 1rem;">
+                        <div>{{ main.address_4 }}</div>
+                        </td>
+                    </tr>
+                    {% endif %}
+                    {% if main.name %}
+                    <tr>
+                        <td class="text-center header-title fw-bold" style="font-size: 1.5rem;">
+                        <div>{{ main.name }}</div>
+                        </td>
+                    </tr>
+                    {% endif %}
+                    <tr>
+                        <td class="text-center header-title fw-bold" style="font-size: 2rem;">
+                            <div>{{ main.cashflow }}</div>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td class="text-center header-title fw-bold" style="font-size: 1rem;">
+                            {% if report_date %}
+                            {{ main.cashflow_prefix }} {{ report_date }}
+                            {% endif %}
+                        </td>
+                    </tr>
+                    <tr>
+                        <td class="text-center header-title fw-bold" style="font-size: 1rem;">
+                            {% if report_fund %}
+                                {% if report_special %}
+                                    {{ report_fund }} - {{ report_special }}
+                                {% else %}
+                                    {{ report_fund }}
+                                {% endif %}
+                            {% endif %}
+                        </td>
+                    </tr>
+                </table>
+            </td>
+            <td style="width: 1in; vertical-align: top; text-align: left;">
+                {% if main.logo_right %}
+                <img src="{{ main.logo_right }}"
+                    style="width: 1in; height: 1in; object-fit: contain;"
+                    alt="Right Logo">
+                {% endif %}
+            </td>
+        </tr>
+    </table>
+    <table class="mb-2 main-table">
+        <colgroup>
+            <col style="width:10%">
+            <col style="width:50%">
+            <col style="width:20%">
+            <col style="width:20%">
+        </colgroup>
+        <thead class="table_head_main text-center align-middle">
+            <tr>
+            <th></th>
+            <th></th>
+            <th class="text-end">{{ cashflow_list.cur_period }}</th>
+            <th class="text-end">{% if cashflow_list.prev_period %}{{ cashflow_list.prev_period }}{% endif %}</th>
+            </tr>
+        </thead>
+        <tbody class="table_body_main">
+            {% load humanize %}
+            {% for i in cashflow_list.current %}
+                {% if not i.cashflow == "noncashflow" and not i.cashflow == "undetermined" %}
+                <tr class="table-secondary">
+                    <td colspan="4" class="fw-bold">{{ i.label }}</td>
+                </tr>
+                <tr>
+                    <td colspan="4" class="fw-bold fst-italic">{{ i.inflows_label }}</td>
+                </tr>
+                {% for j in i.inflows %}
+                    <tr>
+                        <td></td>
+                        <td>{{ j.cashflow_name }}</td>
+                        <td data-cashflow="{{j.token}}" data-period="current" onclick="viewJournal(this)" class="text-end">{% if j.current %}{{ j.current|floatformat:2|intcomma }}{% else %}-{% endif %}</td>
+                        <td data-cashflow="{{j.token}}" data-period="previous" onclick="viewJournal(this)" class="text-end">{% if j.prior %}{{ j.prior|floatformat:2|intcomma }}{% else %}-{% endif %}</td>
+                    </tr>
+                {% endfor %}
+        
+                <tr class="sub_total_row">
+                    <td></td>
+                    <td class="fw-bold">{{ i.inflows_total_label }}</td>
+                    <td class="text-end fw-bold">{% if i.inflows_total %}{{ i.inflows_total|floatformat:2|intcomma }}{% else %}-{% endif %}</td>
+                    <td class="text-end fw-bold">{% if i.inflows_total_prior %}{{ i.inflows_total_prior|floatformat:2|intcomma }}{% else %}-{% endif %}</td>
+                </tr>
+        
+                <tr>
+                    <td colspan="4" class="fw-bold fst-italic">{{ i.outflows_label }}</td>
+                </tr>
+        
+                {% for j in i.outflows %}
+                    <tr>
+                        <td></td>
+                        <td>{{ j.cashflow_name }}</td>
+                        <td data-cashflow="{{j.token}}" data-period="current" onclick="viewJournal(this)" class="text-end">{% if j.current %}{{ j.current|floatformat:2|intcomma }}{% else %}-{% endif %}</td>
+                        <td data-cashflow="{{j.token}}" data-period="previous" onclick="viewJournal(this)" class="text-end">{% if j.prior %}{{ j.prior|floatformat:2|intcomma }}{% else %}-{% endif %}</td>
+                    </tr>
+                {% endfor %}
+        
+                <tr class="sub_total_row">
+                    <td></td>
+                    <td class="fw-bold">{{ i.outflows_total_label }}</td>
+                    <td class="text-end fw-bold">{% if i.outflows_total %}{{ i.outflows_total|floatformat:2|intcomma }}{% else %}-{% endif %}</td>
+                    <td class="text-end fw-bold">{% if i.outflows_total_prior %}{{ i.outflows_total_prior|floatformat:2|intcomma }}{% else %}-{% endif %}</td>
+                </tr>
+        
+                <tr class="sub_total_row">
+                    <td></td>
+                    <td class="fw-bold">{{ i.total_label }}</td>
+                    <td class="text-end fw-bold">{% if i.total %}{{ i.total|floatformat:2|intcomma }}{% else %}-{% endif %}</td>
+                    <td class="text-end fw-bold">{% if i.total_prior %}{{ i.total_prior|floatformat:2|intcomma }}{% else %}-{% endif %}</td>
+                </tr>
+                {% endif %}
+            {% endfor %}
+            <tr class="sub_total_row">
+                <td colspan="2" class="fw-bold">Total Cash Provided by Operating, Investing and Financing</td>
+                <td class="text-end fw-bold">{% if cashflow_list.current_total %}{{ cashflow_list.current_total|floatformat:2|intcomma }}{% else %}-{% endif %}</td>
+                <td class="text-end fw-bold">{% if cashflow_list.previous_total %}{{ cashflow_list.previous_total|floatformat:2|intcomma }}{% else %}-{% endif %}</td>
+            </tr>
+            <tr><td></td></tr>
+            <tr>
+                <td colspan="2" class="fw-bold">Add: Cash at the beginning of the Period</td>
+                <td class="text-end fw-bold">{% if cashflow_list.cash_beginning %}{{ cashflow_list.cash_beginning|floatformat:2|intcomma }}{% else %}-{% endif %}</td>
+                <td class="text-end fw-bold">{% if cashflow_list.cash_beginning_prior %}{{ cashflow_list.cash_beginning_prior|floatformat:2|intcomma }}{% else %}-{% endif %}</td>
+            </tr>
+        
+            <tr class="total_row">
+                <td colspan="2" class="fw-bold">Cash at the End of the Period</td>
+                <td class="text-end fw-bold">{% if cashflow_list.current_end %}{{ cashflow_list.current_end|floatformat:2|intcomma }}{% else %}-{% endif %}</td>
+                <td class="text-end fw-bold">{% if cashflow_list.previous_end %}{{ cashflow_list.previous_end|floatformat:2|intcomma }}{% else %}-{% endif %}</td>
+            </tr>
+            <tr id="total_noncash" style="display:none;">
+                <td colspan="2" class="fw-bold">Non Cash Flow</td>
+                <td data-cashflow="noncashflow" data-period="current" onclick="viewJournal(this)" class="text-end fw-bold">{% if cashflow_list.current_noncashflow %}{{ cashflow_list.current_noncashflow|floatformat:2|intcomma }}{% else %}-{% endif %}</td>
+                <td data-cashflow="noncashflow" data-period="previous" onclick="viewJournal(this)" class="text-end fw-bold">{% if cashflow_list.previous_noncashflow %}{{ cashflow_list.previous_noncashflow|floatformat:2|intcomma }}{% else %}-{% endif %}</td>
+            </tr>
+            <tr id="total_undetermined" style="display:none;">
+                <td colspan="2" class="fw-bold">Undetermined Cash Flow</td>
+                <td data-cashflow="undetermined_cashflow" data-period="current" onclick="viewJournal(this)" class="text-end fw-bold">{% if cashflow_list.current_undetermined %}{{ cashflow_list.current_undetermined|floatformat:2|intcomma }}{% else %}-{% endif %}</td>
+                <td data-cashflow="undetermined_cashflow" data-period="previous" onclick="viewJournal(this)" class="text-end fw-bold">{% if cashflow_list.previous_undetermined %}{{ cashflow_list.previous_undetermined|floatformat:2|intcomma }}{% else %}-{% endif %}</td>
+            </tr>
+        </tbody>
+    </table>
+    {% include 'forms/signatory_companion.html' %}
+</div>

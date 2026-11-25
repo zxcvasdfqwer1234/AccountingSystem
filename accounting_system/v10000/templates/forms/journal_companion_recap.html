@@ -1,0 +1,73 @@
+<div id="reportFormat">
+    <table class="mb-2 recap-table">
+        <colgroup>
+            <col style="width:40%">
+            <col style="width:10%">
+            <col style="width:10%">
+            <col style="width:10%">
+        </colgroup>
+        <thead class="table_head_main">
+            <tr>
+                <th colspan="5">Recapitulation</th>
+            </tr>
+            <tr>
+                <th>Account Name</th>
+                <th>Account Code</th>
+                <th>Debit</th>
+                <th>Credit</th>
+            </tr>
+        </thead>
+        <tbody class="table_body_main">
+            {% load humanize %}
+            {% for r in recaps %}
+                {% if r.special == "total" %}
+                    <tr>
+                        <td colspan="2"><b>TOTAL</b></td>
+                        <td class="text-end fw-bold">{% if r.debit == 0 %}-{% else %}{{ r.debit|floatformat:2|intcomma }}{% endif %}</td>
+                        <td class="text-end fw-bold">{% if r.credit == 0 %}-{% else %}{{ r.credit|floatformat:2|intcomma }}{% endif %}</td>
+                    </tr>
+                {% else %}
+                    <tr>
+                        <td colspan="4"><b>{{ r.p_lc }} {{ r.p_l }}</b></td>
+                    </tr>
+                    {% for acc in r.accounts %}
+                        <tr>
+                            <td class="ps-5">{{ acc.a_l }}</td>
+                            <td>{{ acc.a_lc }}</td>
+                            <td class="text-end">{% if acc.debit == 0 %}-{% else %}{{ acc.debit|floatformat:2|intcomma }}{% endif %}</td>
+                            <td class="text-end">{% if acc.credit == 0 %}-{% else %}{{ acc.credit|floatformat:2|intcomma }}{% endif %}</td>
+                        </tr>
+                        {% for sub in acc.recap_controls %}
+                            <tr>
+                                <td class="ps-5" style="padding-left: 5rem !important;">
+                                    ({{ sub.entry_journal.journal_jev }}) {{ sub.entry_control.name }}
+                                    <em>
+                                        {% if sub.entry_control_particulars %}
+                                            - {{ sub.entry_control_particulars }}
+                                        {% else %}
+                                            {% if sub.entry_journal.journal_particulars %}
+                                                - {{ sub.entry_journal.journal_particulars }}
+                                            {% endif %}
+                                        {% endif %}
+                                    </em>
+                                </td>
+                                <td>{{ acc.a_lc }}</td>
+                                <td class="text-end fst-italic">{% if sub.entry_amount_debit == 0 %}-{% else %}{{ sub.entry_amount_debit|floatformat:2|intcomma }}{% endif %}</td>
+                                <td class="text-end fst-italic">{% if sub.entry_amount_credit == 0 %}-{% else %}{{ sub.entry_amount_credit|floatformat:2|intcomma }}{% endif %}</td>
+                            </tr>
+                        {% endfor %}
+                    {% endfor %}
+                    <tr>
+                        <td colspan="2" class="ps-5"><b>Total {{ r.p_l }} {{ r.p_lc }}</b></td>
+                        <td class="text-end fw-bold">{% if r.debit == 0 %}-{% else %}{{ r.debit|floatformat:2|intcomma }}{% endif %}</td>
+                        <td class="text-end fw-bold">{% if r.credit == 0 %}-{% else %}{{ r.credit|floatformat:2|intcomma }}{% endif %}</td>
+                    </tr>
+                {% endif %}
+            {% empty %}
+                <tr>
+                    <td colspan="4" class="text-center text-muted">No Recap</td>
+                </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>

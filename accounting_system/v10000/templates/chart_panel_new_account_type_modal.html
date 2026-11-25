@@ -1,0 +1,35 @@
+{% if group_class %}
+    {% if category %}
+    <div id="group_class_block">
+        <label for="group_sub">Sub Group</label> 
+        <select class="form-select" id="group_sub" name="group_sub">
+            <option value="">— Select Sub Group —</option>
+            {% for c in cat_list %} 
+            <option value="{{ c.token }}">{{ c.label }}</option>
+            {% endfor %} 
+        </select>
+    </div>
+    {% endif %}
+{% else %}
+    {% if oci %}
+    <div id="account_parent_block">
+        <label for="parent">Parent Account</label> 
+        <select class="form-select" id="parent" name="parent" {% if mode == "view" %}disabled{% endif %} {% if exist %} disabled {% endif %} required>
+            <option value="">— Select Parent Account —</option>
+            {% for t in parent_list %} 
+            <option value="{{ t.token }}" {% if t.token == account_parent %} selected {% endif %} {% if t.void %}disabled{% endif %}>{{ t.account_code }} - {{ t.account_name }}</option>
+            {% endfor %} 
+        </select>
+    </div>
+    {% else %}
+    <div id="account_type_block">
+        <label for="type">Account Type</label> 
+        <select class="form-select" id="type_" name="type_" data-url="{% url 'account_par' %}" onchange="changeType(this)" >
+            <option value="">— Select Type —</option>
+            {% for t in type_list %} 
+            <option value="{{ t.token }}" data-group="{{ t.group }}" {% if t.void %}disabled{% endif %}>{{ t.label }}</option>
+            {% endfor %} 
+        </select>
+    </div>
+    {% endif %}
+{% endif %}

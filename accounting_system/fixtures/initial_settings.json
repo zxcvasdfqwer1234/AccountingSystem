@@ -1,0 +1,1143 @@
+[
+    {
+      "model": "accounting_system.settings",
+      "pk": 1,
+      "fields": {
+        "settings_id": "settings_version",
+        "settings_name": "Accounting Version",
+        "settings_value": "",
+        "settings_selection": "changelog",
+        "settings_type": "setup",
+        "settings_explanation": "Accounting version"
+      }
+    },
+    {
+      "model": "accounting_system.settings",
+      "pk": 2,
+      "fields": {
+        "settings_id": "settings_name",
+        "settings_name": "Entity Name",
+        "settings_value": "",
+        "settings_selection": "",
+        "settings_type": "text",
+        "settings_explanation": "Set entity name"
+      }
+    },
+    {
+      "model": "accounting_system.settings",
+      "pk": 3,
+      "fields": {
+        "settings_id": "settings_name_sub",
+        "settings_name": "Alternate Name",
+        "settings_value": "",
+        "settings_selection": "",
+        "settings_type": "text",
+        "settings_explanation": "Set entity alternate name"
+      }
+    },
+    {
+      "model": "accounting_system.settings",
+      "pk": 4,
+      "fields": {
+        "settings_id": "settings_address_1",
+        "settings_name": "Main Address",
+        "settings_value": "",
+        "settings_selection": "",
+        "settings_type": "text",
+        "settings_explanation": "Set main office address"
+      }
+    },
+    {
+      "model": "accounting_system.settings",
+      "pk": 5,
+      "fields": {
+        "settings_id": "settings_address_2",
+        "settings_name": "Secondary Address",
+        "settings_value": "Province of Bohol",
+        "settings_selection": "",
+        "settings_type": "text",
+        "settings_explanation": "Set alternate office address"
+      }
+    },
+    {
+      "model": "accounting_system.settings",
+      "pk": 9,
+      "fields": {
+        "settings_id": "settings_fund",
+        "settings_name": "Entity Fund",
+        "settings_value": "consolidated",
+        "settings_selection": "",
+        "settings_type": "text",
+        "settings_explanation": ""
+      }
+    },
+    {
+      "model": "accounting_system.settings",
+      "pk": 10,
+      "fields": {
+        "settings_id": "settings_fund_name",
+        "settings_name": "Entity Fund",
+        "settings_value": "",
+        "settings_selection": "",
+        "settings_type": "info",
+        "settings_explanation": "Entity Fund"
+      }
+    },
+    {
+      "model": "accounting_system.settings",
+      "pk": 11,
+      "fields": {
+        "settings_id": "settings_segment_name",
+        "settings_name": "Segment Name",
+        "settings_value": "",
+        "settings_selection": "",
+        "settings_type": "info",
+        "settings_explanation": "Segment Name"
+      }
+    },
+    {
+      "model": "accounting_system.settings",
+      "pk": 12,
+      "fields": {
+        "settings_id": "settings_signatory",
+        "settings_name": "Signatory Name",
+        "settings_value": "MONINA P. PUGOY, CPA",
+        "settings_selection": "",
+        "settings_type": "text",
+        "settings_explanation": "Set signatory name"
+      }
+    },
+    {
+      "model": "accounting_system.settings",
+      "pk": 13,
+      "fields": {
+        "settings_id": "settings_signatory_position",
+        "settings_name": "Signatory Position",
+        "settings_value": "Municipal Accountant",
+        "settings_selection": "",
+        "settings_type": "text",
+        "settings_explanation": "Set signatory position"
+      }
+    },
+    {
+      "model": "accounting_system.settings",
+      "pk": 14,
+      "fields": {
+        "settings_id": "settings_preparer",
+        "settings_name": "Preparer Name",
+        "settings_value": "PAT ANTHONY Q. NALUGON",
+        "settings_selection": "",
+        "settings_type": "text",
+        "settings_explanation": "Set preparer name"
+      }
+    },
+    {
+      "model": "accounting_system.settings",
+      "pk": 15,
+      "fields": {
+        "settings_id": "settings_preparer_position",
+        "settings_name": "Preparer Position",
+        "settings_value": "Administrative Aide VI",
+        "settings_selection": "",
+        "settings_type": "text",
+        "settings_explanation": "Set preparer position"
+      }
+    },
+    {
+      "model": "accounting_system.settings",
+      "pk": 16,
+      "fields": {
+        "settings_id": "settings_preparer_enabled",
+        "settings_name": "Show Preparer Name",
+        "settings_value": "Disabled",
+        "settings_selection": "",
+        "settings_type": "bool",
+        "settings_explanation": "Show preparer name in reports"
+      }
+    },
+    {
+      "model": "accounting_system.settings",
+      "pk": 17,
+      "fields": {
+        "settings_id": "settings_profit_type",
+        "settings_name": "Profit Type",
+        "settings_value": "",
+        "settings_selection": "list_1",
+        "settings_type": "unused",
+        "settings_explanation": ""
+      }
+    },
+    {
+      "model": "accounting_system.settings",
+      "pk": 18,
+      "fields": {
+        "settings_id": "settings_profit_enabled",
+        "settings_name": "Profit Enabled",
+        "settings_value": "",
+        "settings_selection": "",
+        "settings_type": "bool",
+        "settings_explanation": ""
+      }
+    },
+    {
+      "model": "accounting_system.settings",
+      "pk": 19,
+      "fields": {
+        "settings_id": "settings_profit_tax_type",
+        "settings_name": "Tax Type",
+        "settings_value": "",
+        "settings_selection": "list_2",
+        "settings_type": "unused",
+        "settings_explanation": ""
+      }
+    },
+    {
+      "model": "accounting_system.settings",
+      "pk": 20,
+      "fields": {
+        "settings_id": "settings_profit_tax_rate",
+        "settings_name": "Tax Rate",
+        "settings_value": "",
+        "settings_selection": "",
+        "settings_type": "percent",
+        "settings_explanation": ""
+      }
+    },
+    {
+      "model": "accounting_system.settings",
+      "pk": 21,
+      "fields": {
+        "settings_id": "settings_profit_tax_enabled",
+        "settings_name": "Tax Enabled",
+        "settings_value": "",
+        "settings_selection": "",
+        "settings_type": "bool",
+        "settings_explanation": ""
+      }
+    },
+    {
+      "model": "accounting_system.settings",
+      "pk": 22,
+      "fields": {
+        "settings_id": "settings_accounting_date",
+        "settings_name": "Accounting Year Start ",
+        "settings_value": "01/01",
+        "settings_selection": "",
+        "settings_type": "date",
+        "settings_explanation": "Set starting day of the accounting year"
+      }
+    },
+    {
+      "model": "accounting_system.settings",
+      "pk": 23,
+      "fields": {
+        "settings_id": "settings_accounting_start",
+        "settings_name": "Accounting Start",
+        "settings_value": "",
+        "settings_selection": "",
+        "settings_type": "info",
+        "settings_explanation": "Current accounting period start"
+      }
+    },
+    {
+      "model": "accounting_system.settings",
+      "pk": 24,
+      "fields": {
+        "settings_id": "settings_accounting_end",
+        "settings_name": "Accounting End",
+        "settings_value": "",
+        "settings_selection": "",
+        "settings_type": "info",
+        "settings_explanation": "Current accounting period end"
+      }
+    },
+    {
+      "model": "accounting_system.settings",
+      "pk": 25,
+      "fields": {
+        "settings_id": "settings_accounting_cutoff",
+        "settings_name": "Accounting Cutoff",
+        "settings_value": "",
+        "settings_selection": "",
+        "settings_type": "info",
+        "settings_explanation": "Current Cutoff"
+      }
+    },
+    {
+      "model": "accounting_system.settings",
+      "pk": 26,
+      "fields": {
+        "settings_id": "settings_date_locked",
+        "settings_name": "Date Locked",
+        "settings_value": "12/31/2023",
+        "settings_selection": "",
+        "settings_type": "date",
+        "settings_explanation": "Locked entries"
+      }
+    },
+    {
+      "model": "accounting_system.settings",
+      "pk": 27,
+      "fields": {
+        "settings_id": "settings_trial_show_zero",
+        "settings_name": "Trial",
+        "settings_value": "",
+        "settings_selection": "",
+        "settings_type": "bool",
+        "settings_explanation": ""
+      }
+    },
+    {
+      "model": "accounting_system.settings",
+      "pk": 28,
+      "fields": {
+        "settings_id": "settings_search_default",
+        "settings_name": "Search Default",
+        "settings_value": "Alternative Code",
+        "settings_selection": "list_3",
+        "settings_type": "config",
+        "settings_explanation": ""
+      }
+    },
+    {
+      "model": "accounting_system.settings",
+      "pk": 29,
+      "fields": {
+        "settings_id": "settings_prefix_cdj",
+        "settings_name": "Cash Disbursements Prefix",
+        "settings_value": "DO",
+        "settings_selection": "",
+        "settings_type": "text",
+        "settings_explanation": "Set prefix cash disbursements"
+      }
+    },
+    {
+      "model": "accounting_system.settings",
+      "pk": 30,
+      "fields": {
+        "settings_id": "settings_prefix_ckdj",
+        "settings_name": "Check Disbursements Prefix",
+        "settings_value": "CKDJ",
+        "settings_selection": "",
+        "settings_type": "text",
+        "settings_explanation": "Set prefix check disbursements"
+      }
+    },
+    {
+      "model": "accounting_system.settings",
+      "pk": 31,
+      "fields": {
+        "settings_id": "settings_prefix_deposits",
+        "settings_name": "Deposit Prefix",
+        "settings_value": "CRJ",
+        "settings_selection": "",
+        "settings_type": "text",
+        "settings_explanation": "Set prefix deposits"
+      }
+    },
+    {
+      "model": "accounting_system.settings",
+      "pk": 32,
+      "fields": {
+        "settings_id": "settings_prefix_collections",
+        "settings_name": "Collection Prefix",
+        "settings_value": "CRJ",
+        "settings_selection": "",
+        "settings_type": "text",
+        "settings_explanation": "Set prefix collections"
+      }
+    },
+    {
+      "model": "accounting_system.settings",
+      "pk": 33,
+      "fields": {
+        "settings_id": "settings_prefix_gj",
+        "settings_name": "General Journal Prefix",
+        "settings_value": "GJ",
+        "settings_selection": "",
+        "settings_type": "text",
+        "settings_explanation": "Set prefix general journal"
+      }
+    },
+    {
+      "model": "accounting_system.settings",
+      "pk": 34,
+      "fields": {
+        "settings_id": "settings_prefix_lj",
+        "settings_name": "Liquidation Journal Prefix",
+        "settings_value": "LJ",
+        "settings_selection": "",
+        "settings_type": "text",
+        "settings_explanation": "Set prefix liquidation journal"
+      }
+    },
+    {
+      "model": "accounting_system.settings",
+      "pk": 35,
+      "fields": {
+        "settings_id": "settings_jev_prefix_gj",
+        "settings_name": "JEV Prefix",
+        "settings_value": "",
+        "settings_selection": "",
+        "settings_type": "config",
+        "settings_explanation": ""
+      }
+    },
+    {
+      "model": "accounting_system.settings",
+      "pk": 36,
+      "fields": {
+        "settings_id": "settings_jev_prefix_lj",
+        "settings_name": "JEV Prefix",
+        "settings_value": "",
+        "settings_selection": "",
+        "settings_type": "config",
+        "settings_explanation": ""
+      }
+    },
+    {
+      "model": "accounting_system.settings",
+      "pk": 37,
+      "fields": {
+        "settings_id": "settings_jev_prefix_cdj",
+        "settings_name": "JEV Prefix",
+        "settings_value": "",
+        "settings_selection": "",
+        "settings_type": "config",
+        "settings_explanation": ""
+      }
+    },
+    {
+      "model": "accounting_system.settings",
+      "pk": 38,
+      "fields": {
+        "settings_id": "settings_check_prefix_cdj",
+        "settings_name": "Check Prefix",
+        "settings_value": "",
+        "settings_selection": "",
+        "settings_type": "config",
+        "settings_explanation": ""
+      }
+    },
+    {
+      "model": "accounting_system.settings",
+      "pk": 39,
+      "fields": {
+        "settings_id": "settings_rcd_prefix_crj",
+        "settings_name": "RCD Prefix",
+        "settings_value": "CRJ-100-2025-02-",
+        "settings_selection": "",
+        "settings_type": "config",
+        "settings_explanation": ""
+      }
+    },
+    {
+      "model": "accounting_system.settings",
+      "pk": 40,
+      "fields": {
+        "settings_id": "settings_rem_prefix_crj",
+        "settings_name": "REM Prefix",
+        "settings_value": "",
+        "settings_selection": "",
+        "settings_type": "config",
+        "settings_explanation": ""
+      }
+    },
+    {
+      "model": "accounting_system.settings",
+      "pk": 41,
+      "fields": {
+        "settings_id": "settings_jev_gj",
+        "settings_name": "JEV",
+        "settings_value": "JEV",
+        "settings_selection": "",
+        "settings_type": "text",
+        "settings_explanation": ""
+      }
+    },
+    {
+      "model": "accounting_system.settings",
+      "pk": 42,
+      "fields": {
+        "settings_id": "settings_jev_cdj",
+        "settings_name": "JEV",
+        "settings_value": "JEV",
+        "settings_selection": "",
+        "settings_type": "text",
+        "settings_explanation": ""
+      }
+    },
+    {
+      "model": "accounting_system.settings",
+      "pk": 43,
+      "fields": {
+        "settings_id": "settings_check_cdj",
+        "settings_name": "Check",
+        "settings_value": "CHECK",
+        "settings_selection": "",
+        "settings_type": "text",
+        "settings_explanation": ""
+      }
+    },
+    {
+      "model": "accounting_system.settings",
+      "pk": 44,
+      "fields": {
+        "settings_id": "settings_rcd_crj",
+        "settings_name": "RCD",
+        "settings_value": "JANUARY",
+        "settings_selection": "",
+        "settings_type": "text",
+        "settings_explanation": ""
+      }
+    },
+    {
+      "model": "accounting_system.settings",
+      "pk": 45,
+      "fields": {
+        "settings_id": "settings_rem_crj",
+        "settings_name": "REM",
+        "settings_value": "",
+        "settings_selection": "",
+            "settings_type": "text",
+        "settings_explanation": ""
+      }
+    },
+    {
+      "model": "accounting_system.settings",
+      "pk": 46,
+      "fields": {
+        "settings_id": "settings_oci_enabled",
+        "settings_name": "Enable OCI",
+        "settings_value": "Disabled",
+        "settings_selection": "",
+        "settings_type": "bool",
+        "settings_explanation": "Enable OCI"
+      }
+    },
+    {
+      "model": "accounting_system.settings",
+      "pk": 47,
+      "fields": {
+        "settings_id": "settings_accumulated",
+        "settings_name": "Accumulated Account",
+        "settings_value": "3010101000",
+        "settings_selection": "",
+        "settings_type": "text",
+        "settings_explanation": "Accumulated Account"
+      }
+    },
+    {
+      "model": "accounting_system.settings",
+      "pk": 48,
+      "fields": {
+        "settings_id": "string_asset",
+        "settings_name": "Assets",
+        "settings_value": "ASSETS",
+        "settings_selection": "",
+        "settings_type": "text",
+        "settings_explanation": "Rename Assets"
+      }
+    },
+    {
+      "model": "accounting_system.settings",
+      "pk": 49,
+      "fields": {
+        "settings_id": "string_asset_current",
+        "settings_name": "Current Assets",
+        "settings_value": "CURRENT ASSETS",
+        "settings_selection": "",
+        "settings_type": "text",
+        "settings_explanation": "Rename Current Assets"
+      }
+    },
+    {
+      "model": "accounting_system.settings",
+      "pk": 50,
+      "fields": {
+        "settings_id": "string_asset_noncurrent",
+        "settings_name": "Non Current Assets",
+        "settings_value": "NON CURRENT ASSETS",
+        "settings_selection": "",
+        "settings_type": "text",
+        "settings_explanation": "Rename Non Current Assets"
+      }
+    },
+    {
+      "model": "accounting_system.settings",
+      "pk": 51,
+      "fields": {
+        "settings_id": "string_liability",
+        "settings_name": "Liability",
+        "settings_value": "LIABILITIES",
+        "settings_selection": "",
+        "settings_type": "text",
+        "settings_explanation": "Rename Liability"
+      }
+    },
+    {
+      "model": "accounting_system.settings",
+      "pk": 52,
+      "fields": {
+        "settings_id": "string_liability_current",
+        "settings_name": "Current Liability",
+        "settings_value": "CURRENT LIABILITIES",
+        "settings_selection": "",
+        "settings_type": "text",
+        "settings_explanation": "Rename Current Liability"
+      }
+    },
+    {
+      "model": "accounting_system.settings",
+      "pk": 53,
+      "fields": {
+        "settings_id": "string_liability_noncurrent",
+        "settings_name": "Non Current Liability",
+        "settings_value": "NON CURRENT LIABILITIES",
+        "settings_selection": "",
+        "settings_type": "text",
+        "settings_explanation": "Rename Non Current Liability"
+      }
+    },
+    {
+      "model": "accounting_system.settings",
+      "pk": 54,
+      "fields": {
+        "settings_id": "string_equity",
+        "settings_name": "Net Assets / Equity",
+        "settings_value": "NET ASSETS / EQUITY",
+        "settings_selection": "",
+        "settings_type": "text",
+        "settings_explanation": "Rename Net Assets / Equity"
+      }
+    },
+    {
+      "model": "accounting_system.settings",
+      "pk": 55,
+      "fields": {
+        "settings_id": "string_pl",
+        "settings_name": "Profit and Loss",
+        "settings_value": "REVENUE",
+        "settings_selection": "",
+        "settings_type": "text",
+        "settings_explanation": "Rename Profit and Loss"
+      }
+    },
+    {
+      "model": "accounting_system.settings",
+      "pk": 56,
+      "fields": {
+        "settings_id": "string_oci",
+        "settings_name": "Other Comprehensive Income",
+        "settings_value": "OTHER COMPREHENSIVE INCOME",
+        "settings_selection": "",
+        "settings_type": "text",
+        "settings_explanation": "Rename Other Comprehensive Income"
+      }
+    },
+    {
+      "model": "accounting_system.settings",
+      "pk": 57,
+      "fields": {
+        "settings_id": "string_operating",
+        "settings_name": "Operating Cashflow",
+        "settings_value": "OPERATING CASHFLOW",
+        "settings_selection": "",
+        "settings_type": "text",
+        "settings_explanation": "Rename Operating Cashflow"
+      }
+    },
+    {
+      "model": "accounting_system.settings",
+      "pk": 58,
+      "fields": {
+        "settings_id": "string_operating_inflow",
+        "settings_name": "Operating Cash Inflow",
+        "settings_value": "OPERATING CASH INFLOW",
+        "settings_selection": "",
+        "settings_type": "text",
+        "settings_explanation": "Rename Operating Cash Inflow"
+      }
+    },
+    {
+      "model": "accounting_system.settings",
+      "pk": 59,
+      "fields": {
+        "settings_id": "string_operating_outflow",
+        "settings_name": "Operating Cash Outflow",
+        "settings_value": "OPERATING CASH OUTFLOW",
+        "settings_selection": "",
+        "settings_type": "text",
+        "settings_explanation": "Rename Operating Cash Outflow"
+      }
+    },
+    {
+      "model": "accounting_system.settings",
+      "pk": 60,
+      "fields": {
+        "settings_id": "string_investing",
+        "settings_name": "Investing Cashflow",
+        "settings_value": "INVESTING CASHFLOW",
+        "settings_selection": "",
+        "settings_type": "text",
+        "settings_explanation": "Rename Investing Cashflow"
+      }
+    },
+    {
+      "model": "accounting_system.settings",
+      "pk": 61,
+      "fields": {
+        "settings_id": "string_investing_inflow",
+        "settings_name": "Investing Cash Inflow",
+        "settings_value": "INVESTING CASH INFLOW",
+        "settings_selection": "",
+        "settings_type": "text",
+        "settings_explanation": "Rename Investing Cash Inflow"
+      }
+    },
+    {
+      "model": "accounting_system.settings",
+      "pk": 62,
+      "fields": {
+        "settings_id": "string_investing_outflow",
+        "settings_name": "Investing Cash Outflow",
+        "settings_value": "INVESTING CASH OUTFLOW",
+        "settings_selection": "",
+        "settings_type": "text",
+        "settings_explanation": "Rename Investing Cash Outflow"
+      }
+    },
+    {
+      "model": "accounting_system.settings",
+      "pk": 63,
+      "fields": {
+        "settings_id": "string_financing",
+        "settings_name": "Financing Cashflow",
+        "settings_value": "FINANCING CASHFLOW",
+        "settings_selection": "",
+        "settings_type": "text",
+        "settings_explanation": "Rename Financing Cashflow"
+      }
+    },
+    {
+      "model": "accounting_system.settings",
+      "pk": 64,
+      "fields": {
+        "settings_id": "string_financing_inflow",
+        "settings_name": "Financing Cash Inflow",
+        "settings_value": "FINANCING CASH INFLOW2",
+        "settings_selection": "",
+        "settings_type": "text",
+        "settings_explanation": "Rename Financing Cash Inflow"
+      }
+    },
+    {
+      "model": "accounting_system.settings",
+      "pk": 65,
+      "fields": {
+        "settings_id": "string_financing_outflow",
+        "settings_name": "Financing Cash Outflow",
+        "settings_value": "FINANCING CASH OUTFLOW",
+        "settings_selection": "",
+        "settings_type": "text",
+        "settings_explanation": "Rename Financing Cash Outflow"
+      }
+    },
+    {
+      "model": "accounting_system.settings",
+      "pk": 66,
+      "fields": {
+        "settings_id": "string_surplus",
+        "settings_name": "Surplus",
+        "settings_value": "Surplus",
+        "settings_selection": "",
+        "settings_type": "text",
+        "settings_explanation": "Rename Surplus"
+      }
+    },
+    {
+      "model": "accounting_system.settings",
+      "pk": 67,
+      "fields": {
+        "settings_id": "string_surplus_adjustment",
+        "settings_name": "Surplus Adjustments",
+        "settings_value": "Surplus Adjustments",
+        "settings_selection": "",
+        "settings_type": "text",
+        "settings_explanation": "Rename Surplus Adjustment"
+      }
+    },
+    {
+      "model": "accounting_system.settings",
+      "pk": 68,
+      "fields": {
+        "settings_id": "string_summary",
+        "settings_name": "Income and Expenses Summary",
+        "settings_value": "INCOME AND EXPENSE SUMMARY",
+        "settings_selection": "",
+        "settings_type": "text",
+        "settings_explanation": "Rename Income and Expenses Summary"
+      }
+    },
+    {
+      "model": "accounting_system.settings",
+      "pk": 69,
+      "fields": {
+        "settings_id": "string_prior",
+        "settings_name": "Prior Period Errors",
+        "settings_value": "PRIOR PERIOD ERRORS",
+        "settings_selection": "",
+        "settings_type": "text",
+        "settings_explanation": "Rename Prior Period Errors"
+      }
+    },
+    {
+      "model": "accounting_system.settings",
+      "pk": 70,
+      "fields": {
+        "settings_id": "string_retained",
+        "settings_name": "Retained Earnings",
+        "settings_value": "ACCUMULATED SURPLUS",
+        "settings_selection": "",
+        "settings_type": "text",
+        "settings_explanation": "Rename Retained Earnings"
+      }
+    },
+    {
+      "model": "accounting_system.settings",
+      "pk": 71,
+      "fields": {
+        "settings_id": "string_policy",
+        "settings_name": "Changed in Policy",
+        "settings_value": "Change in Accounting Policy",
+        "settings_selection": "",
+        "settings_type": "text",
+        "settings_explanation": "Rename Changed in Policy"
+      }
+    },
+    {
+      "model": "accounting_system.settings",
+      "pk": 72,
+      "fields": {
+        "settings_id": "string_fs_position",
+        "settings_name": "Financial Position",
+        "settings_value": "Statement of Financial Position",
+        "settings_selection": "",
+        "settings_type": "text",
+        "settings_explanation": "Rename Financial Position"
+      }
+    },
+    {
+      "model": "accounting_system.settings",
+      "pk": 73,
+      "fields": {
+        "settings_id": "string_fs_performance",
+        "settings_name": "Financial Performance",
+        "settings_value": "Statement of Financial Performance",
+        "settings_selection": "",
+        "settings_type": "text",
+        "settings_explanation": "Rename Financial Performance"
+      }
+    },
+    {
+      "model": "accounting_system.settings",
+      "pk": 74,
+      "fields": {
+        "settings_id": "string_fs_equity",
+        "settings_name": "Changes in Equity",
+        "settings_value": "Statement of Changes in Equity/Net Assets",
+        "settings_selection": "",
+        "settings_type": "text",
+        "settings_explanation": "Rename Changes in Equity"
+      }
+    },
+    {
+      "model": "accounting_system.settings",
+      "pk": 75,
+      "fields": {
+        "settings_id": "string_fs_cashflow",
+        "settings_name": "Cashflows",
+        "settings_value": "Statement of Cashflows",
+        "settings_selection": "",
+        "settings_type": "text",
+        "settings_explanation": "Rename Cashflows"
+      }
+    },
+    {
+      "model": "accounting_system.settings",
+      "pk": 76,
+      "fields": {
+        "settings_id": "string_fs_notes",
+        "settings_name": "Notes to Financial Statements",
+        "settings_value": "Notes to Financial Statements",
+        "settings_selection": "",
+        "settings_type": "text",
+        "settings_explanation": "Rename Notes to Financial Statements"
+      }
+    },
+    {
+      "model": "accounting_system.settings",
+      "pk": 77,
+      "fields": {
+        "settings_id": "journal_columnDebit1_CRJ",
+        "settings_name": "Collection Debit Column",
+        "settings_value": "1010101000",
+        "settings_selection": "",
+        "settings_type": "text",
+        "settings_explanation": ""
+      }
+    },
+    {
+      "model": "accounting_system.settings",
+      "pk": 78,
+      "fields": {
+        "settings_id": "journal_columnDebit2_CRJ",
+        "settings_name": "Deposit Debit Column",
+        "settings_value": "1010201004",
+        "settings_selection": "",
+        "settings_type": "text",
+        "settings_explanation": ""
+      }
+    },
+    {
+      "model": "accounting_system.settings",
+      "pk": 79,
+      "fields": {
+        "settings_id": "journal_columnCredit1_CRJ",
+        "settings_name": "Collection Credit Column 1",
+        "settings_value": "1010201001",
+        "settings_selection": "",
+        "settings_type": "text",
+        "settings_explanation": ""
+      }
+    },
+    {
+      "model": "accounting_system.settings",
+      "pk": 80,
+      "fields": {
+        "settings_id": "journal_columnCredit2_CRJ",
+        "settings_name": "Collection Credit Column 2",
+        "settings_value": "1010102000",
+        "settings_selection": "",
+        "settings_type": "text",
+        "settings_explanation": ""
+      }
+    },
+    {
+      "model": "accounting_system.settings",
+      "pk": 81,
+      "fields": {
+        "settings_id": "journal_columnCredit3_CRJ",
+        "settings_name": "Collection Credit Column 3",
+        "settings_value": "1010202000",
+        "settings_selection": "",
+        "settings_type": "text",
+        "settings_explanation": ""
+      }
+    },
+    {
+      "model": "accounting_system.settings",
+      "pk": 82,
+      "fields": {
+        "settings_id": "journal_columnCredit4_CRJ",
+        "settings_name": "Deposit Credit Column",
+        "settings_value": "1010101000",
+        "settings_selection": "",
+        "settings_type": "text",
+        "settings_explanation": ""
+      }
+    },
+    {
+      "model": "accounting_system.settings",
+      "pk": 83,
+      "fields": {
+        "settings_id": "journal_columnCredit1_CDJ",
+        "settings_name": "Credit Column 1",
+        "settings_value": "1010201004",
+        "settings_selection": "",
+        "settings_type": "text",
+        "settings_explanation": ""
+      }
+    },
+    {
+      "model": "accounting_system.settings",
+      "pk": 84,
+      "fields": {
+        "settings_id": "journal_columnCredit2_CDJ",
+        "settings_name": "Credit Column 2",
+        "settings_value": "2020101002",
+        "settings_selection": "",
+        "settings_type": "text",
+        "settings_explanation": ""
+      }
+    },
+    {
+      "model": "accounting_system.settings",
+      "pk": 85,
+      "fields": {
+        "settings_id": "journal_columnDebit1_CDJ",
+        "settings_name": "Debit Column 1",
+        "settings_value": "5020301000",
+        "settings_selection": "",
+        "settings_type": "text",
+        "settings_explanation": ""
+      }
+    },
+    {
+      "model": "accounting_system.settings",
+        "pk": 86,
+      "fields": {
+        "settings_id": "journal_columnDebit2_CDJ",
+        "settings_name": "Debit Column 2",
+        "settings_value": "5020101000",
+        "settings_selection": "",
+        "settings_type": "text",
+        "settings_explanation": ""
+      }
+    },
+    {
+      "model": "accounting_system.settings",
+      "pk": 87,
+      "fields": {
+        "settings_id": "journal_columnDebit3_CDJ",
+        "settings_name": "Debit Column 3",
+        "settings_value": "5029999000",
+        "settings_selection": "",
+        "settings_type": "text",
+        "settings_explanation": ""
+      }
+    },
+    {
+      "model": "accounting_system.settings",
+      "pk": 88,
+      "fields": {
+        "settings_id": "journal_columnDebit4_CDJ",
+        "settings_name": "Debit Column 4",
+        "settings_value": "5020502000",
+        "settings_selection": "",
+        "settings_type": "text",
+        "settings_explanation": ""
+      }
+    },
+    {
+      "model": "accounting_system.settings",
+      "pk": 89,
+      "fields": {
+        "settings_id": "journal_columnDebit1segment_CRJ",
+        "settings_name": "Collection Debit Column",
+        "settings_value": "TDVd",
+        "settings_selection": "",
+        "settings_type": "text",
+        "settings_explanation": ""
+      }
+    },
+    {
+      "model": "accounting_system.settings",
+      "pk": 90,
+      "fields": {
+        "settings_id": "journal_columnCredit1segment_CRJ",
+        "settings_name": "Collection Credit Column 1",
+        "settings_value": "TDVd",
+        "settings_selection": "",
+        "settings_type": "text",
+        "settings_explanation": ""
+      }
+    },
+    {
+      "model": "accounting_system.settings",
+      "pk": 91,
+      "fields": {
+        "settings_id": "journal_columnCredit2segment_CRJ",
+        "settings_name": "Collection Credit Column 2",
+        "settings_value": "TDVd",
+        "settings_selection": "",
+        "settings_type": "text",
+        "settings_explanation": ""
+      }
+    },
+    {
+      "model": "accounting_system.settings",
+      "pk": 92,
+      "fields": {
+        "settings_id": "journal_columnCredit3segment_CRJ",
+        "settings_name": "Collection Credit Column 3",
+        "settings_value": "TDVd",
+        "settings_selection": "",
+        "settings_type": "text",
+        "settings_explanation": ""
+      }
+    },
+    {
+      "model": "accounting_system.settings",
+      "pk": 93,
+      "fields": {
+        "settings_id": "journal_columnCredit1segment_CDJ",
+        "settings_name": "Credit Column 1",
+        "settings_value": "TDVd",
+        "settings_selection": "",
+        "settings_type": "text",
+        "settings_explanation": ""
+      }
+    },
+    {
+      "model": "accounting_system.settings",
+      "pk": 94,
+      "fields": {
+        "settings_id": "journal_columnCredit2segment_CDJ",
+        "settings_name": "Credit Column 2",
+        "settings_value": "TDVd",
+        "settings_selection": "",
+        "settings_type": "text",
+        "settings_explanation": ""
+      }
+    },
+    {
+      "model": "accounting_system.settings",
+      "pk": 95,
+      "fields": {
+        "settings_id": "journal_columnDebit1segment_CDJ",
+        "settings_name": "Debit Column 1",
+        "settings_value": "TDVd",
+        "settings_selection": "",
+        "settings_type": "text",
+        "settings_explanation": ""
+      }
+    },
+    {
+      "model": "accounting_system.settings",
+      "pk": 96,
+      "fields": {
+        "settings_id": "journal_columnDebit2segment_CDJ",
+        "settings_name": "Debit Column 2",
+        "settings_value": "TDVd",
+        "settings_selection": "",
+        "settings_type": "text",
+        "settings_explanation": ""
+      }
+    },
+    {
+      "model": "accounting_system.settings",
+      "pk": 97,
+      "fields": {
+        "settings_id": "journal_columnDebit3segment_CDJ",
+        "settings_name": "Debit Column 3",
+        "settings_value": "TDVd",
+        "settings_selection": "",
+        "settings_type": "text",
+        "settings_explanation": ""
+      }
+    },
+    {
+      "model": "accounting_system.settings",
+      "pk": 98,
+      "fields": {
+        "settings_id": "journal_columnDebit4segment_CDJ",
+        "settings_name": "Debit Column 4",
+        "settings_value": "TDVd",
+        "settings_selection": "",
+        "settings_type": "text",
+        "settings_explanation": ""
+      }
+    }
+  ]
+  

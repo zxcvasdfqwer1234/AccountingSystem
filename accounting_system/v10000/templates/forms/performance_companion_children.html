@@ -1,0 +1,57 @@
+{% load humanize %}
+{% for i in performance_list %}
+    {% if not i.item.form_type == "category_main" %}
+        {% if not i.item.form_type == "group" %}
+        <tr {% if i.item.form_category == 'summation' or i.item.form_category == "sub_summation" %} {% if i.item.form_expand %} style="border-top: 1px solid; border-bottom: 3px double;" {% else %} style="border-top: 1px solid; border-bottom: 1px solid;" {% endif %} {% endif %}>
+            <td style="white-space: nowrap;"><span {{ i.indent_style }} class="fw-bold">{{ i.item.form_name }}</span></td>
+            <td class="text-center">{{ i.item.form_note }}</td>
+            {% if i.item.form_category == "summation" or i.item.form_category == "sub_summation" %}
+            <td class="text-end">{% if i.item.current == 0 %}-{% else %}{{ i.item.current|floatformat:2|intcomma }}{% endif %}</td>
+            <td class="text-end">{% if i.item.previous == 0 %}-{% else %}{{ i.item.previous|floatformat:2|intcomma }}{% endif %}</td>
+            {% else %}
+                {% if not i.item.form_expand %}
+                <td class="text-end">{% if i.item.current == 0 %}-{% else %}{{ i.item.current|floatformat:2|intcomma }}{% endif %}</td>
+                <td class="text-end">{% if i.item.previous == 0 %}-{% else %}{{ i.item.previous|floatformat:2|intcomma }}{% endif %}</td>
+                {% else %}
+                <td></td>
+                <td></td>
+                {% endif %}
+            {% endif %}
+        </tr>
+        {% if i.item.form_category == 'summation' or i.item.form_category == "sub_summation" %}
+            <tr><td colspan="4"></td></tr>
+            {% if i.item.form_expand %}
+            <tr><td colspan="4"></td></tr>
+            {% endif %}
+        {% endif %}
+        {% else %}
+        {% if i.item.form_parent.form_expand %}
+        <tr>
+            <td style="white-space: nowrap;"><span {{ i.indent_style }}>{{ i.item.form_group.group_code }} {{ i.item.form_group.group_name }}</span></td>
+            <td class="text-center">{{ i.item.form_note }}</td>
+            {% if i.item.form_expand %}
+            <td></td>
+            <td></td>
+            {% else %}
+            <td class="text-end">{% if i.item.current == 0 %}-{% else %}{{ i.item.current|floatformat:2|intcomma }}{% endif %}</td>
+            <td class="text-end">{% if i.item.previous == 0 %}-{% else %}{{ i.item.previous|floatformat:2|intcomma }}{% endif %}</td>
+            {% endif %}
+
+            {% if i.item.form_expand %}
+                {% for j in i.accounts %}
+                    <tr>
+                        <td style="white-space: nowrap;"><span {{ j.indent_style }} class="fst-italic">{{ j.item.account_code }} {{ j.item.account_name }}</span></td>
+                        <td></td>
+                        <td class="text-end">{% if j.item.current == 0 %}-{% else %}{{ j.item.current|floatformat:2|intcomma }}{% endif %}</td>
+                        <td class="text-end">{% if j.item.previous == 0 %}-{% else %}{{ j.item.previous|floatformat:2|intcomma }}{% endif %}</td>
+                    </tr>
+                {% endfor %}
+            {% endif %}
+        </tr>
+        {% endif %}
+        {% endif %}
+    {% endif %}
+    {% if i.children %}
+        {% include 'forms/performance_companion_children.html' with performance_list=i.children %}
+    {% endif %}
+{% endfor %}

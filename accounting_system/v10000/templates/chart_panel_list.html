@@ -1,0 +1,155 @@
+{% for header, groups in chart_list %}
+<tr class="table-secondary">
+    <td>
+        <strong>{{ header }}</strong>
+    </td>
+</tr>
+{% for group, accounts in groups %}
+    <tr>
+        <td>
+            <div class="d-flex justify-content-between align-items-center">
+                <div class="align-items-center fw-bold">
+                    <span class="group-name">{{ group.group_code }} - {{ group.group_name }}</span>
+                </div>
+                <div class="btn-group btn-group-sm" role="group">
+                    <button class="btn btn-outline-warning" data-token="{{ group.token }}" data-url="{% url 'group_get' %}" onclick="viewItem(this)" title="View group">
+                        <i class="fas fa-eye"></i>
+                    </button>
+                    {% if request.perm.group_delete %}
+                    <button class="btn btn-outline-danger" data-token="{{ group.token }}" data-url="{% url 'group_delete' %}" data-title="{{ group.group_code }} {{ group.group_name }}" data-message="Type the name to confirm deleting" data-note="This action cannot be undone." data-password="confirm" onclick="confirmInput(this)" title="Remove Group">
+                        <i class="fas fa-trash-alt"></i>
+                    </button>
+                    {% endif %}
+                </div>
+            </div>
+        </td>
+    </tr>
+    {% for account, contra_accounts, adjunct_accounts, sub_accounts in accounts %}
+        <tr>
+            <td>
+                <div class="d-flex justify-content-between align-items-center">
+                    <div class="align-items-center ps-5">
+                        <span class="account-name"><strong>{{ account.account_code }}</strong> - {{ account.account_name }}</span>
+                        <span class="account-name d-block text-muted">{{ account.account_description }}</span>
+                    </div>
+                    <div class="btn-group btn-group-sm" role="group">
+                        {% if request.perm.journal_view %}
+                        <button class="btn btn-outline-secondary" data-account="{{ account.token }}" data-token="{{ account.token }}" data-url="" onclick="viewJournal(this)" title="View Journal">
+                            <i class="fas fa-list"></i>
+                        </button>
+                        {% endif %}
+                        <button class="btn btn-outline-warning" data-token="{{ account.token }}" data-url="{% url 'account_get' %}" onclick="viewItem(this)" title="View Account">
+                            <i class="fas fa-eye"></i>
+                        </button>
+                        {% if request.perm.account_delete %}
+                        <button class="btn btn-outline-danger" data-token="{{ account.token }}" data-url="{% url 'account_delete' %}" data-title="{{ account.account_code }} {{ account.account_name }}" data-message="Type the name to confirm deleting" data-note="This action cannot be undone." data-password="confirm" onclick="confirmInput(this)" title="Remove Account">
+                            <i class="fas fa-trash-alt"></i>
+                        </button>
+                        {% endif %}
+                    </div>
+                </div>
+            </td>
+        </tr>
+        {% for sub in sub_accounts %}
+            <tr>
+                <td>
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div class="align-items-center ps-5">
+                            <span class="account-name ps-5"><strong>{{ sub.sub_code }}</strong> - {{ sub.sub_name }}</span>
+                            <span class="account-name d-block text-muted ps-5">{{ sub.account_description }}</span>
+                        </div>
+                        <div class="btn-group btn-group-sm" role="group">
+                            <button class="btn btn-outline-warning" data-token="{{ sub.token }}" data-url="{% url 'sub_account_get' %}" onclick="viewItem(this)" title="View Sub Account Category">
+                                <i class="fas fa-eye"></i>
+                            </button>
+                            {% if request.perm.account_delete %}
+                            <button class="btn btn-outline-danger" data-token="{{ sub.token }}" data-url="{% url 'sub_account_delete' %}" data-title="{{ sub.sub_code }} {{ sub.sub_name }}" data-message="Type the name to confirm deleting" data-note="This action cannot be undone." data-password="confirm" onclick="confirmInput(this)" title="Remove Sub Account Category">
+                                <i class="fas fa-trash-alt"></i>
+                            </button>
+                            {% endif %}
+                        </div>
+                    </div>
+                </td>
+            </tr>
+        {% endfor %}
+        {% for adjunct in adjunct_accounts %}
+            <tr>
+                <td>
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div class="align-items-center ps-5">
+                            {% if forloop.first %}
+                            <span class="account-name ps-3">&nbsp;Add:</span>
+                            <span class="account-name">{{ adjunct.account_code }} - {{ adjunct.account_name }}</span>
+                            <span class="account-name d-block text-muted ps-3">{{ adjunct.account_description }}</span>
+                            {% else %}
+                            <span class="account-name ps-5">{{ adjunct.account_code }} - {{ adjunct.account_name }}</span>
+                            <span class="account-name d-block text-muted ps-5">{{ adjunct.account_description }}</span>
+                            {% endif %}
+                        </div>
+                        <div class="btn-group btn-group-sm" role="group">
+                            {% if request.perm.journal_view %}
+                            <button class="btn btn-outline-secondary" data-account="{{ adjunct.token }}" data-token="{{ adjunct.token }}" data-url="" onclick="viewJournal(this)" title="View Journal">
+                                <i class="fas fa-list"></i>
+                            </button>
+                            {% endif %}
+                            <button class="btn btn-outline-warning" data-token="{{ adjunct.token }}" data-url="{% url 'account_get' %}" onclick="viewItem(this)" title="View Account">
+                                <i class="fas fa-eye"></i>
+                            </button>
+                            {% if request.perm.account_delete %}
+                            <button class="btn btn-outline-danger" data-token="{{ adjunct.token }}" data-url="{% url 'account_delete' %}" data-title="{{ adjunct.account_code }} {{ adjunct.account_name }}" data-message="Type the name to confirm deleting" data-note="This action cannot be undone." data-password="confirm" onclick="confirmInput(this)" title="Remove Account">
+                                <i class="fas fa-trash-alt"></i>
+                            </button>
+                            {% endif %}
+                        </div>
+                    </div>
+                </td>
+            </tr>
+        {% endfor %}
+        {% for contra in contra_accounts %}
+            <tr>
+                <td>
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div class="align-items-center ps-5">
+                            {% if forloop.first %}
+                            <span class="account-name ps-3">&nbsp;Less:</span>
+                            <span class="account-name">{{ contra.account_code }} - {{ contra.account_name }}</span>
+                            <span class="account-name d-block text-muted ps-3">{{ contra.account_description }}</span>
+                            {% else %}
+                            <span class="account-name ps-5">{{ contra.account_code }} - {{ contra.account_name }}</span>
+                            <span class="account-name d-block text-muted ps-5">{{ contra.account_description }}</span>
+                            {% endif %}
+                        </div>
+                        <div class="btn-group btn-group-sm" role="group">
+                            {% if request.perm.journal_view %}
+                            <button class="btn btn-outline-secondary" data-account="{{ contra.token }}" data-token="{{ contra.token }}" data-url="" onclick="viewJournal(this)" title="View Journal">
+                                <i class="fas fa-list"></i>
+                            </button>
+                            {% endif %}
+                            <button class="btn btn-outline-warning" data-token="{{ contra.token }}" data-url="{% url 'account_get' %}" onclick="viewItem(this)" title="View Account">
+                                <i class="fas fa-eye"></i>
+                            </button>
+                            {% if request.perm.account_delete %}
+                            <button class="btn btn-outline-danger" data-token="{{ contra.token }}" data-url="{% url 'account_delete' %}" data-title="{{ contra.account_code }} {{ contra.account_name }}" data-message="Type the name to confirm deleting" data-note="This action cannot be undone." data-password="confirm" onclick="confirmInput(this)" title="Remove Account">
+                                <i class="fas fa-trash-alt"></i>
+                            </button>
+                            {% endif %}
+                        </div>
+                    </div>
+                </td>
+            </tr>
+        {% endfor %}
+        {% empty %}
+        <tr>
+            <td><em>No account found.</em></td>
+        </tr>
+        {% endfor %}
+{% empty %}
+    <tr>
+        <td><em>No group found.</em></td>
+    </tr>
+{% endfor %}
+{% empty %}
+<tr>
+<td><em>No group found.</em></td>
+</tr>
+{% endfor %}

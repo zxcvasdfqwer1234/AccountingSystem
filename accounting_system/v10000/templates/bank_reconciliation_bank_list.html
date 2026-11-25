@@ -1,0 +1,92 @@
+{% load humanize %}
+{% for j in bank_rows %}
+{% if j.entry_type == "recon" %}
+<tr {% if not j.in_book %} class="fw-bold fst-italic" {% else %} class="fst-italic" {% endif %}>
+{% else %}
+<tr {% if not j.in_book and not j.entry_recon == "clearEntryBank" %} class="fw-bold" {% endif %}>
+{% endif %}
+  {% if j.entry_type == "info" %}
+  <td colspan="4" class="text-start">{{ j.journal_particulars }}</td>
+  <td class="text-end">{% if j.debit == 0 %}-{% else %}{{ j.debit|floatformat:2|intcomma }}{% endif %}</td>
+  <td class="text-end">{% if j.credit == 0 %}-{% else %}{{ j.credit|floatformat:2|intcomma }}{% endif %}</td>
+  <td></td>
+  {% else %}
+    <td data-reload="{{ j.reload }}" data-url="{% url 'bank_recon_get' %}" data-token="{{ j.token }}" onclick="viewItem(this)" title="View Information">{{ j.recon_date|date:"m/d/Y" }}</td>
+    <td >{{ j.recon_particulars|default:"" }}</td>
+    <td >{{ j.recon_others|default:"" }}</td>
+    <td >{{ j.recon_check|default:"" }}</td>
+    <td class="text-end" >{% if j.recon_debit == 0 %}-{% else %}{{ j.recon_debit|floatformat:2|intcomma }}{% endif %}</td>
+    <td class="text-end" >{% if j.recon_credit == 0 %}-{% else %}{{ j.recon_credit|floatformat:2|intcomma }}{% endif %}</td>
+    {% if j.entry_recon == "debitMemo" %}
+    <td {% if request.perm.bank_recon_edit %} data-token="{{ j.token }}" data-type="clearBank" data-url="{% url 'bank_recon_toggle' %}" data-title="Remove Debit Memo" data-message="Remove bank entry as debit memo" data-reload="recon" data-note="Confirm to clear reconciling item" onclick="confirmInput(this)" title="Debit Memo" {% endif %}>
+    {{ j.recon_status|default:"" }}
+    {% elif j.entry_recon == "creditMemo" %}
+    <td {% if request.perm.bank_recon_edit %} data-token="{{ j.token }}" data-type="clearBank" data-url="{% url 'bank_recon_toggle' %}" data-title="Remove Credit Memo" data-message="Remove bank entry as credit memo" data-reload="recon" data-note="Confirm to clear reconciling item" onclick="confirmInput(this)" title="Credit Memo" {% endif %}>
+    {{ j.recon_status|default:"" }}
+    {% elif j.entry_recon == "bankAdjusted" %}
+    <td {% if request.perm.bank_recon_edit %} data-token="{{ j.token }}" data-type="clearBank" data-url="{% url 'bank_recon_toggle' %}" data-title="Remove For Adjustment" data-message="Remove bank entry as for adjustment" data-reload="recon" data-note="Confirm to clear reconciling item" onclick="confirmInput(this)" title="For Adjustment" {% endif %}>
+    {{ j.recon_status|default:"" }}
+    {% else %}
+      {% if j.entry_type == "recon" %}
+      <td {% if request.perm.bank_recon_edit %} data-type="clear" data-token="{{ j.token }}" data-url="{% url 'bank_recon_get' %}" onclick="viewItem(this)" {% endif %}>
+      {% elif j.entry_type == "statement" %}
+      <td >
+        {% if not j.in_book %}
+          {% if j.entry_recon == "clearEntryBank" %}
+          <button class="btn btn-outline-success btn-sm" {% if request.perm.bank_recon_edit %} data-token="{{ j.token }}" data-type="unclearEntryBank" data-url="{% url 'bank_recon_toggle' %}" data-title="Cancel Clear Entry" data-message="Cancel Clear Entry" data-reload="recon" data-note="Confirm to unclear entry" onclick="confirmInput(this)" {% endif %} title="Unclear Entry"><i class="fas fa-check"></i></button>
+          {% else %}
+            {% if request.perm.bank_recon_add %}
+            <div class="dropdown d-inline-block">
+              <button class="btn btn-outline-primary btn-sm" data-bs-toggle="dropdown" data-bs-auto-close="outside" id="{{ j.token }}"><i class="fas fa-square"></i></button>
+              <ul class="dropdown-menu dropdown-menu-end shadow-sm p-3" id="{{ j.token }}">
+                <li><div class="mb-2"><button class="btn btn-outline-success btn-sm mb-2 w-100" data-token="{{ j.token }}" data-type="clearEntryBank" data-url="{% url 'bank_recon_toggle' %}" data-title="Clear Entry" data-message="Clear Entry" data-reload="recon" data-note="Confirm to clear entry" onclick="confirmInput(this)" title="Clear Entry">Clear Entry</button></div></li>
+                <li><div class="mb-2"><button class="btn btn-outline-primary btn-sm mb-2 w-100" data-token="{{ j.token }}" data-type="debitMemo" data-url="{% url 'bank_recon_toggle' %}" data-title="Debit Memo" data-message="Add bank entry as debit memo" data-reload="recon" data-note="Confirm to add reconciling item" onclick="confirmInput(this)" title="Debit Memo">Debit Memo</button></div></li>
+                <li><div class="mb-2"><button class="btn btn-outline-primary btn-sm mb-2 w-100" data-token="{{ j.token }}" data-type="creditMemo" data-url="{% url 'bank_recon_toggle' %}" data-title="Credit Memo" data-message="Add bank entry as credit memo" data-reload="recon" data-note="Confirm to add reconciling item" onclick="confirmInput(this)" title="Credit Memo">Credit Memo</button></div></li>
+                <li><div><button class="btn btn-outline-primary btn-sm mb-2 w-100" data-token="{{ j.token }}" data-type="bankAdjusted" data-url="{% url 'bank_recon_toggle' %}" data-title="For Adjustment" data-message="Add bank entry as for adjustment" data-reload="recon" data-note="Confirm to add reconciling item" onclick="confirmInput(this)" title="For Adjustment">For Adjustment</button></div></li>
+              </ul>
+            </div>
+            {% endif %}
+          {% endif %}
+        {% endif %}
+      {% else %}
+      <td >
+      {% endif %}
+    {% endif %}
+    {% if not j.entry_recon == "clearEntryBank" %}
+    {{ j.recon_status|default:"" }}
+    {% endif %}
+    </td>
+    <td>
+      {% if j.remove %}
+        {% if request.perm.bank_recon_delete %}
+          <button class="btn btn-sm btn-outline-danger" data-token="{{ j.token }}" data-url="{% url 'bank_recon_delete' %}" data-title="{{ j.recon_particulars|default:'' }} {{ j.recon_check|default:'' }}" data-message="Type DELETE to confirm deleting" data-note="This action cannot be undone." data-password="confirm" data-reload="{{ j.reload }}" onclick="confirmInput(this)" title="Remove Reconciliation Entry"><i class="fas fa-trash"></i></button>
+        {% endif %}
+      {% endif %}
+    </td>
+  {% endif %}
+</tr>
+{% empty %}
+<tr>
+  <td colspan="8"
+    class="text-center text-muted py-4">
+    No transactions found
+  </td>
+</tr>
+{% endfor %}
+<tr>
+  <td colspan="4" class="text-start fw-bold" data-reload="recon" data-url="{% url 'bank_recon_get' %}" data-token="{{ bank_balance_token }}" onclick="viewItem(this)" title="View Information">BANK BALANCE OF THE PERIOD</td>
+  <td class="text-end fw-bold" >{% if bank_balance_debit == 0 %}-{% else %}{{ bank_balance_debit|floatformat:2|intcomma }}{% endif %}</td>
+  <td class="text-end fw-bold" >{% if bank_balance_credit == 0 %}-{% else %}{{ bank_balance_credit|floatformat:2|intcomma }}{% endif %}</td>
+  <td></td>
+  <td>
+    {% if bank_balance_token %}
+      {% if request.perm.bank_recon_delete %}
+        <button class="btn btn-sm btn-danger" data-token="{{ bank_balance_token }}" data-url="{% url 'bank_recon_delete' %}" data-title="Bank Balance" data-message="Type DELETE to confirm deleting" data-note="This action cannot be undone." data-password="confirm" data-reload="{{ j.reload }}" onclick="confirmInput(this)" title="Remove Reconciliation Entry"><i class="fas fa-trash"></i></button>
+      {% endif %}
+    {% else %}
+      {% if request.perm.bank_recon_add %}
+        <button class="btn btn-sm btn-primary" data-type="balance" data-token="" data-url="{% url 'bank_recon_get' %}" onclick="addItem(this)"><i class="fas fa-plus"></i></button>
+      {% endif %}
+    {% endif %}
+  </td>
+</tr>

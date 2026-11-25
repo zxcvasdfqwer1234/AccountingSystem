@@ -1,0 +1,14 @@
+{% for i in budget_list %}
+    <li>
+        <div>
+            {{ i.item.budget_code }} - {{ i.item.budget_name }}
+        </div>
+
+        {% if i.children %}
+            <ul>
+                {% include "budget_panel_list.html" with budget_list=i.children %}
+            </ul>
+        {% endif %}
+    </li>
+{% endfor %}
+

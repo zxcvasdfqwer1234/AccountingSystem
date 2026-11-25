@@ -1,0 +1,183 @@
+{% extends 'home.html' %}
+{% load static %}
+
+{% block content %}
+<div class="container-fluid main-container transaction" id="itemContainer" data-item="ledger">
+  <div class="row h-100 g-2">
+    <div class="card h-auto">
+      <div class="card-body d-flex flex-column">
+        <div class="d-flex justify-content-between align-items-center" style="max-width: 100%; overflow-x:auto; overflow-y:hidden; flex-wrap:nowrap;">
+          <h3 class="mb-0 flex-shrink-0 pe-3">{{ title }}</h3>
+          <div class="d-flex justify-content-end gap-2 flex-nowrap flex-shrink-0" style="white-space:nowrap;">
+            {% if not other == "accountable" %}
+              <select class="form-select form-select-sm w-auto" id="periods">
+                {% for p in periods %}
+                  <option value="{{ p.year }}" {% if period == p.year %}selected{% endif %}>
+                    {{ p.year }}
+                  </option>
+                {% endfor %}
+              </select>
+              {% if other == "tax" %}
+              <select class="form-select form-select-sm w-auto" id="taxes" data-url="">
+                <option value="" selected>Select Tax Subsidiary</option>
+                {% for i in taxes %}
+                  <option value="{{ i.token }}">{{ i.tax_rate }} {{ i.tax_name }}</option>
+                {% endfor %}
+              </select>
+              {% else %}
+              <select class="form-select form-select-sm w-auto" id="accounts" data-url="">
+                <option value="" selected>Select Account</option>
+                {% for i in accounts %}
+                  <option value="{{ i.token }}">{{ i.account_code }} {{ i.account_name }}</option>
+                {% endfor %}
+              </select>
+              {% endif %}
+              <div class="ps-3">
+                <input class="form-check-input me-1" type="checkbox" id="unapproved">
+                <label class="form-check-label mb-0" for="unapproved">Unapproved</label>
+              </div>
+            {% endif %}
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="card h-auto">
+      <div class="card-body d-flex flex-column">
+        
+        <div class="d-flex flex-row flex-nowrap align-items-center gap-2" style="max-width: 100%; overflow-x:auto; overflow-y:hidden; flex-wrap:nowrap;">
+          <button type="button" class="btn btn-sm btn-primary" data-url="" onclick="" data-bs-toggle="dropdown" data-bs-auto-close="false" id="">Ledgers</button>
+          <div id="" class="dropdown-menu dropdown-menu-end shadow-sm p-3" style="width: 80dvw; height: 60dvh;">
+            {% if not other == "accountable" %}
+              {% if request.perm.subsidiary_add and other == "subsidiary" %}
+              <button class="btn btn-outline-primary btn-sm mb-2" data-type="" data-url="{% url 'other_get' other %}" onclick="addItem(this)">Add Ledger</button>
+              {% elif request.perm.inventory_add and other == "inventory" %}
+              <button class="btn btn-outline-primary btn-sm mb-2" data-type="" data-url="{% url 'other_get' other %}" onclick="addItem(this)">Add Ledger</button>
+              {% elif request.perm.property_inv_add and other == "property_inv" %}
+              <button class="btn btn-outline-primary btn-sm mb-2" data-type="" data-url="{% url 'other_get' other %}" onclick="addItem(this)">Add Ledger</button>
+              {% elif request.perm.property_add and other == "property" %}
+              <button class="btn btn-outline-primary btn-sm mb-2" data-type="" data-url="{% url 'other_get' other %}" onclick="addItem(this)">Add Ledger</button>
+              {% elif request.perm.intangible_add and other == "intangible" %}
+              <button class="btn btn-outline-primary btn-sm mb-2" data-type="" data-url="{% url 'other_get' other %}" onclick="addItem(this)">Add Ledger</button>
+              {% elif request.perm.bio_add and other == "bio" %}
+              <button class="btn btn-outline-primary btn-sm mb-2" data-type="" data-url="{% url 'other_get' other %}" onclick="addItem(this)">Add Ledger</button>
+              {% elif request.perm.progress_add and other == "progress" %}
+              <button class="btn btn-outline-primary btn-sm mb-2" data-type="" data-url="{% url 'other_get' other %}" onclick="addItem(this)">Add Ledger</button>
+              {% elif request.perm.others_add and other == "others" %}
+              <button class="btn btn-outline-primary btn-sm mb-2" data-type="" data-url="{% url 'other_get' other %}" onclick="addItem(this)">Add Ledger</button>
+              {% endif %}
+            {% endif %}
+            <button type="button" class="btn btn-sm btn-outline-success mb-2" data-url="{% url 'report_view' other %}" id="loadReport" onclick="triggerLoadReport()">Load Ledgers</button>
+            {% if not other == "accountable" %}
+              {% if not other == "tax" %}
+              <button class="btn btn-warning btn-sm mb-2" form="" data-type="" data-url="{% url 'other_enable' other %}" onclick="updateLedgers(this)">Enable Selected</button>
+              <button class="btn btn-warning btn-sm mb-2" form="" data-type="" data-url="{% url 'other_disable' other %}" onclick="updateLedgers(this)">Disable Selected</button>
+              {% endif %}
+              {% if request.perm.merge_data %}
+                {% if request.perm.subsidiary_edit and other == "subsidiary" %}
+                <button class="btn btn-outline-warning btn-sm mb-2" form="" data-type="{{ other }}" data-url="{% url 'merge_data' %}" onclick="mergeItem(this)">Transfer data to different ledger</button>
+                {% elif request.perm.inventory_edit and other == "inventory" %}
+                <button class="btn btn-outline-warning btn-sm mb-2" form="" data-type="{{ other }}" data-url="{% url 'merge_data' %}" onclick="mergeItem(this)">Transfer data to different ledger</button>
+                {% elif request.perm.property_inv_edit and other == "property_inv" %}
+                <button class="btn btn-outline-warning btn-sm mb-2" form="" data-type="{{ other }}" data-url="{% url 'merge_data' %}" onclick="mergeItem(this)">Transfer data to different ledger</button>
+                {% elif request.perm.property_edit and other == "property" %}
+                <button class="btn btn-outline-warning btn-sm mb-2" form="" data-type="{{ other }}" data-url="{% url 'merge_data' %}" onclick="mergeItem(this)">Transfer data to different ledger</button>
+                {% elif request.perm.intangible_edit and other == "intangible" %}
+                <button class="btn btn-outline-warning btn-sm mb-2" form="" data-type="{{ other }}" data-url="{% url 'merge_data' %}" onclick="mergeItem(this)">Transfer data to different ledger</button>
+                {% elif request.perm.bio_edit and other == "bio" %}
+                <button class="btn btn-outline-warning btn-sm mb-2" form="" data-type="{{ other }}" data-url="{% url 'merge_data' %}" onclick="mergeItem(this)">Transfer data to different ledger</button>
+                {% elif request.perm.progress_edit and other == "progress" %}
+                <button class="btn btn-outline-warning btn-sm mb-2" form="" data-type="{{ other }}" data-url="{% url 'merge_data' %}" onclick="mergeItem(this)">Transfer data to different ledger</button>
+                {% elif request.perm.others_edit and other == "others" %}
+                <button class="btn btn-outline-warning btn-sm mb-2" form="" data-type="{{ other }}" data-url="{% url 'merge_data' %}" onclick="mergeItem(this)">Transfer data to different ledger</button>
+                {% else %}
+                  {% if request.perm.journal_edit and other == "tax" %}
+                  <button class="btn btn-outline-warning btn-sm mb-2" form="" data-type="{{ other }}" data-url="{% url 'merge_data' %}" onclick="mergeItem(this)">Transfer data to different ledger</button>
+                  {% endif %}
+                {% endif %}
+              {% endif %}
+              {% if other == "property_inv" or other == "property" or other == "others" %}
+              <button class="btn btn-outline-secondary btn-sm mb-2" form="" data-type="{{ other }}" data-url="{% url 'other_amortize_get' other %}" onclick="addItem(this)">Create Depreciation / Amortization Entry</button>
+              {% endif %}
+            {% endif %}
+            <div class="table-responsive flex-grow-1 overflow-auto" style="height: 50dvh; width: 75dvw;">
+              <table class="table table-hover mb-0">
+                <colgroup>
+                  <col style="width:5%">
+                  <col style="width:25%">
+                  <col style="width:30%">
+                  <col style="width:10%">
+                  <col style="width:10%">
+                  <col style="width:10%">
+                  <col style="width:10%">
+                  <col style="width:10%">
+                </colgroup>
+                <thead class="text-center">
+                  <tr>
+                    <th><input type="checkbox" id="checkAll"></th>
+                    {% if other == "tax" %}
+                    <th colspan="5">Tax Accounts</th>
+                    <th>Balance</th>
+                    {% elif other == "accountable" %}
+                    <th colspan="6">Accountability</th>
+                    {% else %}
+                    <th>Account</th>
+                    <th>Description</th>
+                    <th>Total</th>
+                    <th>Accumulated</th>
+                    <th>Additions</th>
+                    <th>Balance</th>
+                    {% endif %}
+                    <th></th>
+                  </tr>
+                </thead>
+                <tbody id="tableBody" data-ledger="" data-journal="" data-token="{{ random_token }}">
+                  {% include 'other_panel_list.html' %}
+                </tbody>
+              </table>
+            </div>
+          </div>
+          <button type="button" class="btn btn-sm btn-outline-secondary" data-url="{% url 'report_print' %}" data-type="{{ other }}" data-token="" data-title="Ledgers" data-message="Confirm printing of ledger?" data-note="" id="printReport" onclick="triggerPrintReport(this)">Print</button>
+          <button class="btn btn-sm btn-outline-secondary" onclick="toggleReportDetails()" id="toggleReport"><i class="fas fa-eye"></i></button>
+          <button class="btn btn-outline-secondary btn-sm" onclick="reloadResult()"><i class="fas fa-refresh"></i></button>
+          
+          <div class="d-flex justify-content-end gap-2 flex-nowrap flex-shrink-0" style="white-space:nowrap;">
+            {% if not other == "accountable" %}
+              <select class="form-select form-select-sm w-auto" id="funds" data-url="">
+                <option value="" selected>Select Fund</option>
+                {% for i in funds %}
+                  <option value="{{ i.token }}">{{ i.fund_code }} {{ i.fund_name }}</option>
+                {% endfor %}
+              </select>
+              <select class="form-select form-select-sm w-auto" id="specials" data-url="">
+                <option value="" selected>Select Special Account</option>
+                {% for i in specials %}
+                  <option value="{{ i.token }}">{{ i.special_code }} {{ i.special_name }}</option>
+                {% endfor %}
+              </select>
+              {% if not other == "tax" %}
+              <select class="form-select form-select-sm w-auto" id="sorts" data-url="">
+                <option value="" selected>Sort</option>
+                <option value="code">Code</option>
+                <option value="name">Name</option>
+              </select>
+              {% endif %}
+              <div class="ps-3">
+                <input class="form-check-input me-1" type="checkbox" id="previous_period">
+              <label class="form-check-label mb-0" for="previous_period">Show Previous Periods</label>
+              </div>
+            {% endif %}
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="card h-100">
+      <div class="card-body d-flex flex-column sheetContainer" style="height: 65dvh;">
+        <div class="table-responsive flex-grow-1 overflow-auto" id="selectBody"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+<script src="{% static 'js/ledger_panel.js' %}"></script>
+{% endblock %}

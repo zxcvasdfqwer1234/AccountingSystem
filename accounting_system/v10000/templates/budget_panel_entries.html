@@ -1,0 +1,30 @@
+{% load humanize %}
+<td colspan="999" class="p-2">
+  <div style="border-left: 4px solid; padding: 10px 20px;">
+    <table class="table table-sm mb-0" style="max-height: 100px; overflow-y: auto;">
+      <colgroup>
+        <col style="width: 80%">
+        <col style="width: 20%">
+      </colgroup>
+      <thead class="fw-bold">
+        <th>Budget Account</th>
+        <th class="text-end">Amount</th>
+      </thead>
+      <tbody>
+        <tr colspan="6">          
+            <button class="btn btn-outline-primary btn-sm flex-fill" data-url="{% url 'transaction_get' journal_token=token mode='view' %}" onclick="window.open(this.dataset.url, '_blank')" title="Update Journal Entry">Update Journal Entry</button>
+        </tr>
+        {% for e in entries %}
+        <tr class="journal-entry-row">
+            <td class="text-muted">{{ e.entry_budget.budget_code }} {{ e.entry_budget.budget_name }}</td>
+            <td class="text-end">{% if e.entry_amount == 0 %}-{% else %}{{ e.entry_amount|floatformat:2|intcomma }}{% endif %}</td>
+        </tr>
+        {% empty %}
+        <tr class="journal-entry-row">
+          <td class="text-muted">No Entry</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</td>

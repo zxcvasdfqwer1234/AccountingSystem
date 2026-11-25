@@ -1,0 +1,31 @@
+<table class="table table-sm table-bordered table-hover">
+  <colgroup>
+    <col style="width:3%">
+    <col style="width:10%">
+    <col style="width:10%">
+    <col style="width:10%">
+    <col style="width:10%">
+    <col style="width:10%">
+    <col style="width:10%">
+    <col style="width:20%">
+    <col style="width:8%">
+    <col style="width:9%">
+  </colgroup>
+  <thead>
+    <tr>
+      <th class="text-center">Entries</th>
+      <th>Fund</th>
+      <th>Date</th>
+      <th>Journal Type</th>
+      <th>Journal Entry Number</th>
+      <th>Budget Entry Number</th>
+      <th>Name</th>
+      <th>Particulars</th>
+      <th class="text-end">Amount</th>
+      <th></th>
+    </tr>
+  </thead>
+  <tbody id="journal_table_body">
+    {% include "transaction_panel_list.html" %}
+  </tbody>
+</table>

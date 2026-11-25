@@ -1,0 +1,47 @@
+<div class="modal-dialog modal-lg">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h5 class="modal-title">{{ modal_title }}</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body">
+            <form id="form">
+                {% csrf_token %}
+                <div class="mb-3" id="holder_class">
+                    <label for="account_">Account</label> 
+                    <select class="form-select" id="account_" name="account" {% if mode == "view" %}disabled{% endif %} {% if exist %} disabled {% endif %} required>
+                        <option value="">— Select Parent Account —</option>
+                        {% for i in accounts %} 
+                        <option value="{{ i.token }}" {% if i.token == sub_item.sub_account_id %} selected {% endif %}>{{ i.account_code }} - {{ i.account_name }}</option>
+                        {% endfor %} 
+                    </select>
+                </div>
+                <div class="mb-3">
+                    <label for="code">Code</label> 
+                    <input type="text" class="form-control" id="code" name="code" value="{{ sub_item.sub_code }}" {% if mode == "view" %}disabled{% endif %} required> 
+                </div>
+                <div class="mb-3">
+                    <label for="name">Name</label>
+                    <input type="text" class="form-control" id="name" name="name" value="{{ sub_item.sub_name }}" title="Name" {% if mode == "view" %}disabled{% endif %} required>
+                </div>
+                <div class="modal-footer">
+                    {% if mode == "add" %}
+                        {% if request.perm.account_add %}
+                        <button type="submit" id="saveBtn" class="btn btn-success" form="form" data-url="{% url 'sub_account_get' %}" data-new="new" onclick="save(this,event)">Save Sub Account Category</button>
+                        {% endif %}
+                    {% elif mode == "view" %}
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>             
+                        {% if request.perm.account_edit %}
+                        <button type="button" class="btn btn-primary" data-token="{{ token }}" data-mode="edit" data-url="{% url 'sub_account_get' %}" onclick="oBtn(this)" id="updateBtn">Update</button>
+                        {% endif %}
+                    {% elif mode == "edit" %}
+                        <button type="button" class="btn btn-secondary" data-token="{{ token }}" data-mode="view" data-url="{% url 'sub_account_get' %}" onclick="oBtn(this)" id="cancelEdit">Cancel</button>
+                        {% if request.perm.account_edit %}
+                        <button type="submit" id="saveBtn" class="btn btn-success" data-token="{{ token }}" data-url="{% url 'sub_account_get' %}" onclick="save(this,event)">Save</button>
+                        {% endif %}
+                    {% endif %}
+                </div>
+            </form>
+        </div>
+    </div>
+</div>

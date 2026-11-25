@@ -1,0 +1,58 @@
+<div class="d-flex justify-content-between align-items-center" style="max-width: 100%; overflow-x:auto; overflow-y:hidden; flex-wrap:nowrap;">
+    <div class="d-flex justify-content-end gap-2 flex-nowrap flex-shrink-0 pe-3" style="white-space:nowrap;">
+    {% if status == 'approved' %}
+        <span class="mb-2">Budget entries cannot be modified.</span>
+    {% else %}
+      {% if budget_mode == 'view' %}
+          {% if request.perm.budget_entries_edit %}
+          <button type="button" class="btn btn-sm btn-warning mb-2" id="modifyBudgetBtn" form="budgetForm"  data-url="{{ budget_view }}" onclick="modifyBudget(this)">Modify</button>
+          {% endif %}
+      {% elif budget_mode == 'edit' %}
+          {% if request.perm.budget_entries_edit %}
+          <button type="button" class="btn btn-sm btn-danger mb-2" id="clearBudgetBtn" form="budgetForm" data-url="{{ budget_view }}" onclick="modifyBudget(this)">Cancel</button>
+          <button type="button" class="btn btn-sm btn-success mb-2" id="saveBudgetBtn" form="budgetForm" data-url="{{ budget_view }}" onclick="saveBudget(this)">Save</button>
+          {% endif %}
+      {% endif %}
+    {% endif %}
+      {% if budget_preparer %}
+      <span class="mb-2 small">Preparer : {{ budget_preparer }}</span>
+      {% endif %}
+    </div>
+    {% if budget_mode != 'view' and budget_status != 'modify' %}
+    <div class="d-flex justify-content-end gap-2 flex-nowrap flex-shrink-0" style="white-space:nowrap;">
+      <div class="btn-group btn-group-sm mb-1" role="group">
+        <button class="btn btn-outline-danger btn-sm" id="removeBudgetBtn" >
+          <i class="fas fa-minus"></i> Clear Budget Entries
+        </button>
+        <button class="btn btn-outline-primary btn-sm" id="addBudgetBtn" >
+          <i class="fas fa-plus"></i> Add Budget
+        </button>
+      </div>
+    </div>
+    {% endif %}
+</div>
+<div class="table-responsive flex-grow-1" style="overflow-y:auto; height: 45dvh;">
+  <table class="table table-sm table-bordered table-hover table-fixed" style="width: 100%; min-width: 900px; overflow-y: auto;">
+      <colgroup>
+        <col style="width:70%;">
+        <col style="width:15%;">
+        <col style="width:10%;">
+      </colgroup>
+      <thead>
+        <tr>
+          <th>Budget Account</th>
+          <th>Amount</th>
+          <th></th>
+        </tr>
+      </thead>
+    <tbody id="budget_table_body"></tbody>
+  </table>
+</div>
+
+
+<script id="transaction-data-budget" data-mode="{{ budget_mode }}" type="application/json">
+  {
+    "form": {{ entry_forms_budget_json|safe }},
+    "entries": {{ entry_rows_budget_json|safe }}
+  } 
+</script>

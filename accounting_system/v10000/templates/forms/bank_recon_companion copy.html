@@ -1,0 +1,294 @@
+<style>
+.reportFormat table {
+    width: 100%;
+}
+
+.reportFormat th, td {
+    padding: 4px;
+    vertical-align: top;
+}
+
+.reportFormat thead { 
+    display: table-header-group; 
+}
+
+.reportFormat tr { 
+    break-inside: avoid; 
+}
+
+.reportFormat .table_head {
+    border-bottom: 3px solid;
+}
+
+.reportFormat .sub_total_body tr {
+    border: 1px solid;
+}
+
+.reportFormat .sub_row {
+    border-top: 1px solid;
+    border-bottom: 1px solid;
+}
+
+.reportFormat .sub_total_row {
+    border-top: 1px solid;
+    border-bottom: 1px solid;
+}
+
+.reportFormat .total_row {
+    border-top: 1px solid; 
+    border-bottom: 3px double ;
+}
+</style>
+<div class="reportFormat">
+    <table class="head-table" style="width: 100%; table-layout: fixed; border-collapse: collapse;">
+        <tr>
+            <td style="width: 1in; vertical-align: top; text-align: right;">
+                {% if main.logo_left %}
+                <img src="{{ main.logo_left }}"
+                    style="width: 1in; height: 1in; object-fit: contain;"
+                    alt="Left Logo">
+                {% endif %}
+            </td>
+            <td style="width: 60%; min-width: 0; padding: 0;">
+                <table class="mb-2">
+                    {% if main.address_1 %}
+                    <tr>
+                        <td class="text-center header-title fw-bold" style="font-size: 1rem;">
+                        <div>{{ main.address_1 }}</div>
+                        </td>
+                    </tr>
+                    {% endif %}
+                    {% if main.address_2 %}
+                    <tr>
+                        <td class="text-center header-title fw-bold" style="font-size: 1rem;">
+                        <div>{{ main.address_2 }}</div>
+                        </td>
+                    </tr>
+                    {% endif %}
+                    {% if main.address_3 %}
+                    <tr>
+                        <td class="text-center header-title fw-bold" style="font-size: 1rem;">
+                        <div>{{ main.address_3 }}</div>
+                        </td>
+                    </tr>
+                    {% endif %}
+                    {% if main.address_4 %}
+                    <tr>
+                        <td class="text-center header-title fw-bold" style="font-size: 1rem;">
+                        <div>{{ main.address_4 }}</div>
+                        </td>
+                    </tr>
+                    {% endif %}
+                    {% if main.name %}
+                    <tr>
+                        <td class="text-center header-title fw-bold" style="font-size: 1.5rem;">
+                        <div>{{ main.name }}</div>
+                        </td>
+                    </tr>
+                    {% endif %}
+                    <tr>
+                        <td class="text-center header-title fw-bold" style="font-size: 2rem;">
+                            <div>{{ main.bank_recon }}</div>
+                        </td>
+                    </tr>
+                </table>
+            </td>
+            <td style="width: 1in; vertical-align: top; text-align: left;">
+                {% if main.logo_right %}
+                <img src="{{ main.logo_right }}"
+                    style="width: 1in; height: 1in; object-fit: contain;"
+                    alt="Right Logo">
+                {% endif %}
+            </td>
+        </tr>
+    </table>
+    <table class="mb-2 head-table">
+        <tr class="info">
+            <td class="text-center header-title fw-bold" style="font-size: 1rem;">
+                {% if report_start and report_end %}
+                {{ report_start|date:"F d, Y" }} to {{ report_end|date:"F d, Y" }}
+                {% endif %}
+            </td>
+        </tr>
+        <tr class="info">
+            <td class="text-center header-title fw-bold" style="font-size: 1rem;">
+                {{ report_bank }}
+            </td>
+        </tr>
+    </table>
+    <table class="mb-2 main-table">
+        <tbody>
+            {% load humanize %}
+            <tr>
+                <table class="main-table">
+                    <colgroup>
+                        <col style="width:10%">
+                        <col style="width:10%">
+                        <col style="width:10%">
+                        <col style="width:20%">
+                        <col style="width:15%">
+                        <col style="width:20%">
+                    </colgroup>
+                    <thead class="table_head_main text-center align-middle">
+                        <tr>
+                            <th colspan="5" class="text-start">Balance Per Book</th>
+                            <th class="text-end">{% if recon.book_balance %}{{ recon.book_balance|floatformat:2|intcomma }}{% else %}-{% endif %}</th>
+                        </tr>
+                    </thead>
+                    <tbody class="table_body_main">
+                        {% if recon.cm %}
+                            <tr>
+                                <td colspan="5" class="ps-3">Add: Credit Memo</td>
+                            </tr>
+                            {% for i in recon.cm %}
+                            <tr class="fst-italic">
+                                <td class="ps-5">{{ i.date|date:"F d, Y" }}</td>
+                                <td>{{ i.check }}</td>
+                                <td>{{ i.reference }}</td>
+                                <td>{{ i.particulars }}</td>
+                                <td class="text-end">{% if i.amount %}{{ i.amount|floatformat:2|intcomma }}{% else %}-{% endif %}</td>
+                            </tr>
+                            {% endfor %}
+                            <tr class="sub_row">
+                                <td colspan="4" class="ps-3">Total Credit Memo</td>
+                                <td class="text-end">{% if recon.cm_balance %}{{ recon.cm_balance|floatformat:2|intcomma }}{% else %}-{% endif %}</td>
+                                <td class="text-end">{% if recon.cm_balance %}{{ recon.cm_balance|floatformat:2|intcomma }}{% else %}-{% endif %}</td>
+                            </tr>
+                        {% endif %}
+                        {% if recon.dm %}
+                            <tr>
+                                <td colspan="5" class="ps-3">Less: Debit Memo</td>
+                            </tr>
+                            {% for i in recon.dm %}
+                            <tr class="fst-italic">
+                                <td class="ps-5">{{ i.date|date:"F d, Y" }}</td>
+                                <td>{{ i.check }}</td>
+                                <td>{{ i.reference }}</td>
+                                <td>{{ i.particulars }}</td>
+                                <td class="text-end">{% if i.amount %}{{ i.amount|floatformat:2|intcomma }}{% else %}-{% endif %}</td>
+                            </tr>
+                            {% endfor %}
+                            <tr class="sub_row">
+                                <td colspan="4" class="ps-3">Total Debit Memo</td>
+                                <td class="text-end">{% if recon.dm_balance %}{{ recon.dm_balance|floatformat:2|intcomma }}{% else %}-{% endif %}</td>
+                                <td class="text-end">{% if recon.dm_balance %}{{ recon.dm_balance|floatformat:2|intcomma }}{% else %}-{% endif %}</td>
+                            </tr>
+                        {% endif %}
+                        {% if recon.book_others %}
+                            <tr>
+                                <td colspan="5" class="ps-3">Add/(Deduct): Other Reconciling Items</td>
+                            </tr>
+                            {% for i in recon.book_others %}
+                            <tr class="fst-italic">
+                                <td class="ps-5">{{ i.date|date:"F d, Y" }}</td>
+                                <td>{{ i.check }}</td>
+                                <td>{{ i.reference }}</td>
+                                <td>{{ i.particulars }}</td>
+                                <td class="text-end">{% if i.amount %}{{ i.amount|floatformat:2|intcomma }}{% else %}-{% endif %}</td>
+                            </tr>
+                            {% endfor %}
+                            <tr class="sub_row">
+                                <td colspan="4" class="ps-3">Total Other Reconciling Items</td>
+                                <td class="text-end">{% if recon.book_others_balance %}{{ recon.book_others_balance|floatformat:2|intcomma }}{% else %}-{% endif %}</td>
+                                <td class="text-end">{% if recon.book_others_balance %}{{ recon.book_others_balance|floatformat:2|intcomma }}{% else %}-{% endif %}</td>
+                            </tr>
+                        {% endif %}
+                        <tr class="total_row">
+                            <td colspan="5" class="fw-bold">Adjusted Book Balance</td>
+                            <td class="text-end fw-bold">{% if recon.book_adjusted %}{{ recon.book_adjusted|floatformat:2|intcomma }}{% else %}-{% endif %}</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </tr>
+            <tr><br/></tr>
+            <tr>
+                <table class="main-table">
+                    <colgroup>
+                        <col style="width:10%">
+                        <col style="width:10%">
+                        <col style="width:10%">
+                        <col style="width:20%">
+                        <col style="width:15%">
+                        <col style="width:20%">
+                    </colgroup>
+                    <thead class="table_head_main text-center align-middle">
+                        <tr>
+                            <th colspan="5" class="text-start">Balance Per Bank</th>
+                            <th class="text-end">{% if recon.bank_balance %}{{ recon.bank_balance|floatformat:2|intcomma }}{% else %}-{% endif %}</th>
+                        </tr>
+                    </thead>
+                    <tbody class="table_body_main">
+                        {% if recon.dit %}
+                            <tr>
+                                <td colspan="5" class="ps-3">Add: Deposit in Transit</td>
+                            </tr>
+                                {% for i in recon.dit %}
+                                <tr class="fst-italic">
+                                    <td class="ps-5">{{ i.date|date:"F d, Y" }}</td>
+                                    <td>{{ i.check }}</td>
+                                    <td>{{ i.reference }}</td>
+                                    <td>{{ i.particulars }}</td>
+                                    <td class="text-end">{% if i.amount %}{{ i.amount|floatformat:2|intcomma }}{% else %}-{% endif %}</td>
+                                </tr>
+                                {% endfor %}
+                            <tr class="sub_row">
+                                <td colspan="4" class="ps-3">Total Deposit in Transit:</td>
+                                <td class="text-end">{% if recon.dit_balance %}{{ recon.dit_balance|floatformat:2|intcomma }}{% else %}-{% endif %}</td>
+                                <td class="text-end">{% if recon.dit_balance %}{{ recon.dit_balance|floatformat:2|intcomma }}{% else %}-{% endif %}</td>
+                            </tr>
+                        {% endif %}
+                        {% if recon.oc %}
+                            <tr>
+                                <td colspan="5" class="ps-3">Less: Outstanding Checks</td>
+                            </tr>
+                            {% for i in recon.oc %}
+                            <tr class="fst-italic">
+                                <td class="ps-5">{{ i.date|date:"F d, Y" }}</td>
+                                <td>{{ i.check }}</td>
+                                <td>{{ i.reference }}</td>
+                                <td>{{ i.particulars }}</td>
+                                <td class="text-end">{% if i.amount %}{{ i.amount|floatformat:2|intcomma }}{% else %}-{% endif %}</td>
+                            </tr>
+                            {% endfor %}
+                            <tr class="sub_row">
+                                <td colspan="4" class="ps-3">Total Outstanding Checks</td>
+                                <td class="text-end">{% if recon.oc_balance %}{{ recon.oc_balance|floatformat:2|intcomma }}{% else %}-{% endif %}</td>
+                                <td class="text-end">{% if recon.oc_balance %}{{ recon.oc_balance|floatformat:2|intcomma }}{% else %}-{% endif %}</td>
+                            </tr>
+                        {% endif %}
+                        {% if recon.bank_others %}
+                            <tr>
+                                <td colspan="5" class="ps-3">Add/(Deduct): Other Reconciling Items</td>
+                            </tr>
+                            {% for i in recon.bank_others %}
+                            <tr class="fst-italic">
+                                <td class="ps-5">{{ i.date|date:"F d, Y" }}</td>
+                                <td>{{ i.check }}</td>
+                                <td>{{ i.reference }}</td>
+                                <td>{{ i.particulars }}</td>
+                                <td class="text-end">{% if i.amount %}{{ i.amount|floatformat:2|intcomma }}{% else %}-{% endif %}</td>
+                            </tr>
+                            {% endfor %}
+                            <tr class="sub_row">
+                                <td colspan="4" class="ps-3">Total Other Reconciling Items</td>
+                                <td class="text-end">{% if recon.bank_others_balance %}{{ recon.bank_others_balance|floatformat:2|intcomma }}{% else %}-{% endif %}</td>
+                                <td class="text-end">{% if recon.bank_others_balance %}{{ recon.bank_others_balance|floatformat:2|intcomma }}{% else %}-{% endif %}</td>
+                            </tr>
+                        {% endif %}
+                        <tr class="total_row">
+                            <td colspan="5" class="fw-bold">Adjusted Bank Balance</td>
+                            <td class="text-end fw-bold">{% if recon.bank_adjusted %}{{ recon.bank_adjusted|floatformat:2|intcomma }}{% else %}-{% endif %}</td>
+                        </tr>
+                        {% if recon.recon_difference %}
+                        <tr>
+                            <td colspan="5">Book and Bank Difference</td>
+                            <td class="text-end">{{ recon.recon_difference|floatformat:2|intcomma }}</td>
+                        </tr>
+                        {% endif %}
+                    </tbody>
+                </table>
+            </tr>
+        </tbody>
+    </table>
+    {% include 'forms/signatory_companion_preparer.html' %}
+</div>

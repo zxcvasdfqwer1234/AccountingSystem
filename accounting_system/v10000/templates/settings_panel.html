@@ -1,0 +1,30 @@
+{% extends "home.html" %}
+{% load static %}
+
+{% block content %}
+<div class="container-fluid my-4">
+  <h3 class="mb-3 pe-3">Settings</h3>
+
+  <div class="card shadow-sm">
+    <div class="card-body p-0">
+      <table class="table table-hover mb-0">
+        <colgroup>
+            <col style="width:30%">
+            <col style="width:40%">
+            <col style="width:20%">
+          </colgroup>
+        <thead>
+          <tr>
+            <th>Name</th>
+            <th>Explanation</th>
+            <th>Value</th>
+          </tr>
+        </thead>
+        <tbody id="tableBody">
+          {% include 'settings_panel_list.html' %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

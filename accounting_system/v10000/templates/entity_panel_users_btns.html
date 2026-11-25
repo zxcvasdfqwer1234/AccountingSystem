@@ -1,0 +1,9 @@
+{% if mode == 'view' %}
+  <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+  {% if request.perm.main_permission %} 
+  <button type="button" class="btn btn-primary" data-token="{{ token }}" data-user="{{ user }}" data-mode="edit" data-url="{% url 'entity_get' %}" onclick="oBtn(this)" id="updateBtn">Update</button>
+  {% endif %}
+{% elif mode == 'edit' %}
+  <button type="button" class="btn btn-secondary" data-token="{{ token }}" data-user="{{ user }}" data-mode="view" data-url="{% url 'entity_get' %}" onclick="oBtn(this)" id="updateBtn">Cancel</button>
+  <button type="submit" class="btn btn-success" form="form" data-token="{{ token }}" data-user="{{ user }}" data-url="{% url 'entity_get' %}" onclick="save(this,event)" id="saveBtn">Save</button>
+{% endif %}

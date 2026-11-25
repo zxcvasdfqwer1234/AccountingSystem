@@ -1,0 +1,37 @@
+<div class="modal-dialog modal-xl modal-dialog-centered">
+  <div class="modal-content">
+    <div class="modal-header">
+      <h5 class="modal-title">Permissions for {{ entity_name }}</h5>
+      <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+    </div>
+    <div class="modal-body modal-form-wrapper d-flex gap-3">
+      <div class="modal-left flex-fill">
+        <div style="height: 35dvh; overflow:auto;">
+          <table class="table" id="user">
+            <tbody>
+              {% for user in all_users %}
+              <tr>
+                <td data-token="{{ token }}" data-user="{{ user.profile.token }}" data-url="{% url 'entity_get' %}" onclick="viewItem(this)"><span>{{ user.profile.fullname }}</span></td>
+              </tr>
+              {% empty %}
+              <tr><td>No users found.</td></tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+      <div class="modal-right flex-fill">
+        <form id="form">
+          <div class="p-3" style="height: 35dvh; overflow:auto;">
+            {% csrf_token %}
+            <table id="permission" class="table">
+              {% include 'entity_panel_users_lists.html' %}
+            </table>
+          </div>
+          <div id="permission_btns">
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>

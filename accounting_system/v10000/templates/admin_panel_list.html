@@ -1,0 +1,48 @@
+{% for profile in profiles %}
+<tr>
+    <td>{{ profile.fullname }}</td>
+    <td>{{ profile.position }}</td>
+    <td>{{ profile.office }}</td>
+    <td>
+    <div class="btn-group btn-group-sm" role="group">
+        {% if request.perm.user_view %}
+        <button class="btn btn-outline-warning" id="{{ profile.token }}_view" data-token="{{ profile.token }}" data-url="{% url 'admin_get' %}" onclick="viewItem(this)" title="View Profile">
+            <i class="fas fa-eye"></i>
+        </button>
+        {% endif %}
+        {% if request.perm.user_toggle %}
+        {% if profile.user.is_active %}
+        <button class="btn btn-outline-success" data-token="{{ profile.token }}" data-url="{% url 'admin_deact' %}" data-title="{{ profile.fullname }}" data-message="Toggle User" data-note="Confirm to disable user" onclick="confirmInput(this)" title="Toggle User">
+            <i class="fas fa-toggle-on"></i>
+        </button>
+        {% else %}
+        <button class="btn btn-outline-secondary" data-token="{{ profile.token }}" data-url="{% url 'admin_react' %}" data-title="{{ profile.fullname }}" data-message="Toggle User" data-note="Confirm to enable user" onclick="confirmInput(this)" title="Toggle User">
+            <i class="fas fa-toggle-off"></i>
+        </button>
+        {% endif %}
+        {% endif %}
+        {% if request.perm.user_logout %}
+            {% if profile.is_logged_in %}
+                <button class="btn btn-outline-info" data-token="{{ profile.token }}" data-url="{% url 'admin_logout' %}" data-title="{{ profile.fullname }}" data-message="Logout this user?" data-note="Any unfinished work might not be saved" onclick="confirmInput(this)" title="Logout User"><i class="fas fa-user-times"></i></button>
+            {% else %}               
+                <button class="btn btn-outline-secondary" data-token="{{ profile.token }}" data-url="{% url 'admin_logout' %}" data-title="{{ profile.fullname }}" data-message="Logout this user?" data-note="Any unfinished work might not be saved" onclick="confirmInput(this)" title="Logout User"><i class="fas fa-user-slash"></i></button>
+            {% endif %}
+        {% endif %}
+        {% if request.perm.user_reset %}
+        <button class="btn btn-outline-danger" data-token="{{ profile.token }}" data-url="{% url 'admin_reset' %}" data-title="{{ profile.fullname }}" data-message="Reset user password to default?" data-note="This action cannot be undone." onclick="confirmInput(this)" title="Reset Password">
+            <i class="fas fa-key"></i>
+        </button>
+        {% endif %}
+        {% if request.perm.user_delete %}
+        <button class="btn btn-outline-danger" data-token="{{ profile.token }}" data-url="{% url 'admin_delete' %}" data-title="{{ profile.fullname }}" data-message="Type the name to confirm deleting" data-note="This action cannot be undone." data-password="confirm" onclick="confirmInput(this)" title="Remove User">
+            <i class="fas fa-trash-alt"></i>
+        </button>
+        {% endif %}
+    </div>
+    </td>
+</tr>
+{% empty %}
+<tr>
+    <td colspan="5" class="text-center text-muted">No Users found.</td>
+</tr>
+{% endfor %}
