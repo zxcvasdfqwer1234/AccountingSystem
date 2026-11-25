@@ -59,7 +59,7 @@ class DBConfigUI:
 
         self.create_widgets()
         self.load_config()
-        if not self.project_path.get():
+        if not self.project_path or not self.project_path.get():
             return
 
         if self.is_server_running():
