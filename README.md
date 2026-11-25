@@ -57,6 +57,7 @@ AccountingSystem/
 8. Refresh dependencies
 9. Create and configure .env file
    ```bash
+      DJANGO_APPLICATION=Accounting
       DEFAULT_USER_PASSWORD=default password of each user added
       SECRET_KEY=anything
       DATABASE_NAME=mysql name (not sqlite3)
