@@ -34,6 +34,15 @@ try {
         '^AccountingSystem_v(\d{8}_\d{6})\.zip$'
     ).Groups[1].Value
 
+    # Get SHA256 from GitHub
+    $githubHash = $asset.digest
+
+    if (!$githubHash -or $githubHash -notmatch '^sha256:([a-fA-F0-9]{64})$') {
+        throw 'GitHub release does not contain a valid SHA256 digest.'
+    }
+
+    $githubHash = $Matches[1].ToUpper()
+
     $currentFile = Join-Path $app '.version'
     $current = ''
 
@@ -53,26 +62,73 @@ try {
         return
     }
 
-    Write-Host "`n[2/5] Downloading release..."
-
-    if (Test-Path $tmp) {
-        Remove-Item $tmp -Recurse -Force
+    # Prepare temporary directory without deleting existing ZIP
+    if (!(Test-Path $tmp)) {
+        New-Item -ItemType Directory -Path $tmp -Force | Out-Null
     }
-
-    New-Item -ItemType Directory -Path $tmp -Force | Out-Null
 
     $zip = Join-Path $tmp 'release.zip'
 
-    Invoke-WebRequest `
-        -Uri $asset.browser_download_url `
-        -OutFile $zip `
-        -Headers @{'User-Agent'='AccountingSystem-Updater'}
+    Write-Host "`n[2/5] Checking existing ZIP..."
 
-    Write-Host "Downloaded: $($asset.name)"
+    $useExisting = $false
+
+    if (Test-Path $zip) {
+        $localHash = (
+            Get-FileHash -Path $zip -Algorithm SHA256
+        ).Hash.ToUpper()
+
+        if ($localHash -eq $githubHash) {
+            Write-Host 'Existing ZIP SHA256 matches GitHub.' -ForegroundColor Green
+            Write-Host 'Reusing existing ZIP. Skipping download.'
+            $useExisting = $true
+        } else {
+            Write-Host 'Existing ZIP SHA256 does not match GitHub.' -ForegroundColor Yellow
+            Write-Host 'Downloading latest release instead.'
+            Remove-Item $zip -Force
+        }
+    }
+
+    if (!$useExisting) {
+        Write-Host "`nDownloading release..."
+
+        Invoke-WebRequest `
+            -Uri $asset.browser_download_url `
+            -OutFile $zip `
+            -Headers @{'User-Agent'='AccountingSystem-Updater'}
+
+        Write-Host "Downloaded: $($asset.name)"
+
+        # Verify downloaded ZIP
+        Write-Host "`nVerifying downloaded ZIP SHA256..."
+
+        $localHash = (
+            Get-FileHash -Path $zip -Algorithm SHA256
+        ).Hash.ToUpper()
+
+        if ($localHash -ne $githubHash) {
+            throw @"
+SHA256 VERIFICATION FAILED!
+
+GitHub SHA256:    $githubHash
+Downloaded SHA256: $localHash
+
+ZIP has been retained for inspection.
+"@
+        }
+
+        Write-Host 'SHA256 verification successful!' -ForegroundColor Green
+    }
 
     Write-Host "`n[3/5] Extracting release..."
 
     $extract = Join-Path $tmp 'extracted'
+
+    if (Test-Path $extract) {
+        Remove-Item $extract -Recurse -Force
+    }
+
+    New-Item -ItemType Directory -Path $extract -Force | Out-Null
 
     Expand-Archive -Path $zip -DestinationPath $extract -Force
 
@@ -119,11 +175,16 @@ try {
 
     Write-Host "`nUPDATE COMPLETED SUCCESSFULLY: $version" -ForegroundColor Green
 
+    # Delete temporary files only after successful update
     Remove-Item $tmp -Recurse -Force
+
+    Write-Host 'Temporary release files removed.'
+
 }
 catch {
     Write-Host "`nUPDATE ERROR: $($_.Exception.Message)" -ForegroundColor Red
     Write-Host $_.ScriptStackTrace
+    Write-Host "`nDownloaded ZIP has been retained, if available." -ForegroundColor Yellow
     exit 1
 }
 finally {
