@@ -1,9 +1,25 @@
 # Accounting System
-
 A web-based accounting system developed using Django and Python.
 
-## Technology Stack
+## ACCOUNTING FUNCTIONS
+Primarily for my personal use
 
+- Journalized Transactions `| Collections | Deposits |Cash Disbursements | Check Disbursements | Liquidation | General`
+- Fund Accounting
+- Special Accounts
+- Ledgers `| General | Subsidiary | Tax`
+- Trial Balance
+- Bank Reconciliation (Manual flagging of entries, no bank statement importing for now)
+
+The following functions are still not working:
+- Individual Receipts (May not be continued)
+- Budget
+- All financial reports
+
+
+Still needs a lot of optimization.
+
+## Technology
 - Python 3.13.5
 - Django 5.2.4
 - MySQL 8.0
@@ -12,9 +28,14 @@ A web-based accounting system developed using Django and Python.
 - HTML / CSS
 - Bootstrap
 - Tomselect
+- mDNS
+
+## Requirements
+- [MySQL Server](https://dev.mysql.com/downloads/windows/installer/8.0.html)
+- [Python 3.13.5](https://www.python.org/ftp/python/3.13.5/python-3.13.5-amd64.exe)
+- Required Python packages in `requirements.txt`
 
 ## Project Structure
-
 ```text
 AccountingSystem/
 ├── Accounting/           # Django project configuration
@@ -31,35 +52,19 @@ AccountingSystem/
 └── README.md
 ```
 
-## Requirements
-
-- MySQL Server
-- Python 3.13.5
-- Django 5.2.4
-- Required Python packages in `requirements.txt` inside Accounting folder
-- mDNS
-
 ## Installation
-
 1. Install Python 3.13.5 and MySQL Server 8.0
 2. Add mysql bin folder to `PATH` in system environment
-3. Restart the computer
-4. Clone the repository:
-   ```bash
-   git clone https://github.com/zxcvasdfqwer1234/AccountingSystem.git
-   ```
-5. Navigate to the project directory:
-   ```bash
-   cd AccountingSystem
-   ```
-6. Run server_launcher.exe
-7. Select virtual environment (venv) folder
-8. Refresh dependencies
-9. Create and configure .env file
+3. Restart the computer (must to continue)
+4. Get the latest release files from https://github.com/zxcvasdfqwer1234/AccountingSystemReleases/releases
+5. Download the latest zip and update.bat
+6. Create a folder where you want to place your server files
+7. Extract the zip file and copy update.bat to your selected folder
+8. Create and configure .env file on your selected folder
    ```bash
       DJANGO_APPLICATION=Accounting
       DEFAULT_USER_PASSWORD=default password of each user added
-      SECRET_KEY=a fernet sha256 key
+      SECRET_KEY=a fernet sha256 key (auto added on first run of server)
       SALT_KEY=any text can be used as salt
       DATABASE_NAME=mysql name (not sqlite3)
       DATABASE_HOST=mysql host
@@ -73,23 +78,17 @@ AccountingSystem/
       CORS_ALLOWED_ORIGINS=http://127.0.0.1:3000http://localhost:3000, (not yet used as next.js is not yet added, can be blank as of now)
    ```
    Configure any text after = of each line
-11. Select MySQL (Recommended) or SQLite3 as database
-12. Start the server
+   Any changes with .env you must exit server_launcher.exe if is running
+9. Run server_launcher.exe
+10. Select virtual environment (venv) folder
+11. Refresh dependencies
+12. Select MySQL (Recommended) or SQLite3 as database
+13. Start the server
 
-## ACCOUNTING FUNCTIONS
-Primarily for Philippine Local Government Unit
-
-- Journalized Transactions `| Collections | Deposits |Cash Disbursements | Check Disbursements | Liquidation | General`
-- Fund Accounting
-- Special Accounts
-- Ledgers `| General | Subsidiary | Tax`
-- Trial Balance
-- Bank Reconciliation (Manual flagging of entries, no bank statement importing for now)
-
-The following functions are still not working:
-- Individual Receipts
-- Budget
-- All financial reports
+## UPDATE
+1. Exit server_launcher.exe and stop all of its processes in the task manager (Cannot overwrite files if still running and may continue update but some files will conflict and causes errors)
+2. Run update.bat and wait to finish updating (This will get the latest zip from release repo)
+3. Run server_launcher.exe and start the server
 
 ## Database
 Database `migration` and `collectstatic` always run when starting the server.<br>
