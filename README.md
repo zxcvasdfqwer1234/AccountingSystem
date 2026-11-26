@@ -77,7 +77,7 @@ AccountingSystem/
       CSRF_TRUSTED_ORIGINS=http://127.0.0.1:8000,http://localhost:8000,http://127.0.0.1:3000,http://localhost:3000, (Add all trusted origin including of next.js) next.js is still not working and can be ignored
       CORS_ALLOWED_ORIGINS=http://127.0.0.1:3000http://localhost:3000, (not yet used as next.js is not yet added, can be blank as of now)
    ```
-   Configure any text after = of each line
+   Configure any text after = of each line<br>
    Any changes with .env you must exit server_launcher.exe if is running
 9. Run server_launcher.exe
 10. Select virtual environment (venv) folder
