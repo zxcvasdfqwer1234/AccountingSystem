@@ -1,7 +1,7 @@
-# Accounting System
+## Accounting System
 A web-based accounting system developed using Django and Python.
 
-## ACCOUNTING FUNCTIONS
+## Functions
 Primarily for my personal use
 
 - Journalized Transactions `| Collections | Deposits |Cash Disbursements | Check Disbursements | Liquidation | General`
@@ -85,7 +85,7 @@ AccountingSystem/
 12. Select MySQL (Recommended) or SQLite3 as database
 13. Start the server
 
-## UPDATE
+## Update
 1. Exit server_launcher.exe and stop all of its processes in the task manager (Cannot overwrite files if still running and may continue update but some files will conflict and causes errors)
 2. Run update.bat and wait to finish updating (This will get the latest zip from release repo)
 3. Run server_launcher.exe and start the server
