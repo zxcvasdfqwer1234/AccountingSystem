@@ -212,7 +212,6 @@ def report_view(request,report):
             report_date = getReportDate(request,cutoff_js)
             cutoff = readToken(request,cutoff_js)
             start_date,end_date = getCutoffRange2(request,entity,cutoff)
-
             rendered.update({
                 "report_form": report_form,
                 "report_start": start_date,
@@ -229,39 +228,38 @@ def report_view(request,report):
                 "report_url": "report_print",
                 "report_message": "Add Bank Reconciliation Statement",
             })
-
+ 
             if request.headers.get("x-requested-with") == "XMLHttpRequest":
-                
                 recon_pages = []
                 html = render_to_string(report_form, rendered)
                 recon_pages.append(f"""<div class="ledger-page page-break">{html}</div>""")
                 annex = 0
-                if recon["cm"]:
-                    annex += 1
-                    html = render_to_string(report_form_2, {**rendered,"annex":annex,"reconType":"cm"})
-                    recon_pages.append(f"""<div class="ledger-page page-break">{html}</div>""")
-                if recon["dm"]:
-                    annex += 1
-                    html = render_to_string(report_form_2, {**rendered,"annex":annex,"reconType":"dm"})
-                    recon_pages.append(f"""<div class="ledger-page page-break">{html}</div>""")
-                if recon["book_others"]:
-                    annex += 1
-                    html = render_to_string(report_form_2, {**rendered,"annex":annex,"reconType":"book_others"})
-                    recon_pages.append(f"""<div class="ledger-page page-break">{html}</div>""")
-                if recon["dit"]:
-                    annex += 1
-                    html = render_to_string(report_form_2, {**rendered,"annex":annex,"reconType":"dit"})
-                    recon_pages.append(f"""<div class="ledger-page page-break">{html}</div>""")
-                if recon["oc"]:
-                    annex += 1
-                    html = render_to_string(report_form_2, {**rendered,"annex":annex,"reconType":"oc"})
-                    recon_pages.append(f"""<div class="ledger-page page-break">{html}</div>""")
-                if recon["bank_others"]:
-                    annex += 1
-                    html = render_to_string(report_form_2, {**rendered,"annex":annex,"reconType":"bank_others"})
-                    recon_pages.append(f"""<div class="ledger-page page-break">{html}</div>""")
-
-
+                if recon:
+                    if recon["cm"]:
+                        annex += 1
+                        html = render_to_string(report_form_2, {**rendered,"annex":annex,"reconType":"cm"})
+                        recon_pages.append(f"""<div class="ledger-page page-break">{html}</div>""")
+                    if recon["dm"]:
+                        annex += 1
+                        html = render_to_string(report_form_2, {**rendered,"annex":annex,"reconType":"dm"})
+                        recon_pages.append(f"""<div class="ledger-page page-break">{html}</div>""")
+                    if recon["book_others"]:
+                        annex += 1
+                        html = render_to_string(report_form_2, {**rendered,"annex":annex,"reconType":"book_others"})
+                        recon_pages.append(f"""<div class="ledger-page page-break">{html}</div>""")
+                    if recon["dit"]:
+                        annex += 1
+                        html = render_to_string(report_form_2, {**rendered,"annex":annex,"reconType":"dit"})
+                        recon_pages.append(f"""<div class="ledger-page page-break">{html}</div>""")
+                    if recon["oc"]:
+                        annex += 1
+                        html = render_to_string(report_form_2, {**rendered,"annex":annex,"reconType":"oc"})
+                        recon_pages.append(f"""<div class="ledger-page page-break">{html}</div>""")
+                    if recon["bank_others"]:
+                        annex += 1
+                        html = render_to_string(report_form_2, {**rendered,"annex":annex,"reconType":"bank_others"})
+                        recon_pages.append(f"""<div class="ledger-page page-break">{html}</div>""")
+ 
                 html = "".join(recon_pages)
                 tab_id = request.headers.get("X-Report-Tab", "")
                 cache_key = f"preview_{report}_{tab_id}"

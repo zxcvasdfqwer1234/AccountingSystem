@@ -10,7 +10,7 @@ from django.http import HttpResponse, HttpResponseForbidden, JsonResponse
 from django.shortcuts import get_object_or_404,redirect
 from django.urls import reverse
 from hashids import Hashids
-from ..models import Entity,Entity_permission,ENTITY_PERMISSIONS
+from ..models import Entity,Entity_permission,ENTITY_PERMISSIONS,MAIN_PERMISSIONS
 from ..common import NonCashflowItem,InternalCashflowItem,CumulativeAccount,SuspenseAccount
 import re
 import uuid

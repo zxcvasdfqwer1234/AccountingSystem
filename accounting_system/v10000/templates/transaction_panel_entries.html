@@ -16,6 +16,90 @@
       <button class="btn btn-outline-primary btn-sm flex-fill mb-2" data-reload="{{ reload }}" data-url="{% url 'transaction_entry_get' %}" data-token="{{ entry_update.token }}" onclick="viewItem(this)" title="Update Entry">Update Selected Entry</button>
       {% endif %}
     {% endif %}
+    <div>
+    </div>
+    <div class="mb-2">
+      <table class="table table-sm mb-0">
+        <colgroup>
+          <col style="width: 20%">
+          <col style="width: 80%">
+        </colgroup>
+        <tbody>
+          {% if fund %}
+          <tr>
+            <td class="fw-bold">Fund</td>
+            <td>{{ fund }}</td>
+          </tr>
+          {% endif %}
+          {% if book %}
+          <tr>
+            <td class="fw-bold">Book</td>
+            <td>{{ book }}</td>
+          </tr>
+          {% endif %}
+          {% if date %}
+          <tr>
+            <td class="fw-bold">Date</td>
+            <td>{{ date }}</td>
+          </tr>
+          {% endif %}
+          {% if jev %}
+          <tr>
+            <td class="fw-bold">Journal Entry Number</td>
+            <td>{{ jev }}</td>
+          </tr>
+          {% endif %}
+          {% if ref %}
+          <tr>
+            <td class="fw-bold">Reference Number</td>
+            <td>{{ ref }}</td>
+          </tr>
+          {% endif %}
+          {% if check %}
+          <tr>
+            <td class="fw-bold">Check Number</td>
+            <td>{{ check }}</td>
+          </tr>
+          {% endif %}
+          {% if obr %}
+          <tr>
+            <td class="fw-bold">Obligation Number</td>
+            <td>{{ obr }}</td>
+          </tr>
+          {% endif %}
+          {% if name %}
+          <tr>
+            <td class="fw-bold">Name</td>
+            <td>{{ name }}</td>
+          </tr>
+          {% endif %}
+          {% if cashflow %}
+          <tr>
+            <td class="fw-bold">Cash Flow</td>
+            <td>{{ cashflow }}</td>
+          </tr>
+          {% endif %}
+          {% if transaction %}
+          <tr>
+            <td class="fw-bold">Transaction</td>
+            <td>{{ transaction }}</td>
+          </tr>
+          {% endif %}
+          {% if office %}
+          <tr>
+            <td class="fw-bold">Office</td>
+            <td>{{ office }}</td>
+          </tr>
+          {% endif %}
+          {% if particulars %}
+          <tr>
+            <td class="fw-bold">Particulars</td>
+            <td>{{ particulars }}</td>
+          </tr>
+          {% endif %}
+        </tbody>
+      </table>
+    </div>
     {% include 'transaction_panel_entries_lists.html' %}
   </div>
 </td>

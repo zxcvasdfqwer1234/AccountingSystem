@@ -428,14 +428,6 @@ def transaction_entries(request):
     if not journal:
         return JsonResponse({"status": "error", "message": "Cannot find the journal"})
 
-    (books, funds, specials, banks, taxes, accounts, cumulative,
-    accounts_cash, accounts_bank, accounts_prior, accounts_policy,
-    cashflows, transactions, names, journals, subsidiaries,
-    inventories, properties, properties_inv, intangibles, bioassets,
-    progress, others, groups, budgets, periods, cutoffs
-    ) = getList(request,entity,["funds","transactions","names","cashflows"])
-    offices = getListOffices(request,entity)
-
     journal_type = journal.journal_type
     status = journal.journal_approved_status
 
@@ -453,17 +445,33 @@ def transaction_entries(request):
     entries,other_entries = transaction_entries_helper(entity,journal,account,cashflow,reload_page)
     entry = fetchObject(entry,journal.entries)
 
-
+    #info
+    fund = journal.journal_fund
+    book = ""
+    date = journal.journal_date
+    jev = journal.journal_jev
+    ref = journal.journal_ref
+    check = journal.journal_check
+    obr = journal.journal_obr
+    name = journal.journal_name
+    cashflow = ""
+    transaction = journal.journal_transaction
+    office = journal.journal_office
+    particulars = journal.journal_particulars
     context = {
-        "mode": "view",
         "status": status,
-        "offices": offices,
-        "funds": funds,
-        "transactions": transactions,
-        "books": books,
-        "book_type": book_type,
-        "names": names,
-        "cashflows": cashflows,
+        "fund": fund,
+        "book": book,
+        "date": date,
+        "jev": jev,
+        "ref": ref,
+        "check": check,
+        "obr": obr,
+        "name": name,
+        "cashflow": cashflow,
+        "transaction": transaction,
+        "office": office,
+        "particulars": particulars,
         "token": token,
         "entry_update": entry,
         "entries": entries,
