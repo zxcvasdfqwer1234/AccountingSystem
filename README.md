@@ -137,4 +137,5 @@ Refer to the deployment configuration and server-specific requirements before de
 This is made for small scale users only and to be deployed at local area network (LAN) and not publicly due to security reasons but can be configured at your own risk.
 
 ## License
-Private repository. All rights reserved.
+This project is licensed under the MIT License. See the [LICENSE](LICENSE) file for details.
+Third-party dependencies are subject to their respective licenses. See [THIRD_PARTY_NOTICES](THIRD_PARTY_NOTICES/) for details.
