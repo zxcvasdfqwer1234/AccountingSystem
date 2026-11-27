@@ -32,7 +32,19 @@ class DBConfigUI:
         self.database_host=None
         self.database_port=None
         self.database_user=None
-        self.getEnv()
+        try:
+            self.getEnv()
+        except ValueError as e:
+            message = (
+                f"{e}\n\n"
+                "Please update your .env file "
+                "and restart the launcher."
+            )
+            try:
+                ctypes.windll.user32.MessageBoxW(0, message, "Accounting System - Configuration Error", 0x10)
+            except Exception:
+                pass
+            sys.exit(1)
         self.server_log = None
         if "--autostart" not in sys.argv:
             if not self.acquire_instance_lock():
@@ -76,21 +88,27 @@ class DBConfigUI:
             return
         
         with open(env_path,"r",encoding="utf-8") as f:
-            secret_key=None
-            server_hostname=None
             django_application=None
+            default_user_password=None
+            secret_key=None
+            salt_key=None
+            server_hostname=None
             database_name=None
             database_host=None
             database_port=None
             database_user=None
             for line in f:
                 line=line.strip()
-                if line.startswith("SECRET_KEY="):
-                    secret_key=line.split("=",1)[1].strip().strip('"').strip("'")
-                if line.startswith("SERVER_HOSTNAME="):
-                    server_hostname=line.split("=",1)[1].strip().strip('"').strip("'")
                 if line.startswith("DJANGO_APPLICATION"):
                     django_application=line.split("=",1)[1].strip().strip('"').strip("'")
+                if line.startswith("DEFAULT_USER_PASSWORD="):
+                    default_user_password=line.split("=",1)[1].strip().strip('"').strip("'")
+                if line.startswith("SECRET_KEY="):
+                    secret_key=line.split("=",1)[1].strip().strip('"').strip("'")
+                if line.startswith("SALT_KEY="):
+                    salt_key=line.split("=",1)[1].strip().strip('"').strip("'")
+                if line.startswith("SERVER_HOSTNAME="):
+                    server_hostname=line.split("=",1)[1].strip().strip('"').strip("'")
                 if line.startswith("DATABASE_NAME"):
                     database_name=line.split("=",1)[1].strip().strip('"').strip("'")
                 if line.startswith("DATABASE_HOST"):
@@ -99,10 +117,19 @@ class DBConfigUI:
                     database_port=line.split("=",1)[1].strip().strip('"').strip("'")
                 if line.startswith("DATABASE_USER"):
                     database_user=line.split("=",1)[1].strip().strip('"').strip("'")
+                if line.startswith("DATABASE_PASSWORD"):
+                    database_user=line.split("=",1)[1].strip().strip('"').strip("'")
 
+            if not django_application:
+                raise ValueError("Django application cannot be empty.")
+            if not default_user_password:
+                raise ValueError("Default user password cannot be empty.")
+            if not salt_key:
+                raise ValueError("Salt key cannot be empty.")
+            
+            self.django_application = django_application
             self.secret_key = secret_key
             self.server_hostname = server_hostname
-            self.django_application = django_application
             self.database_name=database_name
             self.database_host=database_host
             self.database_port=database_port
