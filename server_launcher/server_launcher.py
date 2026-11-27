@@ -117,8 +117,6 @@ class DBConfigUI:
                     database_port=line.split("=",1)[1].strip().strip('"').strip("'")
                 if line.startswith("DATABASE_USER"):
                     database_user=line.split("=",1)[1].strip().strip('"').strip("'")
-                if line.startswith("DATABASE_PASSWORD"):
-                    database_user=line.split("=",1)[1].strip().strip('"').strip("'")
 
             if not django_application:
                 raise ValueError("Django application cannot be empty.")
