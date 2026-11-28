@@ -21,12 +21,14 @@ ENV_PATH = os.path.join(PROJECT_DIR, ".env")
 BOOT_TASK_NAME = "Server_PAQN"
 INSTANCE_EVENT_PREFIX = "Global\\PAQNLauncherShow_"
 
+class EnvFileNotFoundError(Exception):
+    pass
+
 class DBConfigUI:
     def __init__(self, root):
         self.root = root
         self.project_path = os.path.abspath(PROJECT_DIR)
-        self.dangjo_application=None
-        self.server_hostname=None
+        self.django_application=None
         self.secret_key=None
         self.database_name=None
         self.database_host=None
@@ -35,12 +37,25 @@ class DBConfigUI:
         self.server_script=None
         self.server_host="127.0.0.1"
         self.server_port=None
+        self.server_hostname=None
         try:
             self.getEnv()
+        except EnvFileNotFoundError as e:
+            message = (
+                f"{e}\n\n"
+                "Please create .env file "
+                "and restart the launcher."
+            )
+            try:
+                ctypes.windll.user32.MessageBoxW(0, message, "Accounting System - .env Error", 0x10)
+            except Exception:
+                pass
+            sys.exit(1)
+
         except ValueError as e:
             message = (
                 f"{e}\n\n"
-                "Please update your .env file "
+                "Please update .env file "
                 "and restart the launcher."
             )
             try:
@@ -87,7 +102,7 @@ class DBConfigUI:
     def getEnv(self):
         env_path=ENV_PATH
         if not os.path.exists(env_path):
-            return
+            raise EnvFileNotFoundError(f".env file not found: \n\n{env_path}")
         
         with open(env_path,"r",encoding="utf-8") as f:
             django_application=None
