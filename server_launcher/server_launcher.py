@@ -1843,7 +1843,7 @@ class DBConfigUI:
                     return
 
                 self.disable_controls()
-                timestamp = datetime.now().strftime("%Y_%m_%d_%H_%M_%S")
+                timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
                 sqlite_file = os.path.join(folder, f"sqlite_{timestamp}.db")
                 temp_zip = os.path.join(folder,f"sqlite_{timestamp}.zip")
                 backup_file = os.path.join(folder, f"sqlite_{timestamp}.paqn3")
@@ -1963,7 +1963,7 @@ class DBConfigUI:
                     return
 
                 self.disable_controls()
-                timestamp = datetime.now().strftime("%Y_%m_%d_%H_%M_%S")
+                timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
                 sql_file = os.path.join(folder,f"sqldump_{timestamp}.sql")
                 temp_zip = os.path.join(folder,f"sqldump_{timestamp}.zip")
                 backup_file = os.path.join(folder, f"sqldump_{timestamp}.paqn")
@@ -2435,46 +2435,48 @@ class DBConfigUI:
         if hasattr(self, "tray_icon") and self.tray_icon:
             return
         image = self.create_tray_image()
+        def get_menu_status(active_name,db_name):
+            if self.is_server_running():
+                if self.tray_loading:
+                    status_label = "Trying to stop the server"
+                    status_name = f"{active_name} - {db_name}"
+                    status_script = self.server_script
+                    toggle_item = pystray.MenuItem("Please wait...",None,enabled=False)
+                else:
+                    status_label = "Server is running"
+                    status_name = f"{active_name} - {db_name}"
+                    status_script = self.server_script
+                    toggle_item = pystray.MenuItem("Stop Server", self.tray_toggle_server)
+            else:
+                if self.tray_loading:
+                    status_label = "Trying to run the server"
+                    status_name = f"{active_name} - {db_name}"
+                    status_script = self.server_script
+                    toggle_item = pystray.MenuItem("Please wait...",None,enabled=False)
+                else:
+                    status_label = "Server is not running"
+                    status_name = f"{active_name} - {db_name}"
+                    status_script = self.server_script
+                    toggle_item = pystray.MenuItem("Start Server", self.tray_toggle_server)
+            return status_label,status_name,status_script,toggle_item
+        
         def menu_builder():
             active = self.config["database"].get("active", "Unknown")
-            active_name = ""
-            if active in self.config:
-                if active == "mysql":
-                    active_name = "MySQL"
-                elif active == "sqlite":
-                    active_name = "SQLite3"
-                db_name = self.config[active].get("name", None)
-                if db_name:
-                    if self.is_server_running():
-                        if self.tray_loading:
-                            status_label = "Trying to stop the server"
-                            status_name = f"{active_name} - {db_name}"
-                            status_script = self.server_script
-                            toggle_item = pystray.MenuItem("Please wait...",None,enabled=False)
-                        else:
-                            status_label = "Server is running"
-                            status_name = f"{active_name} - {db_name}"
-                            status_script = self.server_script
-                            toggle_item = pystray.MenuItem("Stop Server", self.tray_toggle_server)
-                    else:
-                        if self.tray_loading:
-                            status_label = "Trying to run the server"
-                            status_name = f"{active_name} - {db_name}"
-                            status_script = self.server_script
-                            toggle_item = pystray.MenuItem("Please wait...",None,enabled=False)
-                        else:
-                            status_label = "Server is not running"
-                            status_name = f"{active_name} - {db_name}"
-                            status_script = self.server_script
-                            toggle_item = pystray.MenuItem("Start Server", self.tray_toggle_server)
+            if active == "mysql":
+                status_label,status_name,status_script,toggle_item = get_menu_status("MySQL",self.database_name)
+            elif active == "sqlite":
+                sqlite_name = self.config["database"].get("sqlite",None)
+                if sqlite_name:
+                    status_label,status_name,status_script,toggle_item = get_menu_status("SQLite3",sqlite_name)
                 else:
                     status_label = "Cannot Start Server"
-                    status_name = f"{active_name} Unknown"
+                    status_name = "SQLite3 - Unknown Database Name"
                     status_script = self.server_script
                     toggle_item = pystray.MenuItem("Configure Server", self.show_window)
             else:
+                status_label,status_name,status_script,toggle_item = get_menu_status(None,None)
                 status_label = "Cannot Start Server"
-                status_name = "Unknown - Unknown"
+                status_name = "Unknown Database"
                 status_script = self.server_script
                 toggle_item = pystray.MenuItem("Configure Server", self.show_window)
             return (
@@ -2608,6 +2610,3 @@ if __name__ == "__main__":
         root.withdraw()
 
     root.mainloop()
-
-
-

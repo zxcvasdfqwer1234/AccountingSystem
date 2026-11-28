@@ -53,6 +53,7 @@ ENV/
 # ==============================
 /server_launcher/build/
 /server_launcher/dist/
+/server_launcher/launcher_build.bat
 
 # ==============================
 # Environment / Local configurations
@@ -61,6 +62,7 @@ ENV/
 .env.*
 !.env.example
 launcher.config
+launcher_build.bat
 
 # ==============================
 # Logs and temporary files
