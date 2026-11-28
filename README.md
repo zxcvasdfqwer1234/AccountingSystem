@@ -66,16 +66,16 @@ AccountingSystem/
       DEFAULT_USER_PASSWORD=default password of each user added
       SECRET_KEY=a fernet sha256 key (auto added on first run of server)
       SALT_KEY=any text can be used as salt
-      DATABASE_NAME=mysql name (not sqlite3)
+      DATABASE_NAME=mysql name (not sqlite3 db)
       DATABASE_HOST=mysql host
       DATABASE_PORT=mysql port
       DATABASE_USER=mysql user
       DATABASE_PASSWORD=mysql password
       SERVER_HOSTNAME=mdns hostname
-      SERVER_HOSTNAME2=mdns 2nd hostname (not yet used as next.js is not yet added, can be blank as of now)
       ALLOWED_HOSTS=127.0.0.1,localhost
       CSRF_TRUSTED_ORIGINS=http://127.0.0.1:8000,http://localhost:8000,http://127.0.0.1:3000,http://localhost:3000, (Add all trusted origin including of next.js) next.js is still not working and can be ignored
       CORS_ALLOWED_ORIGINS=http://127.0.0.1:3000http://localhost:3000, (not yet used as next.js is not yet added, can be blank as of now)
+      SERVER_SCRIPT=python manage.py runserver 127.0.0.1:8000
    ```
    Configure any text after = of each line<br>
    Any changes with .env you must exit server_launcher.exe if is running

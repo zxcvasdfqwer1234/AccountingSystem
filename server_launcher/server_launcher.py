@@ -16,9 +16,9 @@ PROJECT_NAME = os.path.basename(os.path.normpath(PROJECT_DIR))
 LAUNCHER_CONFIG_PATH = os.path.join(PROJECT_DIR, "launcher.config")
 SERVER_LOG_PATH = os.path.join(PROJECT_DIR, "server_logs")
 SERVER_BACKUP_PATH = os.path.join(PROJECT_DIR, "server_backup")
+UPDATER_PATH = os.path.join(PROJECT_DIR, "update.bat")
 ENV_PATH = os.path.join(PROJECT_DIR, ".env")
 BOOT_TASK_NAME = "Server_PAQN"
-DEFAULT_DJANGO_PORT = 8000
 INSTANCE_EVENT_PREFIX = "Global\\PAQNLauncherShow_"
 
 class DBConfigUI:
@@ -32,6 +32,9 @@ class DBConfigUI:
         self.database_host=None
         self.database_port=None
         self.database_user=None
+        self.server_script=None
+        self.server_host="127.0.0.1"
+        self.server_port=None
         try:
             self.getEnv()
         except ValueError as e:
@@ -63,7 +66,6 @@ class DBConfigUI:
         self.active_db = tk.StringVar()
         self.project_path = tk.StringVar()
         self.venv_path = tk.StringVar() 
-        self.run_script = tk.StringVar()
 
         self.server_process = None
         self.server_pid = None
@@ -92,6 +94,7 @@ class DBConfigUI:
             default_user_password=None
             secret_key=None
             salt_key=None
+            server_script=None
             server_hostname=None
             database_name=None
             database_host=None
@@ -107,6 +110,8 @@ class DBConfigUI:
                     secret_key=line.split("=",1)[1].strip().strip('"').strip("'")
                 if line.startswith("SALT_KEY="):
                     salt_key=line.split("=",1)[1].strip().strip('"').strip("'")
+                if line.startswith("SERVER_SCRIPT"):
+                    server_script=line.split("=",1)[1].strip().strip('"').strip("'")
                 if line.startswith("SERVER_HOSTNAME="):
                     server_hostname=line.split("=",1)[1].strip().strip('"').strip("'")
                 if line.startswith("DATABASE_NAME"):
@@ -124,6 +129,8 @@ class DBConfigUI:
                 raise ValueError("Default user password cannot be empty.")
             if not salt_key:
                 raise ValueError("Salt key cannot be empty.")
+            if not server_script:
+                raise ValueError("Server script cannot be empty.")
             
             self.django_application = django_application
             self.secret_key = secret_key
@@ -132,6 +139,7 @@ class DBConfigUI:
             self.database_host=database_host
             self.database_port=database_port
             self.database_user=database_user
+            self.server_script=server_script
 
     def acquire_instance_lock(self):
         project_key = hashlib.sha256(self.project_path.lower().encode("utf-8")).hexdigest()
@@ -232,39 +240,97 @@ class DBConfigUI:
     def on_close(self):
         self.toggle_server_off()
         self.close_application()
+        
+    def add_button(self, parent, text, command, **kwargs):
+        options = {
+            "relief": "flat",
+            "bd": 0,
+            "padx": 10,
+            "pady": 5,
+            "cursor": "hand2",
+            "bg": "#e5e5e5",
+            "activebackground": "#d5d5d5",
+            "fg": "black"
+        }
+        options.update(kwargs)
+
+        return tk.Button(
+            parent,
+            text=text,
+            command=command,
+            **options
+        )
+    
+    def add_text(self, parent, textvariable=None, **kwargs):
+        options = {
+            "relief": "flat",
+            "bd": 0,
+            "highlightthickness": 0,
+            "bg": "white",
+            "fg": "black",
+            "insertbackground": "black"
+        }
+        options.update(kwargs)
+
+        return tk.Entry(
+            parent,
+            textvariable=textvariable,
+            **options
+        )
+    
+    def add_radio(self, parent, text, variable, value, command=None, **kwargs):
+        options = {
+            "relief": "flat",
+            "bd": 0,
+            "highlightthickness": 0,
+            "bg": self.root.cget("bg"),
+            "fg": "black",
+            "activebackground": self.root.cget("bg"),
+            "activeforeground": "black",
+            "selectcolor": self.root.cget("bg"),
+            "cursor": "hand2",
+            "padx": 2,
+            "pady": 0
+        }
+        options.update(kwargs)
+
+        return tk.Radiobutton(
+            parent,
+            text=text,
+            variable=variable,
+            value=value,
+            command=command,
+            **options
+        )
 
     def create_widgets(self):
         frame_toggle = ttk.Frame(self.root)
         frame_toggle.pack(fill="x", padx=10, pady=5)
         self.auto_run = tk.BooleanVar()
-        self.auto_run_checkbox = ttk.Checkbutton(frame_toggle,text="Auto Run on Startup",variable=self.auto_run,command=self.toggle_startup)
+        self.auto_run_checkbox = tk.Checkbutton(frame_toggle,text="Auto Run on Startup",variable=self.auto_run,command=self.toggle_startup,relief="flat",bd=0,bg=self.root.cget("bg"),activebackground=self.root.cget("bg"),selectcolor=self.root.cget("bg"),cursor="hand2")
         self.auto_run_checkbox.pack(side="left", padx=5)
-        self.log_button = ttk.Button(frame_toggle, text="Show Logs", command=self.toggle_logs)
+        self.run_button = self.add_button(frame_toggle, "Start", self.toggle_server,bg="#198754", fg="white",activebackground="#157347", activeforeground="white")
+        self.run_button.pack(side="right", padx=5)
+        self.restart_button = self.add_button(frame_toggle, "Restart", self.toggle_restart)
+        self.restart_button.pack(side="right", padx=5)
+        self.log_button = self.add_button(frame_toggle, "Show Logs", self.toggle_logs)
         self.log_button.pack(side="right", padx=5)
-        self.github_button = ttk.Button(frame_toggle, text="Github", command=self.github)
+        self.update_button = self.add_button(frame_toggle, "Update", self.update)
+        self.update_button.pack(side="right", padx=5)
+        self.github_button = self.add_button(frame_toggle, "Github", self.github)
         self.github_button.pack(side="right", padx=5)
-
-        frame_script = ttk.Frame(self.root)
-        frame_script.pack(fill="x", padx=10, pady=5)
-        ttk.Label(frame_script, text="Run Script:", width=15).pack(side="left")
-        self.script_entry = ttk.Combobox(frame_script, textvariable=self.run_script)
-        self.script_entry.pack(side="left", fill="x", expand=True, padx=10)
-        self.restart_button = ttk.Button(frame_script, text="Restart", command=self.toggle_restart)
-        self.restart_button.pack(side="left", padx=5)
-        self.run_button = ttk.Button(frame_script, text="Run Server", command=self.toggle_server)
-        self.run_button.pack(side="left", padx=5)
 
         frame_venv = ttk.Frame(self.root)
         frame_venv.pack(fill="x", padx=10, pady=5)
         ttk.Label(frame_venv, text="Venv Path:", width=15).pack(side="left")
-        self.venv_entry = ttk.Entry(frame_venv, textvariable=self.venv_path)
+        self.venv_entry = self.add_text(frame_venv, textvariable=self.venv_path)
         self.venv_entry.pack(side="left", fill="x", expand=True, padx=10)
         self.venv_entry.config(state="disabled")
         venv_btn_frame = ttk.Frame(frame_venv)
         venv_btn_frame.pack(side="right")
-        self.venv_browse_button = ttk.Button(venv_btn_frame, text="Browse", command=self.browse_venv)
+        self.venv_browse_button = self.add_button(venv_btn_frame, "Browse", self.browse_venv)
         self.venv_browse_button.pack(side="left", padx=5)
-        self.venv_install_button = ttk.Button(venv_btn_frame, text="Create", command=self.install_venv)
+        self.venv_install_button = self.add_button(venv_btn_frame, "Create", self.install_venv)
         self.venv_install_button.pack(side="left", padx=5)
         
         frame_top = ttk.Frame(self.root)
@@ -272,15 +338,15 @@ class DBConfigUI:
 
         radio_frame = ttk.Frame(frame_top)
         radio_frame.pack(side="left", padx=10)
-        self.mysql_radio = tk.Radiobutton(radio_frame, text="MySQL", variable=self.active_db, value="mysql", command=self.switch_mode)
+        self.mysql_radio = self.add_radio(radio_frame, "MySQL", self.active_db, "mysql", self.switch_mode)
         self.mysql_radio.pack(side="left", padx=5)
-        self.sqlite_radio = tk.Radiobutton(radio_frame, text="SQLite3", variable=self.active_db, value="sqlite", command=self.switch_mode)
+        self.sqlite_radio = self.add_radio(radio_frame, "SQLite3", self.active_db, "sqlite", self.switch_mode)
         self.sqlite_radio.pack(side="left", padx=5)
 
         self.frame_main = ttk.Frame(self.root)
         self.frame_main.pack(padx=10, pady=10)
 
-        self.mysql_frame = ttk.Frame(self.frame_main, width=800, height=100)
+        self.mysql_frame = ttk.Frame(self.frame_main, width=800, height=150)
         self.mysql_frame.grid(row=0, column=0, columnspan=2, sticky="ew")
         self.mysql_frame.grid_propagate(False)
         self.mysql_frame.columnconfigure(0, weight=0)
@@ -290,23 +356,23 @@ class DBConfigUI:
         mysql_labels = ["Name", "User", "Host", "Port"]
         for i, field in enumerate(mysql_labels):
             ttk.Label(self.mysql_frame, text=field, width=20, anchor="w").grid(row=i, column=0, sticky="w")
-            entry = ttk.Entry(self.mysql_frame, width=100)
+            entry = self.add_text(self.mysql_frame, width=100)
             entry.grid(row=i, column=1, pady=2, sticky="ew")
             self.mysql_fields[field.lower()] = entry
 
-        self.create_button = ttk.Button(self.mysql_frame, text="Create", width=25, command=self.create_mysql)
+        self.create_button = self.add_button(self.mysql_frame, "Create", self.create_mysql, width=25)
         self.create_button.grid(row=0, column=2, padx=5)
 
-        self.export_button = ttk.Button(self.mysql_frame, text="Export to SQLite3", width=25, command=self.export_mysql)
+        self.export_button = self.add_button(self.mysql_frame, "Export to SQLite3", self.export_mysql, width=25)
         self.export_button.grid(row=1, column=2, padx=5)
 
-        self.backup_button = ttk.Button(self.mysql_frame, text="Create Dump", width=25, command=self.export_mysql_dump)
+        self.backup_button = self.add_button(self.mysql_frame, "Create Dump", self.export_mysql_dump, width=25)
         self.backup_button.grid(row=2, column=2, padx=5)
 
-        self.restore_button = ttk.Button(self.mysql_frame, text="Restore Dump", width=25, command=self.restore_mysql_dump)
+        self.restore_button = self.add_button(self.mysql_frame, "Restore Dump", self.restore_mysql_dump, width=25)
         self.restore_button.grid(row=3, column=2, padx=5)
     
-        self.sqlite_frame = ttk.Frame(self.frame_main, width=800, height=100)
+        self.sqlite_frame = ttk.Frame(self.frame_main, width=800, height=150)
         self.sqlite_frame.grid(row=0, column=0, columnspan=2, sticky="ew")
         self.sqlite_frame.grid_propagate(False)
         self.sqlite_frame.columnconfigure(0, weight=0)
@@ -316,17 +382,15 @@ class DBConfigUI:
         self.sqlite_db_list = ttk.Combobox(self.sqlite_frame, width=100)
         self.sqlite_db_list.grid(row=0, column=1, pady=2, sticky="ew")
 
+        self.remove_button = self.add_button(self.sqlite_frame, "Remove", self.remove_db)
+        self.remove_button.grid(row=0, column=2, padx=3)
+        self.rename_button = self.add_button(self.sqlite_frame, "Rename", self.rename_db)
+        self.rename_button.grid(row=0, column=3, padx=3)
+        self.upload_button = self.add_button(self.sqlite_frame, "Import", self.upload_db)
+        self.upload_button.grid(row=0, column=4, padx=3)
+
         ttk.Label(self.sqlite_frame, text="Warning", width=20).grid(row=1, column=0, sticky="w")
         ttk.Label(self.sqlite_frame, text="Do not use SQLite3 as primary database.").grid(row=1, column=1, pady=10, sticky="w")
-
-        btn_frame = ttk.Frame(self.sqlite_frame)
-        btn_frame.grid(row=2, column=0, columnspan=2, pady=10)
-        self.remove_button = ttk.Button(btn_frame, text="Remove", command=self.remove_db)
-        self.remove_button.pack(side="left", padx=5)
-        self.rename_button = ttk.Button(btn_frame, text="Rename", command=self.rename_db)
-        self.rename_button.pack(side="left", padx=5)
-        self.upload_button = ttk.Button(btn_frame, text="Import", command=self.upload_db)
-        self.upload_button.pack(side="left", padx=5)
 
         self.log_frame = ttk.Frame(self.root)
         self.log_text = tk.Text(self.log_frame, height=30, state="disabled", bg="black", fg="green", font=("Consolas", 9))
@@ -356,24 +420,65 @@ class DBConfigUI:
             self.tray_icon.stop()
             self.tray_icon = None
     
-    def toggle_logs(self):
-        if self.log_frame.winfo_ismapped():
-            self.log_frame.pack_forget()
-            self.log_button.config(text="Show Logs")
+    def toggle_logs(self,log=None):
+        if log:
+            try:
+                if log == "open":
+                    self.log_frame.pack(fill="both", expand=True, padx=10, pady=5)
+                    self.log_button.config(text="Hide Logs")
+                elif log == "close":
+                    self.log_frame.pack_forget()
+                    self.log_button.config(text="Show Logs")
+            except Exception:
+                pass
         else:
-            self.log_frame.pack(fill="both", expand=True, padx=10, pady=5)
-            self.log_button.config(text="Hide Logs")
+            if self.log_frame.winfo_ismapped():
+                self.log_frame.pack_forget()
+                self.log_button.config(text="Show Logs")
+            else:
+                self.log_frame.pack(fill="both", expand=True, padx=10, pady=5)
+                self.log_button.config(text="Hide Logs")
 
     def github(self):
         webbrowser.open("https://github.com/zxcvasdfqwer1234/AccountingSystemReleases")
-        
+    
+    
+    def update(self):
+        if not os.path.isfile(UPDATER_PATH):
+            self.show_error("Updater Not Found",f"Cannot find the updater:\n\n{UPDATER_PATH}")
+            return
+
+        confirmation = self.ask_yes_no(
+            "Accounting System Updater",
+            "An update will be installed.\n\n"
+            "The server will be stopped and the launcher will close.\n"
+            "Do you want to continue?")
+
+        if not confirmation:
+            return
+
+        subprocess.Popen(
+            ["cmd.exe", "/c", "start", "", UPDATER_PATH],
+            cwd=os.path.dirname(UPDATER_PATH),
+            creationflags=subprocess.CREATE_NEW_CONSOLE
+        )
+        self.on_close()
+        sys.exit(0)
+
     def disable_controls(self):
-        self.run_button.config(state="disabled")
+        self.run_button.config(
+            bg="#ffc107",
+            fg="black",
+            activebackground="#e0a800",
+            activeforeground="black",
+            state="disabled",
+            text="Wait"
+            )
+        self.toggle_logs("open")
         self.restart_button.config(state="disabled")
         self.venv_entry.config(state="disabled")
         self.venv_browse_button.config(state="disabled")
         self.venv_install_button.config(state="disabled")
-        self.script_entry.config(state="disabled")
         self.mysql_radio.config(state="disabled")
         self.sqlite_radio.config(state="disabled")
 
@@ -396,12 +501,19 @@ class DBConfigUI:
             self.server_controls()
             return
 
-        self.run_button.config(state="normal")
+        self.run_button.config(
+            bg="#198754",
+            fg="white",
+            activebackground="#157347",
+            activeforeground="white",
+            state="normal",
+            text="Start"
+            )
+        self.toggle_logs("close")
         self.restart_button.config(state="disabled")
         self.venv_entry.config(state="disabled")
         self.venv_browse_button.config(state="normal")
         self.venv_install_button.config(state="normal")
-        self.script_entry.config(state="normal")
         self.mysql_radio.config(state="normal")
         self.sqlite_radio.config(state="normal")
 
@@ -420,14 +532,21 @@ class DBConfigUI:
         self.restore_button.config(state="normal")
 
     def server_controls(self):
-        self.run_button.config(state="normal")
-        self.run_button.config(text="Stop Server")
+        self.run_button.config(
+            bg="#dc3545",
+            fg="white",
+            activebackground="#bb2d3b",
+            activeforeground="white",
+            state="normal",
+            text="Stop"
+            )
+        self.toggle_logs("open")
         self.restart_button.config(state="normal")
         self.export_button.config(state="normal")
         self.backup_button.config(state="normal")
         self.root.title(
             f"{self.project_name} Server is running : "
-            f"{self.run_script.get().strip()}"
+            f"{self.server_script}"
         )
 
     def get_paths(self):
@@ -464,67 +583,56 @@ class DBConfigUI:
             self.show_error("Error", "Project path is invalid")
             return
         
-        if os.path.exists(config_path):
-            self.config.read(config_path)
-            try:
-                if "venv" in self.config:
-                    venv_path = self.config["venv"].get("venv_path", "")
-                    self.venv_path.set(venv_path)
-                    venv_python = os.path.join(venv_path,"Scripts","python.exe")
-                    if os.path.isfile(venv_python):
-                        self.venv_exists = True
-                        self.venv_install_button.config(text="Refresh")
-                    else:
-                        self.venv_exists = False
-                        self.venv_install_button.config(text="Create")
-                script_value = self.run_script.get().strip()
-                if "script" in self.config:
-                    self.run_script.set(self.config["script"].get("run_command", ""))
-                    history=[]
-                    for i in range(1, 11):
-                        value = self.config["script"].get(f"run_command_{i}", "").strip()
-                        if value and value not in history:
-                            history.append(value)
+        if not os.path.exists(config_path):
+            return
+        self.config.read(config_path)
+         
+        try:
+            if "venv" in self.config:
+                venv_path = self.config["venv"].get("venv_path", "")
+                self.venv_path.set(venv_path)
+                venv_python = os.path.join(venv_path,"Scripts","python.exe")
+                if os.path.isfile(venv_python):
+                    self.venv_exists = True
+                    self.venv_install_button.config(text="Refresh")
+                else:
+                    self.venv_exists = False
+                    self.venv_install_button.config(text="Create")
 
-                    history = [value for value in history if value != script_value]
-                    history.insert(0, script_value)
-                    history = history[:10]
-                    self.script_entry["values"] = history
-
-                active = "mysql"
-                database_name = self.database_name
-                if not database_name:
-                    database_name = ""
-                self.mysql_fields["name"].delete(0, tk.END)
-                self.mysql_fields["name"].insert(0, self.database_name)
-                database_host = self.database_host
-                if not database_host:
-                    database_host = ""
-                self.mysql_fields["host"].delete(0, tk.END)
-                self.mysql_fields["host"].insert(0, self.database_host)
-                database_port = self.database_port
-                if not database_port:
-                    database_port = ""
-                self.mysql_fields["port"].delete(0, tk.END)
-                self.mysql_fields["port"].insert(0, self.database_port)
-                database_user = self.database_user
-                if not database_user:
-                    database_user = ""
-                self.mysql_fields["user"].delete(0, tk.END)
-                self.mysql_fields["user"].insert(0, self.database_user)
-                if "database" in self.config:
-                    active = self.config["database"].get("active", "mysql")
-                    sqlite_name = self.config["database"].get("sqlite","")
-                    if sqlite_name:
-                        sqlite_file = os.path.join(db_path, sqlite_name)
-                        if os.path.exists(sqlite_file):
-                            self.sqlite_db_list.set(sqlite_name)
-                            
-                self.active_db.set(active)
-                self.switch_mode()
-                
-            except Exception as e:
-                self._append_log(f"[ERROR] : {e}\n")
+            active = "mysql"
+            database_name = self.database_name
+            if not database_name:
+                database_name = ""
+            self.mysql_fields["name"].delete(0, tk.END)
+            self.mysql_fields["name"].insert(0, self.database_name)
+            database_host = self.database_host
+            if not database_host:
+                database_host = ""
+            self.mysql_fields["host"].delete(0, tk.END)
+            self.mysql_fields["host"].insert(0, self.database_host)
+            database_port = self.database_port
+            if not database_port:
+                database_port = ""
+            self.mysql_fields["port"].delete(0, tk.END)
+            self.mysql_fields["port"].insert(0, self.database_port)
+            database_user = self.database_user
+            if not database_user:
+                database_user = ""
+            self.mysql_fields["user"].delete(0, tk.END)
+            self.mysql_fields["user"].insert(0, self.database_user)
+            if "database" in self.config:
+                active = self.config["database"].get("active", "mysql")
+                sqlite_name = self.config["database"].get("sqlite","")
+                if sqlite_name:
+                    sqlite_file = os.path.join(db_path, sqlite_name)
+                    if os.path.exists(sqlite_file):
+                        self.sqlite_db_list.set(sqlite_name)
+                        
+            self.active_db.set(active)
+            self.switch_mode()
+            
+        except Exception as e:
+            self._append_log(f"[ERROR] : {e}\n")
 
     def save_config(self):
             if "database" not in self.config:
@@ -557,41 +665,6 @@ class DBConfigUI:
                         self.config.write(f)
                 else:
                     self.show_error("Error", "Config path is invalid, cannot save.")
-
-    def save_run_script(self):
-        script_value = self.run_script.get().strip()
-        if not script_value:
-            return
-
-        ui_config = configparser.ConfigParser()
-        ui_config.read(LAUNCHER_CONFIG_PATH)
-
-        if "script" not in ui_config:
-            ui_config["script"] = {}
-
-        history = []
-        for i in range(1, 11):
-            value = ui_config["script"].get(f"run_command_{i}", "").strip()
-            if value and value not in history:
-                history.append(value)
-
-        history = [value for value in history if value != script_value]
-        history.insert(0, script_value)
-        history = history[:10]
-
-        ui_config["script"]["run_command"] = script_value
-
-        for i in range(1, 11):
-            key = f"run_command_{i}"
-            if i <= len(history):
-                ui_config["script"][key] = history[i - 1]
-            elif key in ui_config["script"]:
-                del ui_config["script"][key]
-
-        with open(LAUNCHER_CONFIG_PATH, "w") as f:
-            ui_config.write(f)
-
-        self.script_entry["values"] = history
 
     def browse_venv(self):
         folder = filedialog.askdirectory(title="Select VENV root folder")
@@ -900,6 +973,13 @@ class DBConfigUI:
         server_running = self.is_server_running()
     
         if server_running:
+            confirmation = self.ask_yes_no(
+                "Server is running",
+                f"Server is already running on {self.server_host}:{self.server_port}.\n\n"
+                "To remove conflict, click no and modify run script in .env if not"
+                )
+            if not confirmation:
+                sys.exit(1)
             self._append_log("[NOTICE] Server is already running.\n")
             self.disable_controls()
             self.server_controls()
@@ -995,19 +1075,6 @@ class DBConfigUI:
             self.show_error("Error", str(e))
             self._append_log(f"[ERROR] Failed to run: {e}\n")
             return None
-
-    def is_server_running(self):
-        if self.server_process and self.server_process.poll() is None:
-            return True
-
-        port = self.get_server_port()
-
-        try:
-            with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as sock:
-                sock.settimeout(0.5)
-                return sock.connect_ex(("127.0.0.1", port)) == 0
-        except OSError:
-            return False
         
     def get_server_pid(self):
         port = self.get_server_port()
@@ -1021,24 +1088,57 @@ class DBConfigUI:
 
         return None
 
+    def is_server_running(self):
+        if self.server_process and self.server_process.poll() is None:
+            return True
+
+        host = self.get_server_host()
+        port = self.get_server_port()
+
+        self.server_host = host
+        self.server_port = port
+        
+        if not port:
+            return False
+
+        check_host = "127.0.0.1" if host == "0.0.0.0" else host
+
+        try:
+            with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as sock:
+                sock.settimeout(0.5)
+                return sock.connect_ex((check_host, port)) == 0
+        except OSError:
+            return False
+        
     def is_port_available(self, port):
+        host = self.get_server_host()
         try:
             with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as sock:
                 sock.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
-                sock.bind(("127.0.0.1", port))
+                sock.bind((host, port))
                 return True
         except OSError:
             return False
+        
+    def get_server_host(self):
+        script = self.server_script
+
+        match = re.search(r"(?:--listen(?:=|\s+)|)([^:\s]+):\d+",script,re.IGNORECASE)
+
+        if match:
+            return match.group(1)
+
+        return "127.0.0.1"
 
     def get_server_port(self):
-        script = self.run_script.get().strip()
+        script = self.server_script
 
         match=re.search(r"(?:--listen(?:=|\s+)[^:]+:|--port(?:=|\s+)|:)(\d+)",script,re.IGNORECASE)
 
         if match:
             return int(match.group(1))
 
-        return DEFAULT_DJANGO_PORT
+        return None
 
     def get_available_server_port(self, start_port=None):
         if start_port is None:
@@ -1223,10 +1323,9 @@ class DBConfigUI:
 
             def run_server():
                 self.save_config()
-                self.save_run_script()
                 
                 project_dir = self.project_path.get().strip()
-                run_cmd = self.run_script.get().strip()
+                run_cmd = self.server_script
                 venv = self.venv_exists
                 django_application = f"{self.django_application}.settings"
 
@@ -1291,20 +1390,21 @@ class DBConfigUI:
 
                 cmd = run_cmd.split()
                 requested_port = self.get_server_port()
-                server_port = self.get_available_server_port(requested_port)
+                self.server_port = self.get_available_server_port(requested_port)
+                self.server_host = self.get_server_host()
 
-                if server_port != requested_port:
-                        self._append_log(f"[SERVER] Port {requested_port} is already in used. Django Server will use port {server_port}.\n")
+                if self.server_port != requested_port:
+                        self._append_log(f"[SERVER] Port {requested_port} is already in used. Django Server will use port {self.server_port}.\n")
 
                         run_cmd = re.sub(
                             rf":{requested_port}\b",
-                            f":{server_port}",
+                            f":{self.server_port}",
                             run_cmd
                         )
 
                         cmd = run_cmd.split()
 
-                self._append_log(f"[SERVER] Server starting on port {server_port}...\n")
+                self._append_log(f"[SERVER] Server starting on port {self.server_port}...\n")
 
                 if self.collect_static():
                     self._append_log("[SERVER] Running Collect Static...\n")
@@ -1327,7 +1427,7 @@ class DBConfigUI:
                 self.server_process = self.run_in_venv(cmd, cwd=project_dir, env=env, is_server=True)
 
                 if self.server_process:
-                    self.mdns_server(server_port,"start")
+                    self.mdns_server(self.server_port,"start")
                     self.server_controls()
                     self.tray_loading = False
                     self.root.after(0, self.refresh_tray_menu)
@@ -1382,7 +1482,6 @@ class DBConfigUI:
                     self._append_log("[SERVER ERROR] Cannot stop the server.\n")
                     self.show_error("Error", "Cannot stop the server. \n\n Try to kill task in cmd with admin privileges. \n\n run in admin cmd \n\n netstat -ano | findstr 'port' \n\n taskkill /F /PID 'pid of the server' \n\n\n *replace port with actual port used by the server without ''.")
                     self._append_log("[ADMIN] Requesting admin privileges.\n")
-                    
                     if ctypes.windll.shell32.IsUserAnAdmin() == 0:
                         result = ctypes.windll.shell32.ShellExecuteW(
                             None,
@@ -1418,7 +1517,14 @@ class DBConfigUI:
             self.root.title(f"{self.project_name} Server")
             self.root.after(0, self.refresh_tray_menu)
             self.enable_controls()
-            self.run_button.config(text="Run Server")
+            self.run_button.config(
+                bg="#198754",
+                fg="white",
+                activebackground="#157347",
+                activeforeground="white",
+                text="Start"
+                )
+            self.toggle_logs("close")
 
     def _capture_logs(self, proc, is_server=False, is_checking=False):
         log_file = None
@@ -1497,7 +1603,7 @@ class DBConfigUI:
 
         if is_server:
             if self.is_server_running():
-                self.root.title(f"{self.project_name} Server is running : {self.run_script.get().strip()}")
+                self.root.title(f"{self.project_name} Server is running : {self.server_script}")
                 self.tray_loading = False
                 self.root.after(0, self.refresh_tray_menu)
 
@@ -2328,33 +2434,33 @@ class DBConfigUI:
                         if self.tray_loading:
                             status_label = "Trying to stop the server"
                             status_name = f"{active_name} - {db_name}"
-                            status_script = self.run_script.get().strip()
+                            status_script = self.server_script
                             toggle_item = pystray.MenuItem("Please wait...",None,enabled=False)
                         else:
                             status_label = "Server is running"
                             status_name = f"{active_name} - {db_name}"
-                            status_script = self.run_script.get().strip()
+                            status_script = self.server_script
                             toggle_item = pystray.MenuItem("Stop Server", self.tray_toggle_server)
                     else:
                         if self.tray_loading:
                             status_label = "Trying to run the server"
                             status_name = f"{active_name} - {db_name}"
-                            status_script = self.run_script.get().strip()
+                            status_script = self.server_script
                             toggle_item = pystray.MenuItem("Please wait...",None,enabled=False)
                         else:
                             status_label = "Server is not running"
                             status_name = f"{active_name} - {db_name}"
-                            status_script = self.run_script.get().strip()
+                            status_script = self.server_script
                             toggle_item = pystray.MenuItem("Start Server", self.tray_toggle_server)
                 else:
                     status_label = "Cannot Start Server"
                     status_name = f"{active_name} Unknown"
-                    status_script = self.run_script.get().strip()
+                    status_script = self.server_script
                     toggle_item = pystray.MenuItem("Configure Server", self.show_window)
             else:
                 status_label = "Cannot Start Server"
                 status_name = "Unknown - Unknown"
-                status_script = self.run_script.get().strip()
+                status_script = self.server_script
                 toggle_item = pystray.MenuItem("Configure Server", self.show_window)
             return (
                 pystray.MenuItem(status_label, None, enabled=False),
