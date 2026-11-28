@@ -86,7 +86,6 @@ DATABASE_PORT=os.getenv('DATABASE_PORT')
 DATABASE_USER=os.getenv('DATABASE_USER')
 DATABASE_PASSWORD=os.getenv('DATABASE_PASSWORD')
 SERVER_HOSTNAME=os.getenv('SERVER_HOSTNAME')
-SERVER_HOSTNAME2=os.getenv('SERVER_HOSTNAME2')
 ALLOWED_HOSTS=[x.strip() for x in os.getenv('ALLOWED_HOSTS','').split(',') if x.strip()]
 CSRF_TRUSTED_ORIGINS=[x.strip() for x in os.getenv('CSRF_TRUSTED_ORIGINS','').split(',') if x.strip()]
 CORS_ALLOWED_ORIGINS=[x.strip() for x in os.getenv('CORS_ALLOWED_ORIGINS','').split(',') if x.strip()]
