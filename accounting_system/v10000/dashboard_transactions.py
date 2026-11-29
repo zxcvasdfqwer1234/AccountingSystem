@@ -1315,6 +1315,7 @@ def transaction_get_helper(request,entity,journal_token,mode="view"):
         "new": j_jev if j_jev else j_particulars,
         "preparer": j_preparer,
         "approver": j_approver,
+        "reload": 'transaction'
     }
 
     return context 

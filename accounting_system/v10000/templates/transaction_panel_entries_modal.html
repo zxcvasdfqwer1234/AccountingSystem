@@ -4,7 +4,6 @@
         <h3 class="modal-title">{{ modal_title }}</h3>
         <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
     </div>
-    {% include 'transaction_panel_new_info_data.html' %}
     <form id="form">
         {% csrf_token %}
         <div class="modal-body modal-form-wrapper d-flex align-items-start gap-3 flex-nowrap" style="height: 400px;">

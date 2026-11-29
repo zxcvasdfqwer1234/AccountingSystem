@@ -1,24 +1,24 @@
-<div style="height: 20dvh;">
+<div style="height: 25dvh; overflow-x: hidden; overflow-y: auto;">
   <div class="mb-2">
     <div class="row g-2">
-      <div class="col-2 mb-2">
+      <div class="col-1 mb-2">
         <div class="col-md mb-2">
-          <div class="d-flex gap-2" style="width: 100%; overflow-y: auto;">
-            <button type="button" class="btn btn-sm btn-outline-secondary" data-url="" onclick="" data-bs-toggle="dropdown" data-bs-auto-close="outside" id="attachment"><i class="fas fa-paperclip"></i></button>
+          <div class="d-flex flex-column gap-2" style="width: 100%; overflow-y: auto;">
+            <button type="button" class="btn btn-sm btn-outline-secondary" data-url="" onclick="" data-bs-toggle="dropdown" data-bs-auto-close="outside" id="attachment">Attachments</button>
             <div id="attachment_list" class="dropdown-menu dropdown-menu-end shadow-sm p-3" style="width: 60dvw; height: 60dvh;">
               <h6>Attachments</h6>
               <div id="attachmentBody">
                 {% include "transaction_panel_new_attachment.html" %}
               </div>
             </div>
-            <button type="button" class="btn btn-sm btn-outline-secondary" data-url="" onclick="" data-bs-toggle="dropdown" data-bs-auto-close="outside" id="budget"><i class="fas fa-money-bill-wave"></i></button>
+            <button type="button" class="btn btn-sm btn-outline-secondary" data-url="" onclick="" data-bs-toggle="dropdown" data-bs-auto-close="outside" id="budget">Budget Entries</button>
             <div id="budget_list" class="dropdown-menu dropdown-menu-end shadow-sm p-3" style="width: 60dvw; height: 60dvh;">
               <h6>Budget</h6>
               <div id="budgetBody">
                 {% include "transaction_panel_new_budget.html" %}
               </div>
             </div>
-            <button type="button" class="btn btn-sm btn-outline-secondary" data-url="" onclick="" data-bs-toggle="dropdown" data-bs-auto-close="outside" id="summary"><i class="fas fa-calculator"></i></button>
+            <button type="button" class="btn btn-sm btn-outline-secondary" data-url="" onclick="" data-bs-toggle="dropdown" data-bs-auto-close="outside" id="summary">Summary</i></button>
             <div id="summary_list" class="dropdown-menu dropdown-menu-end shadow-sm p-3" style="width: 60dvw; height: 60dvh;">
               <h6>Summary</h6>
               <div class="table-responsive flex-grow-1" style="overflow-y:auto; max-height: 50dvh;">
@@ -55,7 +55,7 @@
                 </table>
               </div>
             </div>
-            <button type="button" class="btn btn-sm btn-outline-secondary" data-url="" onclick="" data-bs-toggle="dropdown" data-bs-auto-close="outside" id="addSetup"><i class="fas fa-ellipsis-h"></i></button>
+            <button type="button" class="btn btn-sm btn-outline-secondary" data-url="" onclick="" data-bs-toggle="dropdown" data-bs-auto-close="outside" id="addSetup">Add Subsidiaries</button>
             <div class="dropdown-menu shadow-sm p-3" id="addSetup" style="width: 300px;">
               <h6>Add Items</h6>
               <div class="d-flex flex-column">
@@ -72,77 +72,8 @@
             </div>
           </div>
         </div>
-        <div class="col-md">
-        {% if status == 'approved' %}
-            {% if request.perm.journal_unlock %}
-            <button class="btn btn-sm btn-outline-success flex-fill" data-token="{{ token }}" data-url="{% url 'transaction_modify' %}" data-title="{{ new }}" data-message="Open for modification?" data-note="Modified journals must be re-approved to be included in trial balance." data-password=""  data-reload="transaction" onclick="confirmInput(this)" title="Modify Journal Entry"><i class="fas fa-edit"></i></button>
-            {% endif %}
-            {% if request.perm.approved_edit %}
-              {% if mode == 'view' %}
-                {% if request.perm.journal_edit %}
-                  <button type="button" class="btn btn-sm btn-warning" id="modifyTransactionBtn" form="transactionForm" data-url="{{ form_view }}" onclick="modifyTransaction(this)">Modify</button>
-                {% endif %}
-              {% elif mode == 'edit' %}
-                {% if request.perm.journal_edit %}
-                  <button type="button" class="btn btn-sm btn-danger" id="cancelTransactionBtn" form="transactionForm" data-url="{{ form_view }}" onclick="modifyTransaction(this)">Cancel</button>
-                  <button type="button" class="btn btn-sm btn-success" id="saveTransactionBtn" form="transactionForm" data-url="{{ form_view }}" onclick="saveTransaction(this)">Save</button>
-                {% endif %}
-              {% elif mode == 'import' %}
-              {% else %}
-                {% if request.perm.journal_add_regular and book_type == "regular"  or book_type == "" %}
-                <button type="button" class="btn btn-sm btn-secondary" id="clearTransactionBtn" form="transactionForm" data-url="" onclick="clearTransaction()">Clear</button>
-                <button type="button" class="btn btn-sm btn-success" id="saveTransactionBtn" form="transactionForm" data-url="{{ transaction_save }}" onclick="saveTransaction(this)">Save</button>
-                {% elif request.perm.journal_add_collection and book_type == "collection" %}
-                <button type="button" class="btn btn-sm btn-secondary" id="clearTransactionBtn" form="transactionForm" data-url="" onclick="clearTransaction()">Clear</button>
-                <button type="button" class="btn btn-sm btn-success" id="saveTransactionBtn" form="transactionForm" data-url="{{ transaction_save }}" onclick="saveTransaction(this)">Save</button>
-                {% elif request.perm.setup_beginning_add and book_type == "beginning" %}
-                <button type="button" class="btn btn-sm btn-secondary" id="clearTransactionBtn" form="transactionForm" data-url="" onclick="clearTransaction()">Clear</button>
-                <button type="button" class="btn btn-sm btn-success" id="saveTransactionBtn" form="transactionForm" data-url="{{ transaction_save }}" onclick="saveTransaction(this)">Save</button>
-                {% endif %}
-              {% endif %}
-            {% endif %}
-            <button type="button" class="btn btn-sm btn-outline-secondary flex-fill" data-url="{% url 'report_jev' %}" data-type="jev" data-token="{{ token }}" data-title="{% if journal.journal_jev %}{{ journal.journal_jev }}{% else %}{{ journal.journal_particulars }}{% endif %}" data-message="Confirm printing of journal entry?" data-note="" id="printReport" onclick="triggerPrintReport(this)" title="Print Journal Entry"><i class="fas fa-print"></i></button>
-            <span class="mb-2">Journal cannot be modified.</span>
-        {% else %}
-          {% if mode == 'view' %}
-              {% if request.perm.journal_approve %}
-              <button class="btn btn-sm btn-outline-warning flex-fill" data-token="{{ token }}" data-url="{% url 'transaction_approved' %}" data-title="{{ new }}" data-message="Approve this journal?" data-note="Approved journals can no longer be deleted." data-password=""  data-reload="transaction" onclick="confirmInput(this)" title="Approve Journal Entry"><i class="fas fa-check-circle"></i></button>
-              {% endif %}
-              {% if request.perm.journal_edit %}
-              <button type="button" class="btn btn-sm btn-warning" id="modifyTransactionBtn" form="transactionForm" data-url="{{ form_view }}" onclick="modifyTransaction(this)">Modify</button>
-              {% endif %}
-              <button type="button" class="btn btn-sm btn-outline-secondary flex-fill" data-url="{% url 'report_jev' %}" data-type="jev" data-token="{{ token }}" data-title="{% if journal.journal_jev %}{{ journal.journal_jev }}{% else %}{{ journal.journal_particulars }}{% endif %}" data-message="Confirm printing of journal entry?" data-note="" id="printReport" onclick="triggerPrintReport(this)" title="Print Journal Entry"><i class="fas fa-print"></i></button>
-          {% elif mode == 'edit' %}
-              {% if request.perm.journal_edit %}
-              <button type="button" class="btn btn-sm btn-danger" id="cancelTransactionBtn" form="transactionForm" data-url="{{ form_view }}" onclick="modifyTransaction(this)">Cancel</button>
-              <button type="button" class="btn btn-sm btn-success" id="saveTransactionBtn" form="transactionForm" data-url="{{ form_view }}" onclick="saveTransaction(this)">Save</button>
-              {% endif %}
-          {% elif mode == 'import' %}
-          {% else %}
-              {% if request.perm.journal_add_regular and book_type == "regular"  or book_type == "" %}
-              <button type="button" class="btn btn-sm btn-secondary" id="clearTransactionBtn" form="transactionForm" data-url="" onclick="clearTransaction()">Clear</button>
-              <button type="button" class="btn btn-sm btn-success" id="saveTransactionBtn" form="transactionForm" data-url="{{ transaction_save }}" onclick="saveTransaction(this)">Save</button>
-              {% elif request.perm.journal_add_collection and book_type == "collection" %}
-              <button type="button" class="btn btn-sm btn-secondary" id="clearTransactionBtn" form="transactionForm" data-url="" onclick="clearTransaction()">Clear</button>
-              <button type="button" class="btn btn-sm btn-success" id="saveTransactionBtn" form="transactionForm" data-url="{{ transaction_save }}" onclick="saveTransaction(this)">Save</button>
-              {% elif request.perm.setup_beginning_add and book_type == "beginning" %}
-              <button type="button" class="btn btn-sm btn-secondary" id="clearTransactionBtn" form="transactionForm" data-url="" onclick="clearTransaction()">Clear</button>
-              <button type="button" class="btn btn-sm btn-success" id="saveTransactionBtn" form="transactionForm" data-url="{{ transaction_save }}" onclick="saveTransaction(this)">Save</button>
-              {% endif %}
-          {% endif %}
-        {% endif %}
-        </div>
-        <div class="col-md">
-            <span class="mb-2 small">Preparer : {{ preparer }}</span>
-        </div>
-        {% if status == "approved" %}
-        <div class="col-md">
-            <span class="mb-2 small">Approver : {{ approver }}</span>
-        </div>
-        {% endif %}
       </div>
-    
-      <div class="col-10 mb-2">
+      <div class="col-11 mb-2">
         <h6>Information</h6>
         <form data-view="{{ form_view }}" data-url="{{ form_save }}" id="transactionForm">
         {% csrf_token %}
@@ -236,6 +167,68 @@
             {% endif %}  
           </div>
         </form>
+      </div>
+      <div class="col-md">
+      {% if status == 'approved' %}
+          {% if request.perm.journal_unlock %}
+          <button class="btn btn-sm btn-outline-success flex-fill" data-token="{{ token }}" data-url="{% url 'transaction_modify' %}" data-title="{{ new }}" data-message="Open for modification?" data-note="Modified journals must be re-approved to be included in trial balance." data-password=""  data-reload="transaction" onclick="confirmInput(this)" title="Modify Journal Entry">Allow Modification</button>
+          {% endif %}
+          {% if request.perm.approved_edit %}
+            {% if mode == 'view' %}
+              {% if request.perm.journal_edit %}
+                <button type="button" class="btn btn-sm btn-warning" id="modifyTransactionBtn" form="transactionForm" data-url="{{ form_view }}" onclick="modifyTransaction(this)">Modify Journal</button>
+              {% endif %}
+            {% elif mode == 'edit' %}
+              {% if request.perm.journal_edit %}
+                <button type="button" class="btn btn-sm btn-danger" id="cancelTransactionBtn" form="transactionForm" data-url="{{ form_view }}" onclick="modifyTransaction(this)">Cancel</button>
+                <button type="button" class="btn btn-sm btn-success" id="saveTransactionBtn" form="transactionForm" data-url="{{ form_view }}" onclick="saveTransaction(this)">Save Journal</button>
+              {% endif %}
+            {% elif mode == 'import' %}
+            {% else %}
+              {% if request.perm.journal_add_regular and book_type == "regular"  or book_type == "" %}
+              <button type="button" class="btn btn-sm btn-secondary" id="clearTransactionBtn" form="transactionForm" data-url="" onclick="clearTransaction()">Clear</button>
+              <button type="button" class="btn btn-sm btn-success" id="saveTransactionBtn" form="transactionForm" data-url="{{ transaction_save }}" onclick="saveTransaction(this)">Save Journal</button>
+              {% elif request.perm.journal_add_collection and book_type == "collection" %}
+              <button type="button" class="btn btn-sm btn-secondary" id="clearTransactionBtn" form="transactionForm" data-url="" onclick="clearTransaction()">Clear</button>
+              <button type="button" class="btn btn-sm btn-success" id="saveTransactionBtn" form="transactionForm" data-url="{{ transaction_save }}" onclick="saveTransaction(this)">Save Journal</button>
+              {% elif request.perm.setup_beginning_add and book_type == "beginning" %}
+              <button type="button" class="btn btn-sm btn-secondary" id="clearTransactionBtn" form="transactionForm" data-url="" onclick="clearTransaction()">Clear</button>
+              <button type="button" class="btn btn-sm btn-success" id="saveTransactionBtn" form="transactionForm" data-url="{{ transaction_save }}" onclick="saveTransaction(this)">Save Journal</button>
+              {% endif %}
+            {% endif %}
+          {% endif %}
+          <button type="button" class="btn btn-sm btn-outline-secondary flex-fill" data-url="{% url 'report_jev' %}" data-type="jev" data-token="{{ token }}" data-title="{% if journal.journal_jev %}{{ journal.journal_jev }}{% else %}{{ journal.journal_particulars }}{% endif %}" data-message="Confirm printing of journal entry?" data-note="" id="printReport" onclick="triggerPrintReport(this)" title="Print Journal Entry">Print</button>
+      {% else %}
+        {% if mode == 'view' %}
+            {% if request.perm.journal_approve %}
+            <button class="btn btn-sm btn-outline-warning flex-fill" data-token="{{ token }}" data-url="{% url 'transaction_approved' %}" data-title="{{ new }}" data-message="Approve this journal?" data-note="Approved journals can no longer be deleted." data-password=""  data-reload="transaction" onclick="confirmInput(this)" title="Approve Journal Entry">Approve Journal</button>
+            {% endif %}
+            {% if request.perm.journal_edit %}
+            <button type="button" class="btn btn-sm btn-warning" id="modifyTransactionBtn" form="transactionForm" data-url="{{ form_view }}" onclick="modifyTransaction(this)">Modify Journal</button>
+            {% endif %}
+            <button type="button" class="btn btn-sm btn-outline-secondary flex-fill" data-url="{% url 'report_jev' %}" data-type="jev" data-token="{{ token }}" data-title="{% if journal.journal_jev %}{{ journal.journal_jev }}{% else %}{{ journal.journal_particulars }}{% endif %}" data-message="Confirm printing of journal entry?" data-note="" id="printReport" onclick="triggerPrintReport(this)" title="Print Journal Entry">Print</button>
+        {% elif mode == 'edit' %}
+            {% if request.perm.journal_edit %}
+            <button type="button" class="btn btn-sm btn-danger" id="cancelTransactionBtn" form="transactionForm" data-url="{{ form_view }}" onclick="modifyTransaction(this)">Cancel</button>
+            <button type="button" class="btn btn-sm btn-success" id="saveTransactionBtn" form="transactionForm" data-url="{{ form_view }}" onclick="saveTransaction(this)">Save Journal</button>
+            {% endif %}
+        {% elif mode == 'import' %}
+        {% else %}
+            {% if request.perm.journal_add_regular and book_type == "regular"  or book_type == "" %}
+            <button type="button" class="btn btn-sm btn-secondary" id="clearTransactionBtn" form="transactionForm" data-url="" onclick="clearTransaction()">Clear</button>
+            <button type="button" class="btn btn-sm btn-success" id="saveTransactionBtn" form="transactionForm" data-url="{{ transaction_save }}" onclick="saveTransaction(this)">Save Journal</button>
+            {% elif request.perm.journal_add_collection and book_type == "collection" %}
+            <button type="button" class="btn btn-sm btn-secondary" id="clearTransactionBtn" form="transactionForm" data-url="" onclick="clearTransaction()">Clear</button>
+            <button type="button" class="btn btn-sm btn-success" id="saveTransactionBtn" form="transactionForm" data-url="{{ transaction_save }}" onclick="saveTransaction(this)">Save Journal</button>
+            {% elif request.perm.setup_beginning_add and book_type == "beginning" %}
+            <button type="button" class="btn btn-sm btn-secondary" id="clearTransactionBtn" form="transactionForm" data-url="" onclick="clearTransaction()">Clear</button>
+            <button type="button" class="btn btn-sm btn-success" id="saveTransactionBtn" form="transactionForm" data-url="{{ transaction_save }}" onclick="saveTransaction(this)">Save Journal</button>
+            {% endif %}
+        {% endif %}
+      {% endif %}
+      </div>
+      <div class="col-md">
+          <span class="mb-2 small">Preparer : {{ preparer }}</span>
       </div>
     </div>
   </div>
