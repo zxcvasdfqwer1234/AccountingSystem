@@ -20,10 +20,10 @@
               <div class="btn-group btn-group" role="group">
                 {% if request.perm.journal_add_collection %}
                 <button class="btn btn-primary btn-sm" data-url="{% url 'transaction_collection' %}" onclick="window.location.href=this.dataset.url">New Collections and Deposits Journal</button>
-                {% endif %}
+                <!-- {% endif %}
                 {% if request.perm.receipts_view %}
                 <button class="btn btn-outline-primary btn-sm" data-url="" onclick="window.location.href=this.dataset.url">Official Receipts</button>
-                {% endif %}
+                {% endif %} -->
               </div>
               <div class="btn-group btn-group" role="group">
                 {% if request.perm.journal_add_regular %}
