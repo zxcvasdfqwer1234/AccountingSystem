@@ -1488,14 +1488,16 @@ def transaction_helper(request,entity,journal_token,form,entry_data,data,new):
                 message = helper_entry(request,entity,journal,entry_data)
                 try:
                     result = None
-                    p_checked = permCheck(request, "budget_entries_add", mode="json")
-                    if p_checked is not True:
-                        return p_checked
-                    result = transaction_budget_save_helper(request,entity,journal.token,data)
+                    entry_data2 = data.get("entries_budget", [])
+                    if len(entry_data2) > 0:
+                        p_checked = permCheck(request, "budget_entries_add", mode="json")
+                        if p_checked is not True:
+                            return p_checked
+                        result = transaction_budget_save_helper(request,entity,journal.token,data)
 
                     result2 = None
-                    entry_data2 = data.get("entries_attachment", [])
-                    if len(entry_data2) > 0:
+                    entry_data3 = data.get("entries_attachment", [])
+                    if len(entry_data3) > 0:
                         p_checked = permCheck(request, "supporting_add", mode="json")
                         if p_checked is not True:
                             return p_checked

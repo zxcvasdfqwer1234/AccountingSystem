@@ -1839,10 +1839,26 @@ function initTS(el,opts={},rem=false){
     plugins:["clear_button"],
     ...(options?{options}:{}),
     onDropdownOpen(){
+      const dropdown=this.dropdown;
+      const controlRect=this.control.getBoundingClientRect();
+      const spaceBelow=window.innerHeight-controlRect.bottom;
+      const spaceAbove=controlRect.top;
+
+      requestAnimationFrame(()=>{
+        const dropdownHeight=dropdown.offsetHeight;
+        const openUp=spaceBelow<dropdownHeight && spaceAbove>spaceBelow;
+
+        dropdown.classList.toggle("dropup",openUp);
+      });
+
       if(!this.getValue()){
         const first=this.dropdown.querySelector(".option[data-selectable]");
         if(first)this.setActiveOption(first);
       }
+    },
+    onDropdownClose(){
+      const dropdown=this.dropdown;
+      dropdown.classList.remove("dropup");
     },
     ...opts
   });

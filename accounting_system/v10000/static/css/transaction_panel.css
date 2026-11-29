@@ -167,10 +167,15 @@
   max-width: none !important;
 
   margin-top: 2px;
-  z-index: 3000;
+  z-index: 3000 !important;
 
   white-space: nowrap;
   border-radius: 0 !important;
+}
+
+.ts-dropdown.dropup{
+  top:auto !important;
+  bottom:100% !important;
 }
 
 .transaction .ts-dropdown .option:last-child {

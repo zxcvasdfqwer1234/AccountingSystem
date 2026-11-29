@@ -46,7 +46,6 @@ ENV/
 # ==============================
 /accounting_system/staticfiles/
 /accounting_system/v20000/
-/system_accounting/**/*.[bB][aA][kK]
 
 # ==============================
 # Launcher
@@ -72,6 +71,7 @@ launcher_build.bat
 *.temp
 *.swp
 *.swo
+*.[bB][aA][kK]
 .version
 .DS_Store
 Thumbs.db
