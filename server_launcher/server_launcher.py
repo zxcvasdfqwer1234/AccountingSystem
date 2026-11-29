@@ -34,6 +34,7 @@ class DBConfigUI:
         self.database_host=None
         self.database_port=None
         self.database_user=None
+        self.database_password=None
         self.server_script=None
         self.server_host="127.0.0.1"
         self.server_port=None
@@ -41,13 +42,15 @@ class DBConfigUI:
         try:
             self.getEnv()
         except EnvFileNotFoundError as e:
-            message = (
-                f"{e}\n\n"
-                "Please create .env file "
-                "and restart the launcher."
-            )
             try:
-                ctypes.windll.user32.MessageBoxW(0, message, "Accounting System - .env Error", 0x10)
+                result = ctypes.windll.user32.MessageBoxW(
+                    0,
+                    f"{e}\n\nWould you like to install the environment configuration?",
+                    "Accounting System - .env Setup",
+                    0x24 
+                )
+                if result == 6:
+                    self.createEnv()
             except Exception:
                 pass
             sys.exit(1)
@@ -98,6 +101,37 @@ class DBConfigUI:
         os.makedirs(SERVER_LOG_PATH, exist_ok=True)
             
         self.root.after(500, self.check_auto_run)
+                        
+    def createEnv(self):
+        env_path=ENV_PATH
+        try:
+            os.makedirs(os.path.dirname(env_path), exist_ok=True)
+            env_path.parent.mkdir(parents=True, exist_ok=True)
+            if not env_path.exists():
+                print(env_path)
+                env_path.write_text(
+                    "DJANGO_APPLICATION=Accounting\n"
+                    "DEFAULT_USER_PASSWORD=\n"
+                    "SECRET_KEY=\n"
+                    "SALT_KEY=\n"
+                    "DATABASE_NAME=\n"
+                    "DATABASE_HOST=\n"
+                    "DATABASE_PORT=\n"
+                    "DATABASE_USER=\n"
+                    "DATABASE_PASSWORD=\n"
+                    "SERVER_HOSTNAME=\n"
+                    "ALLOWED_HOSTS=127.0.0.1,localhost\n"
+                    "CSRF_TRUSTED_ORIGINS=http://127.0.0.1:8000,http://localhost:8000\n"
+                    "CORS_ALLOWED_ORIGINS=\n"
+                    "SERVER_SCRIPT=\n",
+                    encoding="utf-8"
+                )
+        except Exception as e:
+            self.show_error("Accounting System - .env Setup",f"Cannot create .env file, you must manually add it. \n{e}")
+
+    def refreshEnv(self):
+        self.getEnv()
+        self.root.after(0, lambda: self.update_mysql_fields())
 
     def getEnv(self):
         env_path=ENV_PATH
@@ -115,6 +149,7 @@ class DBConfigUI:
             database_host=None
             database_port=None
             database_user=None
+            database_password=None
             for line in f:
                 line=line.strip()
                 if line.startswith("DJANGO_APPLICATION"):
@@ -137,6 +172,8 @@ class DBConfigUI:
                     database_port=line.split("=",1)[1].strip().strip('"').strip("'")
                 if line.startswith("DATABASE_USER"):
                     database_user=line.split("=",1)[1].strip().strip('"').strip("'")
+                if line.startswith("DATABASE_PASSWORD"):
+                    database_password=line.split("=",1)[1].strip().strip('"').strip("'")
 
             if not django_application:
                 raise ValueError("Django application cannot be empty.")
@@ -154,6 +191,7 @@ class DBConfigUI:
             self.database_host=database_host
             self.database_port=database_port
             self.database_user=database_user
+            self.database_password=database_password
             self.server_script=server_script
 
     def acquire_instance_lock(self):
@@ -456,13 +494,8 @@ class DBConfigUI:
 
     def github(self):
         webbrowser.open("https://github.com/zxcvasdfqwer1234/AccountingSystemReleases")
-    
-    
+        
     def update(self):
-        if not os.path.isfile(UPDATER_PATH):
-            self.show_error("Updater Not Found",f"Cannot find the updater:\n\n{UPDATER_PATH}")
-            return
-
         confirmation = self.ask_yes_no(
             "Accounting System Updater",
             "An update will be installed.\n\n"
@@ -471,14 +504,27 @@ class DBConfigUI:
 
         if not confirmation:
             return
+        
+        app_dir = os.path.dirname(sys.executable) if getattr(sys, "frozen", False) else os.path.dirname(os.path.abspath(__file__))
+        source_dir = sys._MEIPASS if getattr(sys, "frozen", False) else os.path.dirname(os.path.abspath(__file__))
+        
+        try:
+            updater = os.path.join(source_dir, "update.bat")
+            target = os.path.join(app_dir, "update.bat")
 
-        subprocess.Popen(
-            ["cmd.exe", "/c", "start", "", UPDATER_PATH],
-            cwd=os.path.dirname(UPDATER_PATH),
-            creationflags=subprocess.CREATE_NEW_CONSOLE
-        )
-        self.on_close()
-        sys.exit(0)
+            shutil.copy2(updater, target)
+
+            subprocess.Popen(
+                ["cmd.exe", "/c", "start", "", "update.bat"],
+                cwd=app_dir,
+                creationflags=subprocess.CREATE_NEW_CONSOLE
+            )
+
+            self.on_close()
+            sys.exit(0)
+
+        except Exception as e:
+            self.show_error("Updater Error", str(e))
 
     def disable_controls(self):
         self.run_button.config(
@@ -595,7 +641,11 @@ class DBConfigUI:
             self.log_button.config(state="disabled")
             self.disable_controls()
             self.project_path = None
-            self.show_error("Error", "Project path is invalid")
+            self.update_button.config(text="Install")
+            self.show_error("Error", 
+                            "Project path is invalid or not yet installed. \n"
+                            "Click install to install the project."
+                            )
             return
         
         if not os.path.exists(config_path):
@@ -645,7 +695,6 @@ class DBConfigUI:
                         
             self.active_db.set(active)
             self.switch_mode()
-            
         except Exception as e:
             self._append_log(f"[ERROR] : {e}\n")
 
@@ -681,6 +730,36 @@ class DBConfigUI:
                 else:
                     self.show_error("Error", "Config path is invalid, cannot save.")
 
+    def update_mysql_fields(self):
+        database_name = self.database_name
+        if not database_name:
+            database_name = ""
+        self.mysql_fields["name"].config(state="normal")
+        self.mysql_fields["name"].delete(0, tk.END)
+        self.mysql_fields["name"].insert(0, database_name)
+        self.mysql_fields["name"].config(state="disabled")
+        database_host = self.database_host
+        if not database_host:
+            database_host = ""
+        self.mysql_fields["host"].config(state="normal")
+        self.mysql_fields["host"].delete(0, tk.END)
+        self.mysql_fields["host"].insert(0, database_host)
+        self.mysql_fields["host"].config(state="disabled")
+        database_port = self.database_port
+        if not database_port:
+            database_port = ""
+        self.mysql_fields["port"].config(state="normal")
+        self.mysql_fields["port"].delete(0, tk.END)
+        self.mysql_fields["port"].insert(0, database_port)
+        self.mysql_fields["port"].config(state="disabled")
+        database_user = self.database_user
+        if not database_user:
+            database_user = ""
+        self.mysql_fields["user"].config(state="normal")
+        self.mysql_fields["user"].delete(0, tk.END)
+        self.mysql_fields["user"].insert(0, database_user)
+        self.mysql_fields["user"].config(state="disabled")
+        
     def browse_venv(self):
         folder = filedialog.askdirectory(title="Select VENV root folder")
         if folder:
@@ -907,6 +986,8 @@ class DBConfigUI:
             finally:
                 if boot:
                     self.toggle_server(boot=True)
+                else:
+                    self.refreshEnv()
         threading.Thread(target=refresh_venv, daemon=True).start()
 
     @staticmethod
@@ -1715,11 +1796,7 @@ class DBConfigUI:
             self.sqlite_db_list.set("")
         self.sqlite_db_list.update_idletasks()
 
-    def create_mysql(self):
-        password = self.ask_string("MySQL Password", "Enter MySQL password:", show="*")
-        if password is None:
-            return
-        
+    def create_mysql(self):        
         confirmation = self.ask_string(
             "Confirm create database",
             "Type CREATE to continue:"
@@ -1741,7 +1818,7 @@ class DBConfigUI:
                 host = self.database_host
                 port = int(self.database_port) if self.database_port else None
                 self.disable_controls()
-                conn = pymysql.connect(host=host, user=user, password=password, port=port)
+                conn = pymysql.connect(host=host, user=user, password=self.database_password, port=port)
                 cursor = conn.cursor()
                 cursor.execute("SHOW DATABASES LIKE %s",(db_name,))
                 exists = cursor.fetchone()
@@ -1795,11 +1872,7 @@ class DBConfigUI:
         proc.wait()
 
     def export_mysql(self):
-        password = self.ask_string("MySQL Password", "Enter MySQL password:", show="*")
-        if password is None:
-            return
-
-        confirmation = self.ask_string(
+        confirmation = self.ask_string( 
             "Export MySQL database to SQLite3",
             "This will create a complete export of the selected MySQL database.\n\n"
             "The file will be encrypted and stored in the selected folder.\n\n"
@@ -1822,7 +1895,7 @@ class DBConfigUI:
         
         sqlpassword = self.ask_string("SQLite3 Password", "Create sqlite3 password:", show="*")
         if sqlpassword is None:
-            sqlpassword = password
+            return
 
         def run_export():
             backup_file = None
@@ -1853,7 +1926,7 @@ class DBConfigUI:
                     exe_path,
                     "-d", db_name,
                     "-u", user,
-                    "--mysql-password", password,
+                    "--mysql-password", self.database_password,
                     "-h", host,
                     "-P", str(port),
                     "-f", sqlite_file,
@@ -1915,11 +1988,7 @@ class DBConfigUI:
                 self.enable_controls()
         threading.Thread(target=run_export, daemon=True).start()
 
-    def export_mysql_dump(self):
-        password = self.ask_string("MySQL Password", "Enter MySQL password:", show="*")
-        if password is None:
-            return
-        
+    def export_mysql_dump(self):        
         confirmation = self.ask_string(
             "Confirm MySQL Dump",
             "This will create a complete dump of the selected MySQL database.\n\n"
@@ -1933,7 +2002,7 @@ class DBConfigUI:
         
         sqlpassword = self.ask_string("Dump Password", "Create dump password:", show="*")
         if sqlpassword is None:
-            sqlpassword = password
+            return
                 
         project_dir = self.project_path.get().strip()
 
@@ -1978,7 +2047,7 @@ class DBConfigUI:
                 ]
                 os.environ.pop("TEMP_DB", None)
                 env = os.environ.copy()
-                env["MYSQL_PWD"] = password
+                env["MYSQL_PWD"] = self.database_password
                 with open(sql_file, "w", encoding="utf-8") as out:
                     proc = subprocess.Popen(
                         dump_cmd,
@@ -2041,9 +2110,6 @@ class DBConfigUI:
         threading.Thread(target=run_export, daemon=True).start()
 
     def restore_mysql_dump(self):
-        password = self.ask_string("MySQL Password", "Enter MySQL password:", show="*")
-        if password is None:
-            return
         dump_file = filedialog.askopenfilename(
             title="Select SQL Dump File",
             filetypes=[
@@ -2058,7 +2124,7 @@ class DBConfigUI:
 
         sqlpassword = self.ask_string("Dump Password", "Enter dump password:", show="*")
         if sqlpassword is None:
-            sqlpassword = password
+            return
         
         confirmation = self.ask_string(
             "Confirm MySQL Restore",
@@ -2172,7 +2238,7 @@ class DBConfigUI:
                 conn = pymysql.connect(
                         host=host,
                         user=user,
-                        password=password,
+                        password=self.database_password,
                         port=port,
                         autocommit=True
                     )
@@ -2204,7 +2270,7 @@ class DBConfigUI:
 
                 os.environ.pop("TEMP_DB", None)
                 env = os.environ.copy()
-                env["MYSQL_PWD"] = password
+                env["MYSQL_PWD"] = self.database_password
                 with open(sql_file, "r", encoding="utf-8") as infile:
                     proc = subprocess.Popen(
                         restore_cmd,

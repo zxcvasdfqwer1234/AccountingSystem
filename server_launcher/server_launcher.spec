@@ -5,7 +5,7 @@ a = Analysis(
     ['server_launcher.py'],
     pathex=[],
     binaries=[],
-    datas=[('logo.png','.')],
+    datas=[('logo.png','.'),('update.bat', '.'),],
     hiddenimports = [
         "base64",
         "configparser",
