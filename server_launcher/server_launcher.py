@@ -103,29 +103,34 @@ class DBConfigUI:
         self.root.after(500, self.check_auto_run)
                         
     def createEnv(self):
-        env_path=ENV_PATH
+        env_path = os.path.join(
+            os.path.dirname(sys.executable) if getattr(sys, "frozen", False)
+            else os.path.dirname(os.path.abspath(__file__)),
+            ".env"
+        )
+
         try:
-            os.makedirs(os.path.dirname(env_path), exist_ok=True)
-            env_path.parent.mkdir(parents=True, exist_ok=True)
-            if not env_path.exists():
-                print(env_path)
-                env_path.write_text(
-                    "DJANGO_APPLICATION=Accounting\n"
-                    "DEFAULT_USER_PASSWORD=\n"
-                    "SECRET_KEY=\n"
-                    "SALT_KEY=\n"
-                    "DATABASE_NAME=\n"
-                    "DATABASE_HOST=\n"
-                    "DATABASE_PORT=\n"
-                    "DATABASE_USER=\n"
-                    "DATABASE_PASSWORD=\n"
-                    "SERVER_HOSTNAME=\n"
-                    "ALLOWED_HOSTS=127.0.0.1,localhost\n"
-                    "CSRF_TRUSTED_ORIGINS=http://127.0.0.1:8000,http://localhost:8000\n"
-                    "CORS_ALLOWED_ORIGINS=\n"
-                    "SERVER_SCRIPT=\n",
-                    encoding="utf-8"
-                )
+            if not os.path.exists(env_path):
+                with open(env_path, "w", encoding="utf-8") as f:
+                    f.write(
+                        "DJANGO_APPLICATION=Accounting\n"
+                        "DEFAULT_USER_PASSWORD=\n"
+                        "SECRET_KEY=\n"
+                        "SALT_KEY=\n"
+                        "DATABASE_NAME=\n"
+                        "DATABASE_HOST=\n"
+                        "DATABASE_PORT=\n"
+                        "DATABASE_USER=\n"
+                        "DATABASE_PASSWORD=\n"
+                        "SERVER_HOSTNAME=\n"
+                        "ALLOWED_HOSTS=127.0.0.1,localhost\n"
+                        "CSRF_TRUSTED_ORIGINS=http://127.0.0.1:8000,http://localhost:8000\n"
+                        "CORS_ALLOWED_ORIGINS=\n"
+                        "SERVER_SCRIPT=\n"
+                    )
+                self.show_info("Accounting System - .env Setup",
+                               "File created within the folder.\n\n"
+                               "Configure the .env and restart the launcher.")
         except Exception as e:
             self.show_error("Accounting System - .env Setup",f"Cannot create .env file, you must manually add it. \n{e}")
 
