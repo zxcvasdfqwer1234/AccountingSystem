@@ -142,21 +142,17 @@ class SetupList(list):
     pass
 
 def getListNames(request,entity):
-    names = list(
-        entity.journals.all().values_list("journal_name", flat=True)
-    )
-    
-    names += list(
-        entity.entries.all().values_list("entry_tax_name", flat=True)
-    )
+    names = set()
 
-    return SetupList(dict.fromkeys(
-        sorted(
-            (name.replace("\ufffd", "?").strip() for name in names if name and name.strip()),
-            key=str.lower
-        )
-        # sorted((name.strip() for name in names if name and name.strip()), key=str.lower)
-    ))
+    for name in entity.journals.order_by().values_list("journal_name", flat=True).distinct():
+        if name and name.strip():
+            names.add(name.replace("\ufffd", "?").strip())
+
+    for name in entity.entries.order_by().values_list("entry_tax_name", flat=True).distinct():
+        if name and name.strip():
+            names.add(name.replace("\ufffd", "?").strip())
+
+    return SetupList(sorted(names, key=str.lower))
 
 class SetupTaxList(list):
     pass
@@ -171,7 +167,6 @@ def getListTaxNames(request,entity):
             (name.replace("\ufffd", "?").strip() for name in names if name and name.strip()),
             key=str.lower
         )
-        # sorted((name.strip() for name in names if name and name.strip()), key=str.lower)
     ))
 
 def getListJournals(request,entity):
@@ -277,7 +272,7 @@ def getList(request,entity,listed):
     subsidiaries = inventories = properties = properties_inv = intangibles = bioassets = progress = others = None
     groups = budgets = None
     periods = cutoffs = None
-
+    import time
     if listed:
         if "books_regular" in listed:
             books = getListBooks(request,entity,"regular")

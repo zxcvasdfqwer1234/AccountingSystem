@@ -194,7 +194,6 @@ def transaction_view(request):
         "year": now().year,
     })
 
-
 @csrf_protect
 @login_required
 @rate_limit("ALL", "60/m")
@@ -445,7 +444,6 @@ def transaction_entries(request):
     entries,other_entries = transaction_entries_helper(entity,journal,account,cashflow,reload_page)
     entry = fetchObject(entry,journal.entries)
 
-    #info
     fund = journal.journal_fund
     book = ""
     date = journal.journal_date
@@ -961,22 +959,29 @@ def transaction_get(request,journal_token,mode="view"):
         })
     return render(request, "transaction_panel_view.html", context)
 
-
+import time
 @csrf_protect
 @login_required
 @rate_limit("ALL", "60/m")
 def transaction_get_data(request,edit="transaction"):
+    start_time = time.perf_counter()
+    t = start_time
     entity, redirect_response = resolveEntity(request)
     if redirect_response:
         return redirect_response
-    journal_token = request.GET.get("token")
-    journal = fetchObject(journal_token,entity.journals)
+    
+    print(f"resolveEntity: {time.perf_counter()-t:.4f}s")
+    t = time.perf_counter()
+    if edit == "transaction":
+        journal_token = request.GET.get("token")
+        journal = fetchObject(journal_token,entity.journals)
 
-    entry_types = {}
-    entry_forms = {}
-    entry_rows = []
-    if journal:
-        if edit == "transaction":
+        print(f"fetch journal: {time.perf_counter()-t:.4f}s")
+        t = time.perf_counter()
+        entry_types = {}
+        entry_forms = {}
+        entry_rows = []
+        if journal:
             j_date = journal.journal_date
             j_fund = journal.journal_fund_id
             j_book = journal.journal_type
@@ -1005,21 +1010,21 @@ def transaction_get_data(request,edit="transaction"):
 
             entries = journal.entries.all().order_by("entry_special__special_code","entry_account__account_code","entry_control__code","entry_control__name")
             account_ids=set()
+            
             for e in entries:
                 if e.entry_remittance_type == "main":
                     continue
-                rem = fetchObject(e.entry_remittance_id,entity.entries)
-                cashflow = e.entry_cashflow_id
+                cashflow = str(e.entry_cashflow_id or "")
                 if not cashflow:
-                    cashflow = e.entry_account.account_cashflow_id
+                    cashflow = str(e.entry_account.account_cashflow_id)
                 row = {
                     "id": str(e.token),
-
-                    "special": fetchObject(e.entry_special_id,entity.specials,"token"),
-                    "account": fetchObject(e.entry_account_id,entity.accounts,"token"),
-                    "cashflow_name": fetchObject(cashflow,entity.cashflows,"token"),
-                    "bank_name": fetchObject(e.entry_bank_id,entity.banks,"token"),
-                    "tax_name": fetchObject(e.entry_tax_id,entity.taxes,"token"),
+                    
+                    "special": str(e.entry_special_id or ""),
+                    "account": str(e.entry_account_id or ""),
+                    "cashflow_name": cashflow,
+                    "bank_name": str(e.entry_bank_id or ""),
+                    "tax_name": str(e.entry_tax_id or ""),
                     "tax_subsidiary_name": e.entry_tax_name,
 
                     "debitAmount": str(e.entry_amount_debit or ""),
@@ -1027,23 +1032,23 @@ def transaction_get_data(request,edit="transaction"):
                     "creditAmount": str(e.entry_amount_credit or ""),
                     "creditFormula": e.entry_amount_credit_formula or "",
 
-                    "prior_name": fetchObject(e.entry_prior_id,entity.accounts,"token"),
-                    "prior_jev": fetchObject(e.entry_prior_jev_id,entity.journals,"token"),
+                    "prior_name": str(e.entry_prior_id or ""),
+                    "prior_jev": str(e.entry_prior_jev_id or ""),
                     "prior_particulars": e.entry_prior_particulars,
 
-                    "control_name": fetchObject(e.entry_control_id,entity.fields,"token"),
+                    "control_name": str(e.entry_control_id or ""),
                     "control_type": e.entry_control_type,
                     "control_particulars": e.entry_control_particulars,
                     "control_quantity": e.entry_control_quantity,
                     "control_life": e.entry_control_life,
                     
-                    "account_type": fetchObject(e.entry_account_id,entity.accounts,"account_type"),
+                    "account_type": str(e.entry_account.account_type or ""),
                 }
 
                 if journal.journal_type == "collection":
                     if e.entry_remittance_type == "dep" or e.entry_remittance_type == "col":
                         row["isRem"] = True
-                        row["rem_id"] = str(rem.token) if rem else None
+                        row["rem_id"] = str(e.entry_remittance_id or "")
                         row["rem_rem"] = e.entry_remittance_type
                         row["rem_type"] = ""
                         row["rem_number"] = e.entry_remittance_number
@@ -1068,8 +1073,9 @@ def transaction_get_data(request,edit="transaction"):
                 account_ids.add(str(e.entry_account_id))
             cash = journal.journal_cashflow
             status = journal.journal_approved_status
+            banks, taxes, accounts, accounts_cash, accounts_bank, accounts_prior, accounts_policy, cashflows, names, journals, subsidiaries, inventories, properties, properties_inv, intangibles, bioassets,progress, others = get_account_type_helper(request,entity)
             for eid in account_ids:
-                entry_context = get_account_type_data(request,entity,eid,"edit",status,cash)
+                entry_context = get_account_type_data(request, entity, eid, "edit", status, cash, banks, taxes, accounts, accounts_cash, accounts_bank, accounts_prior, accounts_policy, cashflows, names, journals, subsidiaries, inventories, properties, properties_inv, intangibles, bioassets,progress, others)
                 entry_types[eid] = render_to_string(
                     "transaction_panel_rows_items.html",
                     entry_context,
@@ -1204,7 +1210,6 @@ def loading(request,data):
     return None
                     
 def transaction_save_helper(request,entity,journal_token,data,new=False):
-
     form_data  = data.get("form", {})
     entry_data = data.get("entries", [])
     form_type = form_transaction_new(form_data)
@@ -1297,8 +1302,6 @@ def transaction_get_helper(request,entity,journal_token,mode="view"):
         else:
             entries = journal.entries.all().order_by("entry_special__special_code","entry_account__account_code","entry_account__account_name","entry_control__code","entry_control__name")
 
-        # entries = journal.entries.exclude(entry_remittance_type__in=["col","dep"]).order_by("entry_special__special_code","entry_account__account_code","entry_control__code","entry_control__name")
-        # entries = entries.exclude(Q(entry_remittance_type="main") & Q(entry_amount_debit__in=[None,0]) & Q(entry_amount_credit__in=[None,0]))
     context = {
         "mode": mode,
         "journal": journal,
@@ -1892,11 +1895,7 @@ def transaction_budget_save_helper(request,entity,journal_token,data):
 
             entry_data = data.get("entries_budget", [])
             journal = fetchObject(journal_token,entity.journals)
-            if journal:
-                # if len(entry_data) > 0:
-                #     if not journal.journal_obr:
-                #         raise Exception("Missing required fields: Obligation Request Number / Trust Utilization Number")
-                
+            if journal:                
                 l_checked = allowedModification(request, entity, journal, None)                    
                 if l_checked is not True:
                     raise Exception(l_checked)
@@ -1972,11 +1971,7 @@ def transaction_budget_get_helper(request,entity,journal_token,budget_mode="view
     entry_rows_budget = []
     j_budget_preparer = None
     if journal:
-        # j_obr = journal.journal_obr
         j_budget_preparer = journal.journal_creator_budget.fullname if journal.journal_creator_budget else None
-        # entry_forms_budget = {
-        #         "obr": j_obr or ""
-        #     }
         period = getJournalPeriod(request,entity,journal)
         if budgets and period:
             budgets = budgets.filter(budget_period=period) 
@@ -2573,7 +2568,8 @@ def transaction_account_entry_type(request):
     eid = fetchObject(token,entity.accounts,"token")
 
     if eid:
-        entry_context = get_account_type_data(request,entity,eid,mode,status,cash)
+        banks, taxes, accounts, accounts_cash, accounts_bank, accounts_prior, accounts_policy, cashflows, names, journals, subsidiaries, inventories, properties, properties_inv, intangibles, bioassets,progress, others = get_account_type_helper(request,entity)
+        entry_context = get_account_type_data(request, entity, token, mode, status, cash, banks, taxes, accounts, accounts_cash, accounts_bank, accounts_prior, accounts_policy, cashflows, names, journals, subsidiaries, inventories, properties, properties_inv, intangibles, bioassets,progress, others)
         entry_types[eid] = render_to_string(
             "transaction_panel_rows_items.html",
             entry_context,
@@ -2597,7 +2593,8 @@ def transaction_account_type(request):
     status = getGETRequest(request,entity,"status")
     cash = getGETRequest(request,entity,"cash")
 
-    context = get_account_type_data(request, entity, token, mode, status, cash)
+    banks, taxes, accounts, accounts_cash, accounts_bank, accounts_prior, accounts_policy, cashflows, names, journals, subsidiaries, inventories, properties, properties_inv, intangibles, bioassets,progress, others = get_account_type_helper(request,entity)
+    context = get_account_type_data(request, entity, token, mode, status, cash, banks, taxes, accounts, accounts_cash, accounts_bank, accounts_prior, accounts_policy, cashflows, names, journals, subsidiaries, inventories, properties, properties_inv, intangibles, bioassets,progress, others)
 
     return render(request, "transaction_panel_rows_items.html",context)
 
@@ -2617,8 +2614,9 @@ def transaction_account_type_multi(request):
     cash = data.get("cash", False)
     result = {}
 
+    banks, taxes, accounts, accounts_cash, accounts_bank, accounts_prior, accounts_policy, cashflows, names, journals, subsidiaries, inventories, properties, properties_inv, intangibles, bioassets,progress, others = get_account_type_helper(request,entity)
     for token in tokens:
-        context = get_account_type_data(request, entity, token, mode, status, cash)
+        context = get_account_type_data(request, entity, token, mode, status, cash, banks, taxes, accounts, accounts_cash, accounts_bank, accounts_prior, accounts_policy, cashflows, names, journals, subsidiaries, inventories, properties, properties_inv, intangibles, bioassets,progress, others)
 
         result[token] = render_to_string(
             "transaction_panel_rows_items.html",
@@ -2628,15 +2626,7 @@ def transaction_account_type_multi(request):
 
     return JsonResponse(result)
         
-def get_account_type_data(request, entity, token, mode, status, cash):
-    account_type = None
-    type_sub = None
-    cashflow = False
-    control = None
-    controls = None
-    control_type = None
-    control_name = ""
-
+def get_account_type_helper(request, entity):
     (books, funds, specials, banks, taxes, accounts, cumulative,
     accounts_cash, accounts_bank, accounts_prior, accounts_policy,
     cashflows, transactions, names, journals, subsidiaries,
@@ -2645,6 +2635,22 @@ def get_account_type_data(request, entity, token, mode, status, cash):
     ) = getList(request,entity,["banks","taxes","accounts",
                                 "accounts_cash","accounts_bank","accounts_prior","accounts_policy","cashflows","names","journals",
                                 "subsidiaries","inventories","properties","properties_inv","intangibles","bioassets","progress","others"])
+    
+    return banks, taxes, accounts, accounts_cash, accounts_bank, accounts_prior, accounts_policy, cashflows, names, journals, subsidiaries, inventories, properties, properties_inv, intangibles, bioassets,progress, others
+
+def get_account_type_data(request, entity, token, mode, status, cash,
+                          banks, taxes, accounts, 
+                          accounts_cash, accounts_bank, accounts_prior, accounts_policy, 
+                          cashflows, names, journals, subsidiaries, 
+                          inventories, properties, properties_inv, intangibles, bioassets,
+                          progress, others):
+    account_type = None
+    type_sub = None
+    cashflow = False
+    control = None
+    controls = None
+    control_type = None
+    control_name = ""
 
     account = fetchObject(token,accounts)
 
@@ -2658,14 +2664,12 @@ def get_account_type_data(request, entity, token, mode, status, cash):
 
         if type in ["petty","cash","bank"]:
             account_type = type
-            # type_sub = None
             control = None
             controls = None
             control_type = None
             cashflow = False
         elif type in ["normal","tax","oci","cumulative","summary"]:
             account_type = type
-            # type_sub = None
             control = None
             controls = None
             control_type = None
@@ -2673,7 +2677,6 @@ def get_account_type_data(request, entity, token, mode, status, cash):
                 cashflow = account.account_cashflow if account.account_cashflow else True
         elif type == "prior":
             account_type = type
-            # type_sub = None
             control = None
             accounts = accounts_prior
             controls = None
@@ -2682,7 +2685,6 @@ def get_account_type_data(request, entity, token, mode, status, cash):
                 cashflow = account.account_cashflow if account.account_cashflow else True
         elif type == "policy":
             account_type = type
-            # type_sub = None
             control = None
             accounts = accounts_policy
             controls = None
@@ -2692,7 +2694,6 @@ def get_account_type_data(request, entity, token, mode, status, cash):
         elif type == "subsidiary":
             control_name = "Subsidiary"
             account_type = "control"
-            # type_sub = None
             control = "subsidiary"
             controls = subsidiaries.filter(Q(account=account) | Q(account=account.account_parent))
             control_type = ENTRY_CONTROL
@@ -2701,7 +2702,6 @@ def get_account_type_data(request, entity, token, mode, status, cash):
         elif type == "inventory":
             control_name = "Inventory"
             account_type = "control"
-            # type_sub = None
             control = "inventory"
             controls = inventories.filter(Q(account=account) | Q(account=account.account_parent))
             control_type = ENTRY_CONTROL
@@ -2710,7 +2710,6 @@ def get_account_type_data(request, entity, token, mode, status, cash):
         elif type == "property":
             control_name = "Property"
             account_type = "control"
-            # type_sub = None
             control = "property"
             controls = properties.filter(Q(account=account) | Q(account=account.account_parent))
             control_type = ENTRY_CONTROL
@@ -2719,7 +2718,6 @@ def get_account_type_data(request, entity, token, mode, status, cash):
         elif type == "property_inv":
             control_name = "Investment Property"
             account_type = "control"
-            # type_sub = None
             control = "property_inv"
             controls = properties_inv.filter(Q(account=account) | Q(account=account.account_parent))
             control_type = ENTRY_CONTROL
@@ -2728,7 +2726,6 @@ def get_account_type_data(request, entity, token, mode, status, cash):
         elif type == "intangible":
             control_name = "Intangible"
             account_type = "control"
-            # type_sub = None
             control = "intangible"
             controls = intangibles.filter(Q(account=account) | Q(account=account.account_parent))
             control_type = ENTRY_CONTROL
@@ -2737,7 +2734,6 @@ def get_account_type_data(request, entity, token, mode, status, cash):
         elif type == "bio":
             control_name = "Bio Assets"
             account_type = "control"
-            # type_sub = None
             control = "bio"
             controls = bioassets.filter(Q(account=account) | Q(account=account.account_parent))
             control_type = ENTRY_CONTROL
@@ -2746,7 +2742,6 @@ def get_account_type_data(request, entity, token, mode, status, cash):
         elif type == "progress":
             control_name = "Construction in Progress"
             account_type = "control"
-            # type_sub = None
             control = "progress"
             controls = progress.filter(Q(account=account) | Q(account=account.account_parent))
             control_type = ENTRY_CONTROL
@@ -2755,7 +2750,6 @@ def get_account_type_data(request, entity, token, mode, status, cash):
         elif type == "others":
             control_name = "Other Assets"
             account_type = "control"
-            # type_sub = None
             control = "others"
             controls = others.filter(Q(account=account) | Q(account=account.account_parent))
             control_type = ENTRY_CONTROL
