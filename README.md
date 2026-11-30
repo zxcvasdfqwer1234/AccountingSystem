@@ -7,13 +7,14 @@ Primarily for my personal use
 - Journalized Transactions `| Collections | Deposits |Cash Disbursements | Check Disbursements | Liquidation | General`
 - Fund Accounting
 - Special Accounts
+- Chart of Accounts
+- Chart of Cash Flows
 - Ledgers `| General | Subsidiary | Tax`
 - Trial Balance
 - Bank Reconciliation (Manual flagging of entries, no bank statement importing for now)
+- Budget (Monitoring only, no print of report yet)
 
 The following functions are still not working:
-- Individual Receipts (May not be continued)
-- Budget
 - All financial reports
 
 
@@ -56,10 +57,10 @@ AccountingSystem/
 1. Install Python 3.13.5 and MySQL Server 8.0
 2. Add mysql bin folder to `PATH` in system environment
 3. Restart the computer (must to continue)
-4. Get the latest release files from https://github.com/zxcvasdfqwer1234/AccountingSystemReleases/releases
-5. Download the latest zip and update.bat
+4. Get the latest release files from https://github.com/zxcvasdfqwer1234/AccountingSystem/releases
+5. Download the latest zip.
 6. Create a folder where you want to place your server files
-7. Extract the zip file and copy update.bat to your selected folder
+7. Extract the zip file to your selected folder
 8. Create and configure .env file on your selected folder
    ```bash
       DJANGO_APPLICATION=Accounting
@@ -78,7 +79,7 @@ AccountingSystem/
       SERVER_SCRIPT=python manage.py runserver 127.0.0.1:8000
    ```
    Configure any text after = of each line<br>
-   Any changes with .env you must exit server_launcher.exe if is running
+   Any changes with .env you must stop the server and refresh
 9. Run server_launcher.exe
 10. Select virtual environment (venv) folder
 11. Refresh dependencies
@@ -86,9 +87,7 @@ AccountingSystem/
 13. Start the server
 
 ## Update
-1. Exit server_launcher.exe and stop all of its processes in the task manager (Cannot overwrite files if still running and may continue update but some files will conflict and causes errors)
-2. Run update.bat and wait to finish updating (This will get the latest zip from release repo)
-3. Run server_launcher.exe and start the server
+Server must not be running or it will fail to replace updated files and will cause errors during running
 
 ## Database
 Database `migration` and `collectstatic` always run when starting the server.<br>
