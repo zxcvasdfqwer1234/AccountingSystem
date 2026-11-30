@@ -44,7 +44,7 @@ exit /b %RESULT%
 $ErrorActionPreference = 'Stop'
 
 $app = $env:UPDATER_APP.TrimEnd('\')
-$repo = 'zxcvasdfqwer1234/AccountingSystemReleases'
+$repo = 'zxcvasdfqwer1234/AccountingSystem'
 $tmp = Join-Path $env:TEMP 'AccountingSystem_Update'
 $log = Join-Path $app 'update.log'
 

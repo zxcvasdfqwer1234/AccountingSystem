@@ -4,6 +4,9 @@ from datetime import datetime
 from PIL import Image
 from tkinter import ttk, filedialog, messagebox, simpledialog
 from zeroconf import Zeroconf, ServiceInfo, NonUniqueNameException
+from pathlib import Path
+import json
+import urllib.request
 import traceback
 import webbrowser
 
@@ -499,8 +502,64 @@ class DBConfigUI:
 
     def github(self):
         webbrowser.open("https://github.com/zxcvasdfqwer1234/AccountingSystemReleases")
+    
+    def check_update(self):
+        repo = "zxcvasdfqwer1234/AccountingSystem"
+        app = Path(__file__).resolve().parent
+        current_file = app / ".version"
+
+        try:
+            request = urllib.request.Request(
+                f"https://api.github.com/repos/{repo}/releases/latest",
+                headers={"User-Agent": "AccountingSystem-Updater"}
+            )
+
+            with urllib.request.urlopen(request, timeout=15) as response:
+                release = json.loads(response.read().decode("utf-8"))
+
+            asset = next(
+                (
+                    item for item in release.get("assets", [])
+                    if re.fullmatch(r"AccountingSystem_v(\d{8}_\d{6})\.zip", item["name"])
+                ),
+                None
+            )
+
+            if not asset:
+                raise ValueError("No valid release ZIP found.")
+
+            version = re.fullmatch(
+                r"AccountingSystem_v(\d{8}_\d{6})\.zip",
+                asset["name"]
+            ).group(1)
+
+            github_hash = asset.get("digest", "")
+
+            if not re.fullmatch(r"sha256:[a-fA-F0-9]{64}", github_hash):
+                raise ValueError("GitHub release does not contain a valid SHA256 digest.")
+
+            current = current_file.read_text(encoding="utf-8").strip() if current_file.exists() else ""
+
+            if re.fullmatch(r"\d{8}_\d{6}", current):
+                if int(version.replace("_", "")) <= int(current.replace("_", "")):
+                    self._append_log("[UPDATE] Already up to date.\n")
+                    return False
+
+            self._append_log(f"[UPDATE] Installed version: {current or 'None'}\n")
+            self._append_log(f"[UPDATE] Latest version: {version}\n")
+            self._append_log("[UPDATE] New update available.\n")
+            return True
+
+        except Exception as e:
+            self._append_log(f"[UPDATE CHECK ERROR] {e}\n")
+            return False
         
     def update(self):
+        latest = self.check_update()
+        if not latest:
+            self.show_info("Accounting System Updater","No update available.")
+            return
+        
         confirmation = self.ask_yes_no(
             "Accounting System Updater",
             "An update will be installed.\n\n"
@@ -1320,13 +1379,14 @@ class DBConfigUI:
             call = "restart"
         if call in ["start","restart"]:
             try:
-                if not self.server_hostname:
-                    raise Exception("Set hostname in .env file. Running in localhost.")
-                
                 local_ips = self.get_local_ips()
+                if not self.server_hostname:
+                    raise ValueError(f"Hostname not set in .env file.\nConnect to server using local ipv4 address on port {port}.\n{local_ips}")
+                
                 if call == "restart":
                     current_ips = [socket.inet_ntoa(ip) for ip in self.mdns_service.addresses]
                     if set(current_ips) == set(local_ips):
+                        self.mdns_refresh_id = self.root.after(10000,lambda: self.mdns_server(port,"refresh"))
                         return
                     self.mdns.unregister_service(self.mdns_service)
                 else:
@@ -1344,21 +1404,27 @@ class DBConfigUI:
                 try:
                     self.mdns.register_service(self.mdns_service)
                 except NonUniqueNameException:
-                    self._append_log(f"[mDNS] {self.server_hostname}.local is already registered on the network. Retrying...\n")
-                    try:
-                        self.mdns.unregister_service(self.mdns_service)
-                    except Exception:
-                        pass
+                    for attempt in range(5):
+                        self._append_log(f"[mDNS] {self.server_hostname}.local is already registered on the network. Retrying ({attempt + 1}/5)...\n")
+                        try:
+                            self.mdns.unregister_service(self.mdns_service)
+                        except Exception:
+                            pass
 
-                    try:
-                        self.mdns.register_service(self.mdns_service)
-                    except NonUniqueNameException:
-                        self._append_log(f"[mDNS] Unable to register {self.server_hostname}.local after retry.\n")
-                    
-                    return
-                self._append_log(f"[mDNS] {self.server_hostname}.local -> {', '.join(local_ips)}:{port}\n")
-                
+                        try:
+                            self.mdns.register_service(self.mdns_service)
+                            break
+                        except NonUniqueNameException:
+                            if attempt == 4:
+                                self._append_log(f"[mDNS] Unable to register {self.server_hostname}.local after 5 attempts. Check whether another host is using the same hostname\n")
+                                self.mdns_refresh_id = self.root.after(10000,lambda: self.mdns_server(port,"refresh"))
+                                return
+                self._append_log(f"[mDNS] {self.server_hostname}.local on port {port} -> {', '.join(local_ips)}\n")
                 self.mdns_refresh_id = self.root.after(10000,lambda: self.mdns_server(port,"refresh"))
+            except ValueError as e:
+                self.mdns = None
+                self.mdns_service = None
+                self._append_log(f"[mDNS WARNING] {e}\n")
             except Exception as e:
                 self.mdns = None
                 self.mdns_service = None
@@ -1409,6 +1475,7 @@ class DBConfigUI:
         if not confirm:
             return
         self.toggle_server_off()
+        self.refreshEnv()
         self.toggle_server(restart=True)
 
     def toggle_server(self,boot=False,restart=False):
