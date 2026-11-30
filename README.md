@@ -35,7 +35,7 @@ Still needs a lot of optimization.
 - Git / GitHub
 
 ## Requirements
-- [MySQL Server](https://dev.mysql.com/downloads/windows/installer/8.0.html)
+- [MySQL](https://dev.mysql.com/downloads/windows/installer/8.0.html)
 - [Python 3.13.5](https://www.python.org/ftp/python/3.13.5/python-3.13.5-amd64.exe)
 - Required Python packages in `requirements.txt`
 
@@ -57,7 +57,7 @@ AccountingSystem/
 ```
 
 ## Installation
-1. Install Python 3.13.5 and MySQL Server 8.0
+1. Install Python 3.13.5 and MySQL 8.0
 2. Add mysql bin folder to `PATH` in system environment
 3. Restart the computer (must to continue)
 4. Get the latest release files from https://github.com/zxcvasdfqwer1234/AccountingSystem/releases
