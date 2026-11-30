@@ -19,8 +19,8 @@ PROJECT_NAME = os.path.basename(os.path.normpath(PROJECT_DIR))
 LAUNCHER_CONFIG_PATH = os.path.join(PROJECT_DIR, "launcher.config")
 SERVER_LOG_PATH = os.path.join(PROJECT_DIR, "server_logs")
 SERVER_BACKUP_PATH = os.path.join(PROJECT_DIR, "server_backup")
-UPDATER_PATH = os.path.join(PROJECT_DIR, "update.bat")
 ENV_PATH = os.path.join(PROJECT_DIR, ".env")
+VERSION_PATH = os.path.join(PROJECT_DIR, ".version")
 BOOT_TASK_NAME = "Server_PAQN"
 INSTANCE_EVENT_PREFIX = "Global\\PAQNLauncherShow_"
 
@@ -501,12 +501,17 @@ class DBConfigUI:
                 self.log_button.config(text="Hide Logs")
 
     def github(self):
-        webbrowser.open("https://github.com/zxcvasdfqwer1234/AccountingSystemReleases")
+        webbrowser.open("https://github.com/zxcvasdfqwer1234/AccountingSystem")
     
     def check_update(self):
         repo = "zxcvasdfqwer1234/AccountingSystem"
-        app = Path(__file__).resolve().parent
-        current_file = app / ".version"
+        current_version = VERSION_PATH
+        current = "Unknown"
+        if os.path.exists(current_version):
+            with open(current_version,"r",encoding="utf-8") as f:
+                for line in f:
+                    line=line.strip()
+                    current = line
 
         try:
             request = urllib.request.Request(
@@ -537,8 +542,6 @@ class DBConfigUI:
 
             if not re.fullmatch(r"sha256:[a-fA-F0-9]{64}", github_hash):
                 raise ValueError("GitHub release does not contain a valid SHA256 digest.")
-
-            current = current_file.read_text(encoding="utf-8").strip() if current_file.exists() else ""
 
             if re.fullmatch(r"\d{8}_\d{6}", current):
                 if int(version.replace("_", "")) <= int(current.replace("_", "")):
