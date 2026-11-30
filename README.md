@@ -28,8 +28,11 @@ Still needs a lot of optimization.
 - JavaScript
 - HTML / CSS
 - Bootstrap
-- Tomselect
-- mDNS
+- Tom Select
+- Waitress
+- WhiteNoise
+- mDNS (Zeroconf)
+- Git / GitHub
 
 ## Requirements
 - [MySQL Server](https://dev.mysql.com/downloads/windows/installer/8.0.html)
