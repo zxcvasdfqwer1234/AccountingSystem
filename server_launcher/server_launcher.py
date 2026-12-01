@@ -1055,6 +1055,7 @@ class DBConfigUI:
                     self.toggle_server(boot=True)
                 else:
                     self.refreshEnv()
+                    self.load_config()
         threading.Thread(target=refresh_venv, daemon=True).start()
 
     @staticmethod
