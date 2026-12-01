@@ -35,7 +35,7 @@ Still needs a lot of optimization.
 - Git / GitHub
 
 ## Requirements
-- [MySQL](https://dev.mysql.com/downloads/windows/installer/8.0.html)
+- [MySQL 8.0](https://dev.mysql.com/downloads/windows/installer/8.0.html)
 - [Python 3.13.5](https://www.python.org/ftp/python/3.13.5/python-3.13.5-amd64.exe)
 - Required Python packages in `requirements.txt`
 
