@@ -149,6 +149,10 @@ def transaction_view(request):
     for a in journals:
         a.reload = "journal"
         a.remove=remove_map.get(a.token,False)
+        if a.entries.filter(entry_remittance_type="dep").exists():
+            a.dep = True
+        if a.entries.filter(entry_remittance_type="col").exists():
+            a.col = True
 
     if request.headers.get("x-requested-with") == "XMLHttpRequest":
         table_header = render_to_string("transaction_panel_head.html", {
@@ -2886,6 +2890,10 @@ def unapproved_journal(request):
     for j in journals:
         j.reload = type
         j.remove=remove_map.get(j.token,False)
+        if j.entries.filter(entry_remittance_type="dep").exists():
+            j.dep = True
+        if j.entries.filter(entry_remittance_type="col").exists():
+            j.col = True
         
     context = {
         "journals":journals,
@@ -2915,6 +2923,10 @@ def last_journal(request):
     for j in journals:
         j.reload = "latest"
         j.remove=remove_map.get(j.token,False)
+        if j.entries.filter(entry_remittance_type="dep").exists():
+            j.dep = True
+        if j.entries.filter(entry_remittance_type="col").exists():
+            j.col = True
         
     context = {
         "journals":journals,

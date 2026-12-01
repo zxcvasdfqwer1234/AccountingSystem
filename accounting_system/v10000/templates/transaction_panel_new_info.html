@@ -1,4 +1,4 @@
-<div style="height: 25dvh; overflow-x: hidden; overflow-y: auto;">
+<div>
   <div class="mb-2">
     <div class="row g-2">
       <div class="col-1 mb-2">
@@ -230,6 +230,11 @@
       <div class="col-md">
           <span class="mb-2 small">Preparer : {{ preparer }}</span>
       </div>
+      {% if status == 'approved' %}
+      <div class="col-md">
+          <span class="mb-2 small">Approver : {{ approver }}</span>
+      </div>
+      {% endif %}
     </div>
   </div>
 </div>

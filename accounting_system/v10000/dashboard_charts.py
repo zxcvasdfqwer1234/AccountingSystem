@@ -1096,6 +1096,10 @@ def account_journal(request):
         j.reload = "chart"
         j.debit, j.credit, j.has_entries = engine.process(j,account)
         j.remove=remove_map.get(j.token,False)
+        if j.entries.filter(entry_remittance_type="dep").exists():
+            j.dep = True
+        if j.entries.filter(entry_remittance_type="col").exists():
+            j.col = True
         
         if j.has_entries:
             total_debit += j.debit

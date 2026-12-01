@@ -387,6 +387,10 @@ def budget_journal(request):
         j.type = getJournalLabel(request,entity,j.journal_type)
         j.amount, j.has_entries = engine.process_2(j,budget_list)
         j.remove=remove_map.get(j.token,False)
+        if j.entries.filter(entry_remittance_type="dep").exists():
+            j.dep = True
+        if j.entries.filter(entry_remittance_type="col").exists():
+            j.col = True
 
         if j.has_entries:
             journal_rows.append(j)

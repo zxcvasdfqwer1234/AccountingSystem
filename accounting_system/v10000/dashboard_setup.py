@@ -1298,6 +1298,10 @@ def setup_journal(request,setup):
     for j in journals:
         j.reload = "setup"
         j.remove=remove_map.get(j.token,False)
+        if j.entries.filter(entry_remittance_type="dep").exists():
+            j.dep = True
+        if j.entries.filter(entry_remittance_type="col").exists():
+            j.col = True
 
     context = {
         "journals":journals,

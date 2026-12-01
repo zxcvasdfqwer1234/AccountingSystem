@@ -26,7 +26,13 @@
     {% elif j.journal_type == "beginning" %}
     Beginning Entries
     {% elif j.journal_type == "collection" %}
-    Collections and Deposits
+      {% if j.col and not j.dep %}
+        Collections
+      {% elif not j.col and j.dep %}
+        Deposits
+      {% else %}
+        Collections and Deposits
+      {% endif %}
     {% elif j.journal_type == "cash" %}
     Cash Disbursement Journal
     {% else %}

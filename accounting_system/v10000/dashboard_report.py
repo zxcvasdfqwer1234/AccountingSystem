@@ -3397,10 +3397,18 @@ def report_journal_view(request,report):
                 j.reload = report
                 j.cashflow = str(cashflow.token) if cashflow not in [None,"noncashflow","undetermined_cashflow"] else cashflow
                 j.remove=remove_map.get(j.token,False)
+                if j.entries.filter(entry_remittance_type="dep").exists():
+                    j.dep = True
+                if j.entries.filter(entry_remittance_type="col").exists():
+                    j.col = True
         elif report_js == "tb":
             for j in journals:
                 j.reload = report
                 j.remove=remove_map.get(j.token,False)
+                if j.entries.filter(entry_remittance_type="dep").exists():
+                    j.dep = True
+                if j.entries.filter(entry_remittance_type="col").exists():
+                    j.col = True
 
     context = {
         "cashflow": cashflow,
