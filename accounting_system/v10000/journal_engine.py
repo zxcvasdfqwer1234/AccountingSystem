@@ -154,6 +154,27 @@ class JournalInfo:
     def __init__(self, entity):
         self.entity = entity
 
+    def get_date(self, journal):
+        if journal.journal_type == "beginning":
+            try:
+                start_date = self.entity.settings.filter(settings_id="settings_accounting_start").first().settings_value
+                start_date = datetime.strptime(start_date,"%Y-%m-%d").date()
+            except Exception:
+                try:
+                    start_date = self.entity.periods[0]["start"]
+                except Exception:
+                    start_date = None
+            return {
+                "date": start_date,
+                "type": journal.journal_type,
+            }
+        else:
+            return {
+                "date": journal.journal_date,
+                "type": journal.journal_type,
+            }
+
+
     def get_info(self, journal):
         try:
             creator_position = User.objects.filter(id=journal.journal_creator_id).first().profile.position

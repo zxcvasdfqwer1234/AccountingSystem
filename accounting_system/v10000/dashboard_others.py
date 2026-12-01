@@ -14,7 +14,7 @@ from django.urls import reverse
 from django.utils.timezone import now
 from django.views.decorators.csrf import csrf_protect
 from .forms_subsidiary import item_add
-from .journal_engine import JournalInfo,MainInfo
+from .journal_engine import MainInfo
 from .dashboard_logs import create_log
 from .static_others import AMORTIZATION_FREQUENCY,AMORTIZATION_METHOD
 from .utils.decorators import rate_limit,perm_required
@@ -454,11 +454,20 @@ def other_helper_v3(request,entity,other,period_js,fund_js,special_js,unapproved
         a.token = makeToken(request,a.name)
 
     return accountable, last_period
-    
+
 def get_entries(request,entity,other,other_item,last_period,period_start,period_end,fund_js,special_js,unapproved_js,ignore_period_start=False):
     item_rows = []
     entries = other_item.entries.filter(Q(entry_account__account_type=other) | Q(entry_account__account_parent__account_type=other))
     entries = get_entries2(request,entity,entries,fund_js,special_js,unapproved_js)
+    entries = entries.select_related(
+        "entry_journal",
+        "entry_account",
+        "entry_account__account_parent",
+        "entry_control",
+        "entry_control__account",
+    )
+    entries_map = {e.token: e for e in entries}
+    entries = entries_map.values()
     ignore_period_start = True if ignore_period_start in ["true",True] else False
 
     beginning = 0
@@ -479,68 +488,48 @@ def get_entries(request,entity,other,other_item,last_period,period_start,period_
         item_rows.append(beginning_i)
     for e in entries:
         j = e.entry_journal
+        account  = e.entry_account
+        account_parent = account.account_parent
+        account_type = account.account_type
+        account_balance = account.account_balance
+        control = e.entry_control
+        control_account = control.account
         i = {"token":"","account":"","journal":"","fund":"","special":"","date":"","jev":"","particulars":"","debit":0,"credit":0,"impairment":0,"doubtful":0,"adjustment":0,"balance":0}
         if not j:
             continue
-        info = JournalInfo(entity).get_info(j)
         if not ignore_period_start:
-            if info["date"] < period_start or info["type"] == "beginning":
-                if e.entry_control.account == e.entry_account:
+            if j.journal_type == "beginning" or (j.journal_date and j.journal_date < period_start):
+                if control_account == account:
                     beginning_debit += e.entry_amount_debit
                     beginning_credit += e.entry_amount_credit
-                    if e.entry_account.account_balance == "debit":
+                    if account_balance == "debit":
                         beginning += e.entry_amount_debit - e.entry_amount_credit
-                    elif e.entry_account.account_balance == "credit":
-                        beginning += e.entry_amount_credit - e.entry_amount_debit            
-                if e.entry_account.account_type == "adjunct" and e.entry_account.account_parent == e.entry_control.account:
-                    if e.entry_account.account_balance == "debit":
-                        if e.entry_control.account_imp == e.entry_account:
-                            beginning_adjustment += e.entry_amount_credit - e.entry_amount_debit
-                        beginning += e.entry_amount_debit - e.entry_amount_credit
-                    elif e.entry_account.account_balance == "credit":
-                        if e.entry_control.account_imp == e.entry_account:
-                            beginning_adjustment += e.entry_amount_debit - e.entry_amount_credit
+                    elif account_balance == "credit":
                         beginning += e.entry_amount_credit - e.entry_amount_debit
-                if e.entry_account.account_type == "contra" and e.entry_account.account_parent == e.entry_control.account:
-                    if e.entry_account.account_balance == "debit":
-                        if e.entry_control.account_imp == e.entry_account:
-                            beginning_adjustment += e.entry_amount_debit - e.entry_amount_credit
-                        beginning += e.entry_amount_credit - e.entry_amount_debit
-                    elif e.entry_account.account_balance == "credit":
-                        if e.entry_control.account_imp == e.entry_account:
+                if account_type in ["adjunct","contra","contra_dep","contra_imp","contra_ada"] and control_account == account_parent:   
+                    if account_balance == "debit":
+                        if account_type == "adjunct":
                             beginning_adjustment += e.entry_amount_credit - e.entry_amount_debit
-                        beginning += e.entry_amount_debit - e.entry_amount_credit
-                if e.entry_account.account_type == "contra_imp" and e.entry_account.account_parent == e.entry_control.account:
-                    if e.entry_account.account_balance == "debit":
-                        if e.entry_control.account_imp == e.entry_account:
+                        if account_type in ["contra","contra_dep"]:
+                            beginning_adjustment += e.entry_amount_debit - e.entry_amount_credit
+                        if account_type == "contra_imp":
                             beginning_impairment += e.entry_amount_debit - e.entry_amount_credit
-                        beginning += e.entry_amount_credit - e.entry_amount_debit
-                    elif e.entry_account.account_balance == "credit":
-                        if e.entry_control.account_imp == e.entry_account:
-                            beginning_impairment += e.entry_amount_credit - e.entry_amount_debit
-                        beginning += e.entry_amount_debit - e.entry_amount_credit
-                if e.entry_account.account_type == "contra_dep" and e.entry_account.account_parent == e.entry_control.account:
-                    if e.entry_account.account_balance == "debit":
-                        if e.entry_control.account_imp == e.entry_account:
-                            beginning_adjustment += e.entry_amount_debit - e.entry_amount_credit
-                        beginning += e.entry_amount_credit - e.entry_amount_debit
-                    elif e.entry_account.account_balance == "credit":
-                        if e.entry_control.account_imp == e.entry_account:
-                            beginning_adjustment += e.entry_amount_credit - e.entry_amount_debit
-                        beginning += e.entry_amount_debit - e.entry_amount_credit
-                if e.entry_account.account_type == "contra_ada" and e.entry_account.account_parent == e.entry_control.account:
-                    if e.entry_account.account_balance == "debit":
-                        if e.entry_control.account_imp == e.entry_account:
+                        if account_type == "contra_ada":
                             beginning_doubtful += e.entry_amount_debit - e.entry_amount_credit
-                        beginning += e.entry_amount_credit - e.entry_amount_debit
-                    elif e.entry_account.account_balance == "credit":
-                        if e.entry_control.account_imp == e.entry_account:
-                            beginning_doubtful += e.entry_amount_credit - e.entry_amount_debit
                         beginning += e.entry_amount_debit - e.entry_amount_credit
-
+                    elif account_balance == "credit":
+                        if account_type == "adjunct":
+                            beginning_adjustment += e.entry_amount_debit - e.entry_amount_credit
+                        if account_type in ["contra","contra_dep"]:
+                            beginning_adjustment += e.entry_amount_credit - e.entry_amount_debit
+                        if account_type == "contra_imp":
+                            beginning_impairment += e.entry_amount_credit - e.entry_amount_debit
+                        if account_type == "contra_ada":
+                            beginning_doubtful += e.entry_amount_credit - e.entry_amount_debit
+                        beginning += e.entry_amount_credit - e.entry_amount_debit
                 balance = beginning
                 continue
-        if info["date"] > period_end:
+        if (j.journal_date and j.journal_date > period_end):
             continue
         i["token"] = str(e.token)
         i["account"] = str(e.entry_account_id)
@@ -550,58 +539,58 @@ def get_entries(request,entity,other,other_item,last_period,period_start,period_
         i["date"] = e.entry_journal.journal_date
         i["jev"] = e.entry_journal.journal_jev
         i["particulars"] = e.entry_control_particulars if e.entry_control_particulars else e.entry_journal.journal_particulars
-        if e.entry_control.account == e.entry_account:
+        if control_account == account:
             i["debit"] += e.entry_amount_debit
             i["credit"] += e.entry_amount_credit
             t_debit += e.entry_amount_debit
             t_credit += e.entry_amount_credit
-            if e.entry_account.account_balance == "debit":
+            if account_balance == "debit":
                 balance += e.entry_amount_debit - e.entry_amount_credit
-            elif e.entry_account.account_balance == "credit":
+            elif account_balance == "credit":
                 balance += e.entry_amount_credit - e.entry_amount_debit
                 
-        if e.entry_account.account_type == "adjunct" and e.entry_account.account_parent == e.entry_control.account:
-            if e.entry_account.account_balance == "debit":
+        if account_type == "adjunct" and account_parent == control_account:
+            if account_balance == "debit":
                 i["adjustment"] += e.entry_amount_credit - e.entry_amount_debit
                 t_adjustment += e.entry_amount_credit - e.entry_amount_debit
                 balance += e.entry_amount_debit - e.entry_amount_credit
-            elif e.entry_account.account_balance == "credit":
+            elif account_balance == "credit":
                 i["adjustment"] += e.entry_amount_debit - e.entry_amount_credit
                 t_adjustment += e.entry_amount_debit - e.entry_amount_credit
                 balance += e.entry_amount_credit - e.entry_amount_debit
-        if e.entry_account.account_type == "contra" and e.entry_account.account_parent == e.entry_control.account:
-            if e.entry_account.account_balance == "debit":
+        if account_type == "contra" and account_parent == control_account:
+            if account_balance == "debit":
                 i["adjustment"] += e.entry_amount_debit - e.entry_amount_credit
                 t_adjustment += e.entry_amount_debit - e.entry_amount_credit
                 balance += e.entry_amount_credit - e.entry_amount_debit
-            elif e.entry_account.account_balance == "credit":
+            elif account_balance == "credit":
                 i["adjustment"] += e.entry_amount_credit - e.entry_amount_debit
                 t_adjustment += e.entry_amount_credit - e.entry_amount_debit
                 balance += e.entry_amount_debit - e.entry_amount_credit
-        if e.entry_account.account_type == "contra_imp" and e.entry_account.account_parent == e.entry_control.account:
-            if e.entry_account.account_balance == "debit":
+        if account_type == "contra_imp" and account_parent == control_account:
+            if account_balance == "debit":
                 i["impairment"] += e.entry_amount_debit - e.entry_amount_credit
                 t_impairment += e.entry_amount_debit - e.entry_amount_credit
                 balance += e.entry_amount_credit - e.entry_amount_debit
-            elif e.entry_account.account_balance == "credit":
+            elif account_balance == "credit":
                 i["impairment"] += e.entry_amount_credit - e.entry_amount_debit
                 t_impairment += e.entry_amount_credit - e.entry_amount_debit
                 balance += e.entry_amount_debit - e.entry_amount_credit
-        if e.entry_account.account_type == "contra_dep" and e.entry_account.account_parent == e.entry_control.account:
-            if e.entry_account.account_balance == "debit":
+        if account_type == "contra_dep" and account_parent == control_account:
+            if account_balance == "debit":
                 i["adjustment"] += e.entry_amount_debit - e.entry_amount_credit
                 t_adjustment += e.entry_amount_debit - e.entry_amount_credit
                 balance += e.entry_amount_credit - e.entry_amount_debit
-            elif e.entry_account.account_balance == "credit":
+            elif account_balance == "credit":
                 i["adjustment"] += e.entry_amount_credit - e.entry_amount_debit
                 t_adjustment += e.entry_amount_credit - e.entry_amount_debit
                 balance += e.entry_amount_debit - e.entry_amount_credit
-        if e.entry_account.account_type == "contra_ada" and e.entry_account.account_parent == e.entry_control.account:
-            if e.entry_account.account_balance == "debit":
+        if account_type == "contra_ada" and account_parent == control_account:
+            if account_balance == "debit":
                 i["doubtful"] += e.entry_amount_debit - e.entry_amount_credit
                 t_doubtful += e.entry_amount_debit - e.entry_amount_credit
                 balance += e.entry_amount_credit - e.entry_amount_debit
-            elif e.entry_account.account_balance == "credit":
+            elif account_balance == "credit":
                 i["doubtful"] += e.entry_amount_credit - e.entry_amount_debit
                 t_doubtful += e.entry_amount_credit - e.entry_amount_debit
                 balance += e.entry_amount_debit - e.entry_amount_credit
@@ -632,6 +621,15 @@ def get_entries_v2(request,entity,other,other_item,last_period,period_start,peri
     item_rows = []
     entries = other_item.entries.filter(Q(entry_account__account_type=other) | Q(entry_account__account_parent__account_type=other))
     entries = get_entries2(request,entity,entries,fund_js,special_js,unapproved_js)
+    entries = entries.select_related(
+        "entry_journal",
+        "entry_account",
+        "entry_account__account_parent",
+        "entry_control",
+        "entry_control__account",
+    )
+    entries_map = {e.token: e for e in entries}
+    entries = entries_map.values()
     ignore_period_start = True if ignore_period_start in ["true",True] else False
     
     beginning = 0
@@ -652,13 +650,18 @@ def get_entries_v2(request,entity,other,other_item,last_period,period_start,peri
         item_rows.append(beginning_i)
     for e in entries:
         j = e.entry_journal
+        account = e.entry_account
+        account_parent = account.account_parent
+        account_type = account.account_type
+        account_balance = account.account_balance
+        control = e.entry_control
+        control_account = control.account
         i = {"token":"","account":"","journal":"","fund":"","special":"","date":"","jev":"","particulars":"","quantity":0,"unit":0,"total":0,"accumulated":0,"adjustment":0,"balance":0}
         if not j:
             continue
-        info = JournalInfo(entity).get_info(j)
         if not ignore_period_start:
-            if info["date"] < period_start or info["type"] == "beginning":
-                if e.entry_control.account == e.entry_account:
+            if j.journal_type == "beginning" or (j.journal_date and j.journal_date < period_start):
+                if control_account == e.entry_account:
                     bal = e.entry_amount_debit - e.entry_amount_credit
                     try:
                         qua = abs(int(e.entry_control_quantity))
@@ -679,15 +682,15 @@ def get_entries_v2(request,entity,other,other_item,last_period,period_start,peri
                     else:
                         beginning_adjustment += bal
                         
-                if e.entry_account.account_type == "adjunct" and e.entry_account.account_parent == e.entry_control.account:
+                if account_type == "adjunct" and account_parent == control_account:
                     beginning_adjustment += e.entry_amount_debit - e.entry_amount_credit
-                if e.entry_account.account_type == "contra" and e.entry_account.account_parent == e.entry_control.account:
+                if account_type == "contra" and account_parent == control_account:
                     beginning_adjustment += e.entry_amount_credit - e.entry_amount_debit
-                if e.entry_account.account_type == "contra_imp" and e.entry_account.account_parent == e.entry_control.account:
+                if account_type == "contra_imp" and account_parent == control_account:
                     beginning_impairment += e.entry_amount_credit - e.entry_amount_debit
-                if e.entry_account.account_type == "contra_dep" and e.entry_account.account_parent == e.entry_control.account:
+                if account_type == "contra_dep" and account_parent == control_account:
                     beginning_depreciation += e.entry_amount_credit - e.entry_amount_debit
-                if e.entry_account.account_type == "contra_ada" and e.entry_account.account_parent == e.entry_control.account:
+                if account_type == "contra_ada" and account_parent == control_account:
                     beginning_adjustment += e.entry_amount_credit - e.entry_amount_debit
                 beginning += + e.entry_amount_debit - e.entry_amount_credit
                 balance = beginning
@@ -697,7 +700,7 @@ def get_entries_v2(request,entity,other,other_item,last_period,period_start,peri
                 t_impairment = beginning_impairment
                 t_depreciation = beginning_depreciation
                 continue
-        if info["date"] > period_end:
+        if (j.journal_date and j.journal_date > period_end):
             continue
         i["token"] = str(e.token)
         i["account"] = str(e.entry_account_id)
@@ -707,7 +710,7 @@ def get_entries_v2(request,entity,other,other_item,last_period,period_start,peri
         i["date"] = e.entry_journal.journal_date
         i["jev"] = e.entry_journal.journal_jev
         i["particulars"] = e.entry_control_particulars if e.entry_control_particulars else e.entry_journal.journal_particulars
-        if e.entry_control.account == e.entry_account:
+        if control_account == e.entry_account:
             bal = e.entry_amount_debit - e.entry_amount_credit
             try:
                 qua = abs(int(e.entry_control_quantity))
@@ -738,19 +741,19 @@ def get_entries_v2(request,entity,other,other_item,last_period,period_start,peri
                 i["unit"] = 0
                 i["adjustment"] += bal
                 t_adjustment += bal
-        if e.entry_account.account_type == "adjunct" and e.entry_account.account_parent == e.entry_control.account:
+        if account_type == "adjunct" and account_parent == control_account:
             i["adjustment"] += e.entry_amount_debit - e.entry_amount_credit
             t_adjustment += e.entry_amount_debit - e.entry_amount_credit
-        if e.entry_account.account_type == "contra" and e.entry_account.account_parent == e.entry_control.account:
+        if account_type == "contra" and account_parent == control_account:
             i["adjustment"] += e.entry_amount_debit - e.entry_amount_credit
             t_adjustment += e.entry_amount_debit - e.entry_amount_credit
-        if e.entry_account.account_type == "contra_imp" and e.entry_account.account_parent == e.entry_control.account:
+        if account_type == "contra_imp" and account_parent == control_account:
             i["accumulated"] += e.entry_amount_credit - e.entry_amount_debit
             t_impairment += e.entry_amount_credit - e.entry_amount_debit
-        if e.entry_account.account_type == "contra_dep" and e.entry_account.account_parent == e.entry_control.account:
+        if account_type == "contra_dep" and account_parent == control_account:
             i["accumulated"] += e.entry_amount_credit - e.entry_amount_debit
             t_depreciation += e.entry_amount_credit - e.entry_amount_debit
-        if e.entry_account.account_type == "contra_ada" and e.entry_account.account_parent == e.entry_control.account:
+        if account_type == "contra_ada" and account_parent == control_account:
             i["adjustment"] += e.entry_amount_debit - e.entry_amount_credit
             t_adjustment += e.entry_amount_debit - e.entry_amount_credit
         balance += e.entry_amount_debit - e.entry_amount_credit
@@ -778,7 +781,16 @@ def get_entries_v2(request,entity,other,other_item,last_period,period_start,peri
 def get_entries_v3(request,entity,other,other_item,last_period,period_start,period_end,fund_js,special_js,unapproved_js,ignore_period_start=False):
     item_rows = []
     entries = other_item.entries.filter(Q(entry_account__account_type=other) | Q(entry_account__account_parent__account_type=other))
-    entries = get_entries2(request,entity,entries,fund_js,special_js,unapproved_js)
+    entries = get_entries2(request,entity,entries,fund_js,special_js,unapproved_js)    
+    entries = entries.select_related(
+        "entry_journal",
+        "entry_account",
+        "entry_account__account_parent",
+        "entry_control",
+        "entry_control__account",
+    )
+    entries_map = {e.token: e for e in entries}
+    entries = entries_map.values()
     ignore_period_start = True if ignore_period_start in ["true",True] else False
 
     beginning_t_bq = 0
@@ -807,18 +819,23 @@ def get_entries_v3(request,entity,other,other_item,last_period,period_start,peri
     if method == "perpetual":
         for e in entries:
             j = e.entry_journal
+            account  = e.entry_account
+            account_parent = account.account_parent
+            account_type = account.account_type
+            account_balance = account.account_balance
+            control = e.entry_control
+            control_account = control.account
             i = {"token":"","account":"","journal":"","fund":"","special":"","date":"","jev":"",
                     "r_quantity":0,"r_unit":0,"r_total":0,
                     "i_quantity":0,"i_unit":0,"i_total":0,
                     "b_quantity":0,"b_unit":0,"b_total":0}
             if not j:
                 continue
-            info = JournalInfo(entity).get_info(j)
             if not ignore_period_start:
-                if info["date"] < period_start or info["type"] == "beginning":
+                if j.journal_type == "beginning" or (j.journal_date and j.journal_date < period_start):
                     debit = e.entry_amount_debit
                     credit = e.entry_amount_credit
-                    if e.entry_control.account == e.entry_account:
+                    if control_account == e.entry_account:
 
                         try:
                             qua = abs(int(e.entry_control_quantity))
@@ -839,14 +856,14 @@ def get_entries_v3(request,entity,other,other_item,last_period,period_start,peri
                             beginning_t_bu = 0
                     
                     
-                    if e.entry_account.account_type == "adjunct" and e.entry_account.account_parent == e.entry_control.account:
+                    if account_type == "adjunct" and account_parent == control_account:
                         if debit > 0:
                             beginning_t_bt += debit
 
                         if credit > 0:
                             beginning_t_bt -= credit
 
-                    if e.entry_account.account_type in ["contra","contra_imp","contra_dep","contra_ada"] and e.entry_account.account_parent == e.entry_control.account:
+                    if account_type in ["contra","contra_imp","contra_dep","contra_ada"] and account_parent == control_account:
                         if debit > 0:
                             beginning_t_bt += debit
 
@@ -856,7 +873,7 @@ def get_entries_v3(request,entity,other,other_item,last_period,period_start,peri
                     t_bq = beginning_t_bq
                     t_bt = beginning_t_bt
                     continue
-                if info["date"] > period_end:
+                if (j.journal_date and j.journal_date > period_end):
                     continue
             i["token"] = str(e.token)
             i["account"] = str(e.entry_account_id)
@@ -869,7 +886,7 @@ def get_entries_v3(request,entity,other,other_item,last_period,period_start,peri
             debit = e.entry_amount_debit
             credit = e.entry_amount_credit
 
-            if e.entry_control.account == e.entry_account:
+            if control_account == e.entry_account:
                 try:
                     qua = abs(int(e.entry_control_quantity))
                 except Exception:
@@ -897,14 +914,14 @@ def get_entries_v3(request,entity,other,other_item,last_period,period_start,peri
                 if i["b_quantity"]:
                     i["b_unit"] += i["b_total"] / i["b_quantity"]
 
-            if e.entry_account.account_type == "adjunct" and e.entry_account.account_parent == e.entry_control.account:
+            if account_type == "adjunct" and account_parent == control_account:
                 if debit > 0:
                     t_bt += debit
                 if credit > 0:
                     t_bt -= credit
 
                 i["b_total"] += t_bt
-            if e.entry_account.account_type in ["contra","contra_imp","contra_dep","contra_ada"] and e.entry_account.account_parent == e.entry_control.account:
+            if account_type in ["contra","contra_imp","contra_dep","contra_ada"] and account_parent == control_account:
                 if debit > 0:
                     t_bt += debit
                 if credit > 0:
@@ -942,6 +959,15 @@ def get_entries_v4(request,entity,other,other_item,last_period,period_start,peri
     item_rows = []
     entries = get_entries2(request,entity,entity.entries,fund_js,special_js,unapproved_js)
     entries = entries.filter(entry_tax=other,entry_tax_name=other_item)
+    entries = entries.select_related(
+        "entry_journal",
+        "entry_account",
+        "entry_account__account_parent",
+        "entry_control",
+        "entry_control__account",
+    )
+    entries_map = {e.token: e for e in entries}
+    entries = entries_map.values()
     ignore_period_start = True if ignore_period_start in ["true",True] else False
 
     beginning = 0
@@ -956,22 +982,27 @@ def get_entries_v4(request,entity,other,other_item,last_period,period_start,peri
         item_rows.append(beginning_i)
     for e in entries:
         j = e.entry_journal
+        account  = e.entry_account
+        account_parent = account.account_parent
+        account_type = account.account_type
+        account_balance = account.account_balance
+        control = e.entry_control
+        control_account = control.account
         i = {"token":"","account":"","journal":"","fund":"","special":"","date":"","jev":"","particulars":"","debit":0,"credit":0,"balance":0}
         if not j:
             continue
-        info = JournalInfo(entity).get_info(j)
-        if not ignore_period_start:
-            if info["date"] < period_start or info["type"] == "beginning":
-                if e.entry_account.account_balance == "debit":
+        if not ignore_period_start:            
+            if j.journal_type == "beginning" or (j.journal_date and j.journal_date < period_start):
+                if account_balance == "debit":
                     beginning += e.entry_amount_debit - e.entry_amount_credit
-                elif e.entry_account.account_balance == "credit":
+                elif account_balance == "credit":
                     beginning += e.entry_amount_credit - e.entry_amount_debit          
 
                 balance = beginning
                 t_debit = beginning_debit
                 t_credit = beginning_credit
                 continue
-        if info["date"] > period_end:
+        if (j.journal_date and j.journal_date > period_end):
             continue
         i["token"] = str(e.token)
         i["account"] = str(e.entry_account_id)
@@ -985,9 +1016,9 @@ def get_entries_v4(request,entity,other,other_item,last_period,period_start,peri
         i["credit"] += e.entry_amount_credit
         t_debit += e.entry_amount_debit
         t_credit += e.entry_amount_credit
-        if e.entry_account.account_balance == "debit":
+        if account_balance == "debit":
             balance += e.entry_amount_debit - e.entry_amount_credit
-        elif e.entry_account.account_balance == "credit":
+        elif account_balance == "credit":
             balance += e.entry_amount_credit - e.entry_amount_debit
 
         i["balance"] += balance
@@ -1055,14 +1086,29 @@ def get_entries_v5(request,entity,accountable_js):
             i = {"token": str(f.token), "account_code": f.account.account_code, "account_name": f.account.account_name, "name": f.name, "code": f.code, "description": f.description, "quantity": "", "amount": "",}
             entries = f.entries.filter(Q(entry_account__account_type=other) | Q(entry_account__account_parent__account_type=other))
             entries = get_entries2(request,entity,entries,None,None,True)
+            entries = entries.select_related(
+                "entry_journal",
+                "entry_account",
+                "entry_account__account_parent",
+                "entry_control",
+                "entry_control__account",
+            )
+            entries_map = {e.token: e for e in entries}
+            entries = entries_map.values()
             for e in entries:
                 j = e.entry_journal
+                account  = e.entry_account
+                account_parent = account.account_parent
+                account_type = account.account_type
+                account_balance = account.account_balance
+                control = e.entry_control
+                control_account = control.account
                 if not j:
                     continue
-                if e.entry_control.account == e.entry_account:
-                    if e.entry_account.account_balance == "debit":
+                if control_account == e.entry_account:
+                    if account_balance == "debit":
                         amount += e.entry_amount_debit - e.entry_amount_credit
-                    elif e.entry_account.account_balance == "credit":
+                    elif account_balance == "credit":
                         amount += e.entry_amount_credit - e.entry_amount_debit
                     if other == "subsidiary":
                         continue
