@@ -45,12 +45,17 @@ def perm_required(code, mode=None, redirect_url="dashboard", entity=None):
         return wrapper
     return decorator
 
+RATE_LIMIT = True
+
 def rate_limit(method, rate):
     method = method.upper()
     if method not in ["GET", "POST", "ALL"]:
         raise ValueError("method must be GET, POST, or ALL")
 
     def decorator(view_func):
+        if not RATE_LIMIT:
+            return view_func
+        
         ip_limited = ratelimit(key="ip",rate=rate,method=method,block=False,)(view_func)
         user_limited = ratelimit(key="user",rate=rate,method=method,block=False,)(ip_limited)
 
@@ -73,6 +78,9 @@ def rate_limit_ip(method, rate):
         raise ValueError("method must be GET, POST, or ALL")
 
     def decorator(view_func):
+        if not RATE_LIMIT:
+            return view_func
+        
         ip_limited = ratelimit(key="ip",rate=rate,method=method,block=False,)(view_func)
 
         @wraps(view_func)
