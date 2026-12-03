@@ -93,24 +93,31 @@ async function updateRecon(e) {
         e.dataset.url,
         window.location.href
     )
-    
+    const type = e.dataset.type;
+    const isClear = ["multi_clearEntryBook", "multi_clearEntryBank"].includes(type);
+    const confirmation = await reconConfirmation(type);
+    if (!confirmation) return;
     let loadBody = null;
-    if (e.dataset.type == "book") {
-        loadBody = document.getElementById("tableBankBody");
-    } else {
+    if (e.dataset.recon == "book") {
         loadBody = document.getElementById("tableBookBody");
+    } else {
+        loadBody = document.getElementById("tableBankBody");
     }
     if (!loadBody) return;
     url.search = "";
     const params = getReconParams();
     params.type = e.dataset.type;
     params.selected = [];
-    loadBody.querySelectorAll(".row-check:checked").forEach(cb => {
+    if (isClear) {
+        params.date_cleared = confirmation;
+    }
+    loadBody.querySelectorAll("td.row-selectable .row-check:checked").forEach(cb => {
       params.selected.push({
         recon: cb.dataset.recon || "",
+        type: cb.dataset.type || "",
+        reference: cb.dataset.reference || "",
       });
     });
-
     try {
         const response = await fetch(url, {
             method: "POST",
@@ -122,8 +129,64 @@ async function updateRecon(e) {
             body: JSON.stringify(params)
         })
         const result = await response.json();
+        if (result.status === "success" || result.status === "info") {
+            loadRecon();
+        }
         showAlert(result.message, result.status, result.error);
     } catch (err) {
         showAlert("Error loading report.", "error");
     }
+}
+
+function reconConfirmation(type) {
+    const modalEl = document.getElementById("reconConfirmModal");
+    const form = document.getElementById("reconConfirmForm");
+    const dateContainer = document.getElementById("reconDateContainer");
+    const dateInput = document.getElementById("reconConfirmDate");
+    const title = document.getElementById("reconConfirmTitle");
+    const message = document.getElementById("reconConfirmMessage");
+
+    const isClear = ["multi_clearEntryBook", "multi_clearEntryBank"].includes(type);
+
+    title.textContent = isClear ? "Clear Entries" : "Confirmation";
+    message.textContent = isClear
+        ? "Select the date for clearing entries."
+        : "Are you sure you want to continue?";
+
+    dateContainer.classList.toggle("d-none", !isClear);
+    dateInput.required = isClear;
+    dateInput.value = "";
+
+    const modal = bootstrap.Modal.getOrCreateInstance(modalEl);
+
+    return new Promise(resolve => {
+        let completed = false;
+
+        function finish(value) {
+            if (completed) return;
+            completed = true;
+            modalEl.removeEventListener("hidden.bs.modal", onHidden);
+            form.removeEventListener("submit", onSubmit);
+            resolve(value);
+        }
+
+        function onHidden() {
+            finish(null);
+        }
+
+        function onSubmit(event) {
+            event.preventDefault();
+
+            if (!form.reportValidity()) return;
+
+            const date = isClear ? dateInput.value : true;
+            finish(date);
+            modal.hide();
+        }
+
+        modalEl.addEventListener("hidden.bs.modal", onHidden);
+        form.addEventListener("submit", onSubmit);
+
+        modal.show();
+    });
 }

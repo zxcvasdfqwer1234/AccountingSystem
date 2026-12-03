@@ -24,6 +24,7 @@ class JournalInfo:
     def __init__(self, particulars, debits=0, credits=0):
         self.journal_particulars = particulars
         self.entry_type = "info"
+        self.in_bank = None
         self.debit = debits
         self.credit = credits
 
@@ -48,8 +49,12 @@ def bank_recon_view(request):
     banks = getListBanks(request,entity)
 
     context = {}
-    bankContext,bank_rows = bankHelper(request,entity,bank,cutoff_start,cutoff_end)
-    bookContext,book_rows = bookHelper(request,entity,bank,cutoff_start,cutoff_end,unapproved_js)
+    bookContext = bankContext = {}
+    book_rows = bank_rows = []
+    if bank:
+        statement_entries = entity.recon_entries.filter(recon_date__lte=cutoff_end,recon_bank=bank,recon_type="statement")
+        bookContext,book_rows = bookHelper(request,entity,bank,cutoff_start,cutoff_end,unapproved_js,statement_entries)
+        bankContext,bank_rows = bankHelper(request,entity,bank,cutoff_start,cutoff_end,unapproved_js,statement_entries)
     context.update(bookContext)
     context.update(bankContext)
     context.update(reconciliationHelper(request,entity,bank_rows,book_rows))
@@ -81,7 +86,6 @@ def get_bank_recon(request,entity,cutoff_js,bank_js,unapproved_js):
     entries = entries.filter(~Q(recon_date_cleared__lt=cutoff_start) | Q(recon_date_cleared__isnull=True))
     entries = entries.exclude(recon_date_cleared__lte=cutoff_end).annotate(sort_check=Coalesce("recon_check","recon_journal__journal_check","recon_journal_entry__entry_journal__journal_check","recon_entry__recon_check")).order_by("recon_date","recon_type","sort_check")
     
-
     cm_entries = entries.filter(recon_type__in=["bankCredit","creditMemo"])
     cm,cm_balance = get_recon_entries(request,cm_entries,bank,"cm")
 
@@ -163,6 +167,7 @@ def get_recon_entries(request,recon_entries,bank,type):
     for entry in recon_entries:
         journal = ""
         date = ""
+        name = ""
         reference = ""
         check = ""
         amount = Decimal(0.00)
@@ -207,6 +212,7 @@ def get_recon_entries(request,recon_entries,bank,type):
         elif entry.recon_entry:
             journal = entry.recon_entry
             date = journal.recon_date
+            name = entry.recon_name if entry.recon_name else ""
             check = entry.recon_check if entry.recon_check else ""
             particulars = journal.recon_particulars
             if type == "cm":
@@ -221,11 +227,11 @@ def get_recon_entries(request,recon_entries,bank,type):
                 reference = ""
                 amount = journal.recon_debit - journal.recon_credit
             elif type == "book_others":
-                reference = journal.recon_name if entry.recon_name else ""
+                reference = entry.recon_reference if entry.recon_reference else ""
                 amount = journal.recon_credit - journal.recon_debit
         else:
             date = entry.recon_date
-            reference = entry.recon_name if entry.recon_name else ""
+            name = entry.recon_name if entry.recon_name else ""
             check = entry.recon_check if entry.recon_check else ""
             particulars = entry.recon_particulars
             if type == "cm":
@@ -239,10 +245,12 @@ def get_recon_entries(request,recon_entries,bank,type):
             elif type == "bank_others":
                 amount = entry.recon_credit - entry.recon_debit
             elif type == "book_others":
+                reference = entry.recon_reference if entry.recon_reference else ""
                 amount = entry.recon_debit - entry.recon_credit
         balance += amount
         result.append({
             "date":date,
+            "name":name,
             "reference":reference,
             "check":check,
             "particulars":particulars,
@@ -478,7 +486,7 @@ def saveHelper(request,entity,data):
                     log = create_log(request,entity,"recon","update","",recon)
                     recon.recon_date = recon_date
                     recon.recon_check = recon_check
-                    # recon.recon_reference = recon_reference
+                    recon.recon_reference = recon_reference
                     recon.recon_name = recon_name
                     recon.recon_particulars = recon_particulars
                     recon.recon_others = recon_others
@@ -503,7 +511,7 @@ def saveHelper(request,entity,data):
                     recon_type = recon_type,
                     recon_date = recon_date,
                     recon_check = recon_check,
-                    # recon_reference = recon_reference,
+                    recon_reference = recon_reference,
                     recon_name = recon_name,
                     recon_particulars = recon_particulars,
                     recon_others = recon_others,
@@ -523,8 +531,7 @@ def saveHelperValidation(request,entity,recon,type,bank,data):
     recon_check = recon.recon_check if recon else None
     recon_name = recon.recon_name if recon else None
     recon_particulars = recon.recon_particulars if recon else None
-    # recon_reference = recon.recon_reference if recon else None
-    recon_reference = None
+    recon_reference = recon.recon_reference if recon else None
     recon_others = recon.recon_others if recon else None
     recon_debit = recon.recon_debit if recon else Decimal(0.00)
     recon_credit = recon.recon_credit if recon else  Decimal(0.00)
@@ -546,7 +553,7 @@ def saveHelperValidation(request,entity,recon,type,bank,data):
         recon_name = data["recon_name"]
         recon_particulars = data["recon_particulars"]
         recon_check = data["recon_check"]
-        # recon_reference = data["recon_reference"]
+        recon_reference = data["recon_reference"]
         recon_credit = data["recon_credit"] if data["recon_credit"] else Decimal(0.00)
     
     if type == "bookInTransit":
@@ -554,7 +561,7 @@ def saveHelperValidation(request,entity,recon,type,bank,data):
         recon_name = data["recon_name"]
         recon_particulars = data["recon_particulars"]
         recon_check = data["recon_check"]
-        # recon_reference = data["recon_reference"]
+        recon_reference = data["recon_reference"]
         recon_debit = data["recon_debit"] if data["recon_debit"] else Decimal(0.00)
     
     if type == "bookAdjusting":
@@ -562,7 +569,7 @@ def saveHelperValidation(request,entity,recon,type,bank,data):
         recon_name = data["recon_name"]
         recon_particulars = data["recon_particulars"]
         recon_check = data["recon_check"]
-        # recon_reference = data["recon_reference"]
+        recon_reference = data["recon_reference"]
         recon_debit = data["recon_debit"] if data["recon_debit"] else Decimal(0.00)
         recon_credit = data["recon_credit"] if data["recon_credit"] else Decimal(0.00)
     
@@ -618,120 +625,212 @@ def bank_recon_toggle(request):
     if request.method == 'POST':
         token = request.POST.get("token")
         type = request.POST.get("type")
-        
-        result,recon,message=bank_recon_toggle_helper(request,entity,token,type)
+        bank_js=request.POST.get("bank")
+        bank=fetchObject(bank_js,entity.banks)
+        result,recon,message=bank_recon_toggle_helper(request,entity,token,bank,type)
         return JsonResponse({"status":result,"message": message,"reload":"recon"}) 
     else:
         return JsonResponse({"status":"error","message": "Failed to add reconciling item"})
 
-def bank_recon_toggle_helper(request,entity,token,type):
+@csrf_protect
+@login_required
+@rate_limit("ALL", "60/m")
+@perm_required("bank_recon_edit", mode="json")
+def bank_recon_multi_toggle(request):
+    entity, redirect_response = resolveEntity(request)
+    if redirect_response:
+        return redirect_response
+    
+    if request.method == 'POST':
+        data = json.loads(request.body.decode("utf-8"))
+        type = data.get("type")
+        selected = data.get("selected", [])
+        cutoff_js = data.get("cutoffs")
+        cutoff = readToken(request,cutoff_js)
+        bank_js= data.get("banks")
+        bank=fetchObject(bank_js,entity.banks)
+        form = recon_add({"date_cleared":data.get("date_cleared","")})
+        if not form.is_valid():
+            error_messages = [
+                f"{form.fields[fields].label}: {err}"
+                for fields, errors in form.errors.items()
+                for err in errors
+            ]
+            return JsonResponse({"status": "error","message":error_messages})
+        data = form.mapped_data
+        cleared = data["recon_date_cleared"]
+        errors = []
+        if selected:
+            if type == "multi_debitMemo":
+                type = "debitMemo"
+            if type == "multi_creditMemo":
+                type = "creditMemo"
+            if type == "multi_bankAdjusted":
+                type = "bankAdjusted"
+            if type == "multi_clearEntryBank":
+                type = "clearEntryBank"
+            if type == "multi_outstandingCheck":
+                type = "outstandingCheck"
+            if type == "multi_depositInTransit":
+                type = "depositInTransit"
+            if type == "multi_bookAdjusted":
+                type = "bookAdjusted"
+            if type == "multi_clearEntryBook":
+                type = "clearEntryBook"
+            for s in selected:
+                token = s.get("recon")
+                token_type = s.get("type")
+                if not token_type in ["recon","entry"]:
+                    continue
+                reference = s.get("reference")
+                logger = {
+                    "row": reference,
+                    "status": "failed",
+                    "message": "",
+                }
+                message = ""
+                result,recon,message=bank_recon_toggle_helper(request,entity,token,bank,type,token_type,cutoff,cleared)
+                if result == "error":
+                    logger["message"] = str(message)
+                    errors.append(logger)
+                    continue
+
+        if errors:   
+            return JsonResponse({"status": "info", "message": "Succeeded in importing but may not include invalid flags","error":errors})
+        else:
+            return JsonResponse({"status":"success","message": "Successfuly updated reconciling items","reload":"recon"}) 
+    else:
+        return JsonResponse({"status":"error","message": "Failed to add reconciling item"})
+    
+def bank_recon_toggle_helper(request,entity,token,bank,type,multi=None,cutoff=None,cleared=None):
     try:
-        recon = None
-        journal = None
-        journal_entry = None
-        entry = None
-        recon_bank = None
-        recon_date = None
-        message = "Reconciling item has been saved"
-
-        if type in ["clearBank","unclearEntryBank"]:
-            message2 = "Cannot find reconciling item"
-            message3 = "Reconciling item has been removed"
-            if type == "unclearEntryBank":
-                message2 = "Cannot find entry"
-                message3 = "Entry has been uncleared"
-
-            entry = fetchObject(token,entity.recon_entries)
-            if not entry and not entry.recon_type == "statement":
-                raise Exception(message2)
-            recon = entry.recon_entries.all().first()
-            if not recon:
-                raise Exception(message2)
-            recon.delete()
-            create_log(request,entity,"recon_entries","delete","",recon)
-            return "success", recon, message3
-
-        if type in ["debitMemo","creditMemo","bankAdjusted","clearEntryBank"]:
-            message2 = "Cannot find reconciling item from bank entries"
-            if type == "clearEntryBook":
-                message2 = "Cannot find entry"
-                message = "Entry has been cleared"
-
-            entry = fetchObject(token,entity.recon_entries)
-            if not entry:
-                raise Exception(message2)
-            recon = entry
-            recon_bank = entry.recon_bank
-            recon_date = entry.recon_date
-
-        if type in ["clearBook","unclearEntryBook"]:
-            message2 = "Cannot find reconciling item"
-            message3 = "Reconciling item has been removed"
-            if type == "unclearEntryBook":
-                message2 = "Cannot find entry"
-                message3 = "Entry has been uncleared"
-
-            journal = fetchObject(token,entity.journals)
-            if not journal:
-                journal_entry = fetchObject(token,entity.entries)
-                if journal_entry:
-                    journal = journal_entry.entry_journal
-            if not journal:
-                raise Exception(message2)
-            recon = journal.recon_entries.all().first()
-            if not recon:
-                raise Exception(message2)
-            recon.delete()
-            create_log(request,entity,"recon_entries","delete","",recon)
-            return "success", recon, message3
-        
-        if type in ["outstandingCheck","depositInTransit","bookAdjusted","clearEntryBook"]:
-            message2 = "Cannot find reconciling item from book entries"
-            if type == "clearEntryBook":
-                message2 = "Cannot find entry"
-                message = "Entry has been cleared"
-
-            journal = fetchObject(token,entity.journals)
-            if not journal:
-                journal_entry = fetchObject(token,entity.entries)
-                if journal_entry:
-                    journal = journal_entry.entry_journal
-            if not journal:
-                raise Exception(message2)
-            bank_js=request.POST.get("bank")
-            bank=fetchObject(bank_js,entity.banks)
-            if not bank:
-                raise Exception("Cannot find bank to be reconciled")
-            recon = journal.recon_entries.all().first()
-            recon_bank = bank
-            recon_date = journal.journal_date
-
-        if not journal and not entry:
-            raise Exception("Cannot find reconciling item")
-        
-        if journal.journal_type == "collection":
-            if not journal_entry:
-                raise Exception("Cannot find reconciling item")
-
         with transaction.atomic():
-            if recon:
-                log = create_log(request,entity,"recon_entries","modify","",recon)
-                recon.recon_type = type
-                recon.recon_creator = request.user.profile
-                recon.save()
-                create_log(request,entity,"recon_entries","modify","",recon,log)
+            recon = None
+            journal = None
+            journal_entry = None
+            entry = None
+            recon_bank = None
+            recon_date = None
+            message = "Reconciling item has been saved"
+            if multi == "recon":
+                if type in ["clearEntryBank","clearEntryBook"]:
+                    recon = fetchObject(token,entity.recon_entries)
+                    if not recon:
+                        raise Exception("Cannot find entry")
+                    if not cutoff and not cleared:
+                        raise Exception("Cannot determine cutoff or clear dates")
+                    cutoff_start,cutoff_end = getCutoffRange2(request,entity,cutoff)
+                    if recon.recon_date > cleared:
+                        raise Exception("Clearing date must not before entry date")
+                    if not cutoff_start <= cleared <= cutoff_end:
+                        raise Exception("Cannot clear item outside of cutoff range")
+                    log = create_log(request,entity,"recon","update","clear",recon)
+                    recon.recon_date_cleared = cleared
+                    recon.recon_creator = request.user.profile
+                    recon.save()
+                    create_log(request,entity,"recon_entries","update","clear",recon,log)
+                    return "success",recon,message
+                else:
+                    return "error",None,"This entry cannot be changed to another reconciling item"
             else:
-                recon = entity.recon_entries.create(
-                    recon_bank = recon_bank,
-                    recon_type = type,
-                    recon_date = recon_date,
-                    recon_journal = journal,
-                    recon_journal_entry = journal_entry,
-                    recon_entry = entry,
-                    recon_creator = request.user.profile
-                )
-                create_log(request,entity,"recon_entries","add","",recon)
-            return "success", recon, message
+                if type in ["clearBank","unclearEntryBank"]:
+                    message2 = "Cannot find reconciling item"
+                    message3 = "Reconciling item has been removed"
+                    if type == "unclearEntryBank":
+                        message2 = "Cannot find entry"
+                        message3 = "Entry has been uncleared"
+
+                    entry = fetchObject(token,entity.recon_entries)
+                    if not entry and not entry.recon_type == "statement":
+                        raise Exception(message2)
+                    recon = entry.recon_entries.all().first()
+                    if not recon:
+                        raise Exception(message2)
+                    recon.delete()
+                    create_log(request,entity,"recon_entries","delete","",recon)
+                    return "success", recon, message3
+
+                if type in ["debitMemo","creditMemo","bankAdjusted","clearEntryBank"]:
+                    message2 = "Cannot find reconciling item from bank entries"
+                    if type == "clearEntryBook":
+                        message2 = "Cannot find entry"
+                        message = "Entry has been cleared"
+
+                    entry = fetchObject(token,entity.recon_entries)
+                    if not entry:
+                        raise Exception(message2)
+                    
+                    recon = entry.recon_entries.all().first()
+                    recon_bank = entry.recon_bank
+                    recon_date = entry.recon_date
+
+                if type in ["clearBook","unclearEntryBook"]:
+                    message2 = "Cannot find reconciling item"
+                    message3 = "Reconciling item has been removed"
+                    if type == "unclearEntryBook":
+                        message2 = "Cannot find entry"
+                        message3 = "Entry has been uncleared"
+
+                    journal = fetchObject(token,entity.journals)
+                    if not journal:
+                        journal_entry = fetchObject(token,entity.entries)
+                        if journal_entry:
+                            journal = journal_entry.entry_journal
+                    if not journal:
+                        raise Exception(message2)
+                    if journal.journal_type == "collection":
+                        if not journal_entry:
+                            raise Exception("Cannot find reconciling item")
+                    recon = journal.recon_entries.all().first()
+                    if not recon:
+                        raise Exception(message2)
+                    recon.delete()
+                    create_log(request,entity,"recon_entries","delete","",recon)
+                    return "success", recon, message3
+                
+                if type in ["outstandingCheck","depositInTransit","bookAdjusted","clearEntryBook"]:
+                    message2 = "Cannot find reconciling item from book entries"
+                    if type == "clearEntryBook":
+                        message2 = "Cannot find entry"
+                        message = "Entry has been cleared"
+
+                    journal = fetchObject(token,entity.journals)
+                    if not journal:
+                        journal_entry = fetchObject(token,entity.entries)
+                        if journal_entry:
+                            journal = journal_entry.entry_journal
+                    if not journal:
+                        raise Exception(message2)
+                    if journal.journal_type == "collection":
+                        if not journal_entry:
+                            raise Exception("Cannot find reconciling item")
+                    if not bank:
+                        raise Exception("Cannot find bank to be reconciled")
+                    recon = journal.recon_entries.all().first()
+                    recon_bank = bank
+                    recon_date = journal.journal_date
+
+                if not journal and not entry:
+                    raise Exception("Cannot find reconciling item")
+                
+                if recon:
+                    log = create_log(request,entity,"recon_entries","modify","",recon)
+                    recon.recon_type = type
+                    recon.recon_creator = request.user.profile
+                    recon.save()
+                    create_log(request,entity,"recon_entries","modify","",recon,log)
+                else:
+                    recon = entity.recon_entries.create(
+                        recon_bank = recon_bank,
+                        recon_type = type,
+                        recon_date = recon_date,
+                        recon_journal = journal,
+                        recon_journal_entry = journal_entry,
+                        recon_entry = entry,
+                        recon_creator = request.user.profile
+                    )
+                    create_log(request,entity,"recon_entries","add","",recon)
+                return "success", recon, message
     except Exception as e:
         return "error", None, str(e)
 
@@ -907,7 +1006,7 @@ def reconRemove(recon,start,end):
             return False
     return True
 
-def bookHelper(request,entity,bank,start,end,unapproved_js):
+def bookHelper(request,entity,bank,start,end,unapproved_js,statement_entries):
     if not bank:
         return {},[]
     debits = 0
@@ -943,13 +1042,18 @@ def bookHelper(request,entity,bank,start,end,unapproved_js):
                 j.reconciling = str(b.token)
                 j.reload = "recon"
                 j.journal_date = j.recon_date
-                j.journal_jev = ""
+                j.journal_jev = j.recon_reference
                 j.journal_name = j.recon_name
                 j.journal_check = j.recon_check
                 j.journal_particulars = j.recon_particulars
                 j.debit = j.recon_debit
                 j.credit = j.recon_credit
-                j.in_bank = True if j.recon_date_cleared else False
+                j.in_bank = None
+                if b.recon_date_cleared:
+                    j.in_bank = True
+                else:
+                    if not j.recon_type == "bookAdjusting":
+                        j.in_bank = reconCheck(request,entity,statement_entries,None,None,j,None,start,end,bank,j.debit,j.credit)
                 j.entry_type = "recon"
                 j.entry_type2 = "recon"
                 j.recon_status = bankStatus(b,end)
@@ -958,7 +1062,7 @@ def bookHelper(request,entity,bank,start,end,unapproved_js):
                 recon_credits += j.credit
                 journal_rows.append(j)
 
-            elif b.recon_type in ["outstandingCheck","bookAdjusted","depositInTransit"]:
+            elif b.recon_type in ["outstandingCheck","depositInTransit","bookAdjusted"]:
                 j = b.recon_journal
                 j.main_token = j.token
                 if j.journal_type == "collection":
@@ -974,7 +1078,6 @@ def bookHelper(request,entity,bank,start,end,unapproved_js):
                 j.reload = "recon"
                 j.debit = 0
                 j.credit = 0
-                j.in_bank = True if b.recon_date_cleared else False
                 j.entry_type = "recon"
                 j.recon_status = bankStatus(b,end)
                 j.remove = reconRemove(b,start,end)
@@ -983,6 +1086,12 @@ def bookHelper(request,entity,bank,start,end,unapproved_js):
                     j.has_entries = True
                     j.debit += e.entry_amount_debit or 0
                     j.credit += e.entry_amount_credit or 0
+                j.in_bank = None
+                if b.recon_date_cleared:
+                    j.in_bank = True
+                else:
+                    if not b.recon_type == "bookAdjusted":
+                        j.in_bank = reconCheck(request,entity,statement_entries,None,None,None,j,start,end,bank,j.debit,j.credit)
                 if j.has_entries:
                     recon_debits += j.debit
                     recon_credits += j.credit
@@ -1016,7 +1125,7 @@ def bookHelper(request,entity,bank,start,end,unapproved_js):
                         r.has_entries = True
                         r.debit += e.entry_amount_debit or 0
                         r.credit += e.entry_amount_credit or 0
-                    r.in_bank = reconCheck(request,entity,None,r,start,end,bank,r.debit,r.credit)
+                    r.in_bank = reconCheck(request,entity,statement_entries,None,r,None,None,start,end,bank,r.debit,r.credit)
                     if r.has_entries:
                         r.recon_status = bankStatus(recon_entry,end)
                         debits += r.debit
@@ -1037,7 +1146,7 @@ def bookHelper(request,entity,bank,start,end,unapproved_js):
                     j.has_entries = True
                     j.debit += e.entry_amount_debit or 0
                     j.credit += e.entry_amount_credit or 0
-                j.in_bank = reconCheck(request,entity,j,None,start,end,bank,j.debit,j.credit)
+                j.in_bank = reconCheck(request,entity,statement_entries,j,None,None,None,start,end,bank,j.debit,j.credit)
                 if j.has_entries:
                     debits += j.debit
                     credits += j.credit
@@ -1064,7 +1173,7 @@ def bookHelper(request,entity,bank,start,end,unapproved_js):
     }
     return context,journal_rows
 
-def bankHelper(request,entity,bank,start,end):
+def bankHelper(request,entity,bank,start,end,unapproved_js,statement_entries):
     if not bank:
         return {},[]
     debits = 0
@@ -1100,25 +1209,26 @@ def bankHelper(request,entity,bank,start,end):
                 j.recon_others = recon.recon_others
                 j.recon_debit = recon.recon_debit
                 j.recon_credit = recon.recon_credit
-
             j.reload = "recon"
             j.in_book = None
+            if j.recon_date_cleared:
+                j.in_book = True
             j.entry_type = "recon"
             j.remove = reconRemove(j,start,end)
             j.recon_status = bankStatus(j,end)
             recon_debits += j.recon_debit
             recon_credits += j.recon_credit
             journal_rows.append(j)
-            
+
     journal_rows.append(JournalInfo("TOTAL PREVIOUS PERIOD RECONCILING ITEMS",recon_debits,recon_credits))
     journal_rows.append(JournalInfo("CURRENT PERIOD ENTRIES"))
 
-    journals = entity.recon_entries.filter(recon_date__range=(start,end),recon_bank=bank,recon_type="statement").annotate(
+    journals = statement_entries.filter(recon_date__range=(start,end)).annotate(
         sort_check=Coalesce("recon_check","recon_entry__recon_check")).order_by("recon_date","sort_check")
+    
     if journals:
         for j in journals:
             j.reload = "recon"
-            j.in_book = None
             j.entry_type = "statement"
             recon_entry = j.recon_entries.all().first()
             if recon_entry:
@@ -1154,41 +1264,50 @@ def bankHelper(request,entity,bank,start,end):
     return context,journal_rows
 
 def reconciliationHelper(request,entity,bank_rows,book_rows):
-    for b in bank_rows:
-        b.in_book = None
-        if b.entry_type != "statement":
-            continue
+    # for b in bank_rows:
+    #     b.in_book = None
+    #     if b.entry_type != "statement":
+    #         continue
 
-        for j in book_rows:
-            if j.in_bank == b:
-                b.in_book = j
-                break
+    #     for j in book_rows:
+    #         if j.in_bank == b:
+    #             b.in_book = j
+    #             break
     return {
         "bank_rows": bank_rows,
         "book_rows": book_rows
     }
 
-def reconCheck(request,entity,journal,entry,start,end,bank,debit,credit):
+def reconCheck(request,entity,statement_entries,journal,entry,recon,recon_entry,start,end,bank,debit,credit):
     result = None
+    recon_book = None
 
-    recon_entries = entity.recon_entries.filter(recon_date__lte=end,recon_bank=bank,recon_type="statement")
     if journal:
         check = str(journal.journal_check or "").lstrip("0")
+        recon_book = str(journal.token)
     elif entry:
         check = str(entry.entry_remittance_number or "").lstrip("0")
+        recon_book = str(entry.token)
+    elif recon:
+        check = str(recon.recon_check or "").lstrip("0")
+        recon_book = str(recon.token)
+    elif recon_entry:
+        check = str(recon_entry.journal_check or "").lstrip("0")
+        recon_book = str(recon_entry.token)
     else:
         return result
     
-    recon_entries = (x for x in recon_entries if str(x.recon_check or "").lstrip("0") == check)
+    statement_entries = (x for x in statement_entries if str(x.recon_check or "").lstrip("0") == check)
     debit = Decimal(str(debit or 0))
     credit = Decimal(str(credit or 0))
 
-    for recon in recon_entries:
-        bank_debit = Decimal(str(recon.recon_debit or 0))
-        bank_credit = Decimal(str(recon.recon_credit or 0))
+    for s in statement_entries:
+        bank_debit = Decimal(str(s.recon_debit or 0))
+        bank_credit = Decimal(str(s.recon_credit or 0))
 
         if debit == bank_credit and credit == bank_debit:
-            result = recon
+            s.in_book = recon_book
+            result = s
             break
     
     return result

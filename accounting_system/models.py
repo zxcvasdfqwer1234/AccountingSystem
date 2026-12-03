@@ -714,6 +714,7 @@ class Transactions_recon(models.Model):
     recon_date = models.DateField(blank=True,null=True)
     recon_name = models.CharField(max_length=255,blank=True,null=True)
     recon_check = models.CharField(max_length=255,blank=True,null=True)
+    recon_reference = models.CharField(max_length=255,blank=True,null=True)
     recon_particulars = models.TextField(blank=True,null=True)
     recon_others = models.TextField(blank=True,null=True)
     recon_date_cleared = models.DateField(blank=True,null=True)

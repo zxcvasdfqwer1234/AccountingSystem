@@ -39,9 +39,9 @@
               <button class="btn btn-outline-primary btn-sm mb-2" data-type="bankAdjusting" data-token="" data-url="{% url 'bank_recon_get' %}" onclick="addItem(this)">Add Bank Adjusting Entry</button>
               <button class="btn btn-outline-secondary btn-sm mb-2" data-type="statement" data-token="" data-url="{% url 'bank_recon_get' %}" onclick="addItem(this)"><i class="fas fa-plus"></i></button>
               {% endif %}
-              {% if request.perm.bank_statement_import and request.perm.bank_recon_add %}
-              <button class="btn btn-outline-secondary btn-sm mb-2" data-import="{% url 'bank_recon_multi' %}" data-url="{% url 'import_view' %}" data-type="bank_recon" onclick="addImport(this)"><i class="fas fa-upload"></i></button>
-              {% endif %}
+              <!-- {% if request.perm.bank_statement_import and request.perm.bank_recon_add %} -->
+              <!-- <button class="btn btn-outline-secondary btn-sm mb-2" data-import="{% url 'bank_recon_multi' %}" data-url="{% url 'import_view' %}" data-type="bank_recon" onclick="addImport(this)"><i class="fas fa-upload"></i></button> -->
+              <!-- {% endif %} -->
               {% if request.perm.bank_recon_delete %}
                 <button class="btn btn-sm btn-outline-danger mb-2" data-type="bank" data-url="{% url 'bank_recon_reset' %}" data-title="Reset Bank Reconciling Entries" data-message="Type DELETE to confirm resetting" data-note="This action cannot be undone." data-password="confirm" data-reload="{{ j.reload }}" onclick="confirmInput(this)" title="Reset Reconciliation Entries"><i class="fas fa-rotate-left"></i></button>
               {% endif %}
@@ -67,7 +67,17 @@
                     <th>Debit</th>
                     <th>Credit</th>
                     <th>Status</th>
-                    <th></th>
+                    <th>
+                      <div class="dropdown d-inline-block">
+                        <button class="btn btn-outline-primary btn-sm" data-bs-toggle="dropdown" data-bs-auto-close="outside" id="{{ j.token }}"><i class="fas fa-square"></i></button>
+                        <ul class="dropdown-menu dropdown-menu-end shadow-sm p-3" id="{{ j.token }}">
+                          <li><div class="mb-2"><button class="btn btn-outline-success btn-sm mb-2 w-100" data-token="{{ j.token }}" data-recon="bank" data-type="multi_clearEntryBank" data-url="{% url 'bank_recon_multi_toggle' %}" data-title="Clear Entry" data-message="Clear Entry" data-reload="recon" data-note="Confirm to clear entry" onclick="updateRecon(this)" title="Clear Entry">Clear Selected</button></div></li>
+                          <li><div class="mb-2"><button class="btn btn-outline-primary btn-sm mb-2 w-100" data-token="{{ j.token }}" data-recon="bank" data-type="multi_debitMemo" data-url="{% url 'bank_recon_multi_toggle' %}" data-title="Debit Memo" data-message="Add bank entry as debit memo" data-reload="recon" data-note="Confirm to add reconciling item" onclick="updateRecon(this)" title="Debit Memo">Debit Memo</button></div></li>
+                          <li><div class="mb-2"><button class="btn btn-outline-primary btn-sm mb-2 w-100" data-token="{{ j.token }}" data-recon="bank" data-type="multi_creditMemo" data-url="{% url 'bank_recon_multi_toggle' %}" data-title="Credit Memo" data-message="Add bank entry as credit memo" data-reload="recon" data-note="Confirm to add reconciling item" onclick="updateRecon(this)" title="Credit Memo">Credit Memo</button></div></li>
+                          <li><div><button class="btn btn-outline-primary btn-sm mb-2 w-100" data-token="{{ j.token }}" data-recon="bank" data-type="multi_bankAdjusted" data-url="{% url 'bank_recon_multi_toggle' %}" data-title="For Adjustment" data-message="Add bank entry as for adjustment" data-reload="recon" data-note="Confirm to add reconciling item" onclick="updateRecon(this)" title="For Adjustment">For Adjustment</button></div></li>
+                        </ul>
+                      </div>
+                    </th>
                   </tr>
                 </thead>
                 <tbody id="tableBankBody" data-journal="">
@@ -111,7 +121,17 @@
                     <th>Debit</th>
                     <th>Credit</th>
                     <th>Status</th>
-                    <th></th>
+                    <th>
+                      <div class="dropdown d-inline-block">
+                        <button class="btn btn-outline-primary btn-sm" data-bs-toggle="dropdown" data-bs-auto-close="outside" id="{{ j.token }}"><i class="fas fa-square"></i></button>
+                        <ul class="dropdown-menu dropdown-menu-end shadow-sm p-3" id="{{ j.token }}">
+                          <li><div class="mb-2"><button class="btn btn-outline-success btn-sm mb-2 w-100" data-token="{{ j.token }}" data-recon="book" data-type="multi_clearEntryBook" data-url="{% url 'bank_recon_multi_toggle' %}" data-title="Clear Selected" data-message="Clear Entry" data-reload="recon" data-note="Confirm to clear entry" onclick="updateRecon(this)" title="Clear Entry">Clear Selected</button></div></li>
+                          <li><div class="mb-2"><button class="btn btn-outline-primary btn-sm mb-2 w-100" data-token="{{ j.token }}" data-recon="book" data-type="multi_outstandingCheck" data-url="{% url 'bank_recon_multi_toggle' %}" data-title="Outstanding Check" data-message="Add journal entry as outstanding check" data-reload="recon" data-note="Confirm to add reconciling item" onclick="updateRecon(this)" title="Outstanding Check">Outstanding Check</button></div></li>
+                          <li><div class="mb-2"><button class="btn btn-outline-primary btn-sm mb-2 w-100" data-token="{{ j.token }}" data-recon="book" data-type="multi_depositInTransit" data-url="{% url 'bank_recon_multi_toggle' %}" data-title="Deposit in Transit" data-message="Add journal entry as deposit in transit" data-reload="recon" data-note="Confirm to add reconciling item" onclick="updateRecon(this)" title="Deposit in Transit">Deposit in Transit</button></div></li>
+                          <li><div><button class="btn btn-outline-primary btn-sm mb-2 w-100" data-token="{{ j.token }}" data-recon="book" data-type="multi_bookAdjusted" data-url="{% url 'bank_recon_multi_toggle' %}" data-title="For Adjustment" data-message="Add journal entry as for adjustment" data-reload="recon" data-note="Confirm to add reconciling item" onclick="updateRecon(this)" title="For Adjustment">For Adjustment</button></div></li>
+                        </ul>
+                      </div>
+                    </th>
                   </tr>
                 </thead>
                 <tbody id="tableBookBody" data-journal="">

@@ -85,7 +85,7 @@ window.showAlert = function (message, type = 'error', error) {
 
             error.forEach(item => {
                 const div = document.createElement('div');
-                div.textContent = `Row ${item.row + 1}: ${item.journal_id} ${item.message}`;
+                div.textContent = `${Number.isFinite(item.row) ? item.row + 1 : item.row || ""}: ${item.journal_id || ""} ${item.message || ""}`;
                 errorDiv.appendChild(div);
             });
 

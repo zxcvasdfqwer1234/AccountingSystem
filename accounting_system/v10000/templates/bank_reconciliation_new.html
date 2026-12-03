@@ -14,20 +14,20 @@
                     </div>
                     <div class="mb-3">
                         <label for="name">Payee:</label>
-                        <input type="text" class="form-control" id="name" name="name" value="{{ entry.recon_name }}" {% if mode == "view" %}disabled{% endif %} required>
+                        <input type="text" class="form-control" id="name" name="name" value="{{ entry.recon_name }}" {% if mode == "view" %}disabled{% endif %}>
                     </div>
                     <div class="mb-3">
                         <label for="particulars">Particulars:</label>
-                        <input type="text" class="form-control" id="particulars" name="particulars" value="{{ entry.recon_particulars }}" {% if mode == "view" %}disabled{% endif %} required>
+                        <input type="text" class="form-control" id="particulars" name="particulars" value="{{ entry.recon_particulars }}" {% if mode == "view" %}disabled{% endif %}>
                     </div>
                     <div class="mb-3">
                         <label for="check">Check:</label>
-                        <input type="text" class="form-control" id="check" name="check" value="{{ entry.recon_check }}" {% if mode == "view" %}disabled{% endif %} required>
+                        <input type="text" class="form-control" id="check" name="check" value="{{ entry.recon_check }}" {% if mode == "view" %}disabled{% endif %}>
                     </div>
-                    <!-- <div class="mb-3">
+                    <div class="mb-3">
                         <label for="reference">Reference:</label>
-                        <input type="text" class="form-control" id="reference" name="reference" value="{{ entry.recon_reference }}" {% if mode == "view" %}disabled{% endif %} required>
-                    </div> -->
+                        <input type="text" class="form-control" id="reference" name="reference" value="{{ entry.recon_reference }}" {% if mode == "view" %}disabled{% endif %}>
+                    </div>
                     <div class="mb-3">
                         <label for="credit">Credit:</label>
                         <input type="text" class="form-control" step="0.01" min="0" id="credit" name="credit" value="{{ entry.recon_credit }}" {% if mode == "view" %}disabled{% endif %}>
@@ -39,16 +39,16 @@
                     </div>
                     <div class="mb-3">
                         <label for="particulars">Particulars:</label>
-                        <input type="text" class="form-control" id="particulars" name="particulars" value="{{ entry.recon_particulars }}" {% if mode == "view" %}disabled{% endif %} required>
+                        <input type="text" class="form-control" id="particulars" name="particulars" value="{{ entry.recon_particulars }}" {% if mode == "view" %}disabled{% endif %}>
                     </div>
                     <div class="mb-3">
                         <label for="check">Deposit Number:</label>
-                        <input type="text" class="form-control" id="check" name="check" value="{{ entry.recon_check }}" {% if mode == "view" %}disabled{% endif %} required>
+                        <input type="text" class="form-control" id="check" name="check" value="{{ entry.recon_check }}" {% if mode == "view" %}disabled{% endif %}>
                     </div>
-                    <!-- <div class="mb-3">
+                    <div class="mb-3">
                         <label for="reference">Reference:</label>
-                        <input type="text" class="form-control" id="reference" name="reference" value="{{ entry.recon_reference }}" {% if mode == "view" %}disabled{% endif %} required>
-                    </div> -->
+                        <input type="text" class="form-control" id="reference" name="reference" value="{{ entry.recon_reference }}" {% if mode == "view" %}disabled{% endif %}>
+                    </div>
                     <div class="mb-3">
                         <label for="debit">Debit:</label>
                         <input type="text" class="form-control" step="0.01" min="0" id="debit" name="debit" value="{{ entry.recon_debit }}" {% if mode == "view" %}disabled{% endif %}>
@@ -60,20 +60,20 @@
                     </div>
                     <div class="mb-3">
                         <label for="name">Payee:</label>
-                        <input type="text" class="form-control" id="name" name="name" value="{{ entry.recon_name }}" {% if mode == "view" %}disabled{% endif %} required>
+                        <input type="text" class="form-control" id="name" name="name" value="{{ entry.recon_name }}" {% if mode == "view" %}disabled{% endif %}>
                     </div>
                     <div class="mb-3">
                         <label for="particulars">Particulars:</label>
-                        <input type="text" class="form-control" id="particulars" name="particulars" value="{{ entry.recon_particulars }}" {% if mode == "view" %}disabled{% endif %} required>
+                        <input type="text" class="form-control" id="particulars" name="particulars" value="{{ entry.recon_particulars }}" {% if mode == "view" %}disabled{% endif %}>
                     </div>
                     <div class="mb-3">
                         <label for="check">Check:</label>
-                        <input type="text" class="form-control" id="check" name="check" value="{{ entry.recon_check }}" {% if mode == "view" %}disabled{% endif %} required>
+                        <input type="text" class="form-control" id="check" name="check" value="{{ entry.recon_check }}" {% if mode == "view" %}disabled{% endif %}>
                     </div>
-                    <!-- <div class="mb-3">
+                    <div class="mb-3">
                         <label for="reference">Reference:</label>
-                        <input type="text" class="form-control" id="reference" name="reference" value="{{ entry.recon_reference }}" {% if mode == "view" %}disabled{% endif %} required>
-                    </div> -->
+                        <input type="text" class="form-control" id="reference" name="reference" value="{{ entry.recon_reference }}" {% if mode == "view" %}disabled{% endif %}>
+                    </div>
                     <div class="mb-3">
                         <label for="debit">Debit:</label>
                         <input type="text" class="form-control" step="0.01" min="0" id="debit" name="debit" value="{{ entry.recon_debit }}" {% if mode == "view" %}disabled{% endif %}>
@@ -102,7 +102,7 @@
                     </div>
                     <div class="mb-3">
                         <label for="particulars">Particulars:</label>
-                        <input type="text" class="form-control" id="particulars" name="particulars" value="{{ entry.recon_particulars }}" {% if mode == "view" %}disabled{% endif %} required>
+                        <input type="text" class="form-control" id="particulars" name="particulars" value="{{ entry.recon_particulars }}" {% if mode == "view" %}disabled{% endif %}>
                     </div>
                     <div class="mb-3">
                         <label for="other">Other Info:</label>
@@ -110,7 +110,7 @@
                     </div>
                     <div class="mb-3">
                         <label for="check">Check/Deposit Number:</label>
-                        <input type="text" class="form-control" id="check" name="check" value="{{ entry.recon_check }}" {% if mode == "view" %}disabled{% endif %} required>
+                        <input type="text" class="form-control" id="check" name="check" value="{{ entry.recon_check }}" {% if mode == "view" %}disabled{% endif %}>
                     </div>
                     <div class="mb-3">
                         <label for="debit">Debit:</label>
@@ -127,7 +127,7 @@
                     </div>
                     <div class="mb-3">
                         <label for="particulars">Particulars:</label>
-                        <input type="text" class="form-control" id="particulars" name="particulars" value="{{ entry.recon_particulars }}" {% if mode == "view" %}disabled{% endif %} required>
+                        <input type="text" class="form-control" id="particulars" name="particulars" value="{{ entry.recon_particulars }}" {% if mode == "view" %}disabled{% endif %}>
                     </div>
                     <div class="mb-3">
                         <label for="debit">Debit:</label>
@@ -140,7 +140,7 @@
                     </div>
                     <div class="mb-3">
                         <label for="particulars">Particulars:</label>
-                        <input type="text" class="form-control" id="particulars" name="particulars" value="{{ entry.recon_particulars }}" {% if mode == "view" %}disabled{% endif %} required>
+                        <input type="text" class="form-control" id="particulars" name="particulars" value="{{ entry.recon_particulars }}" {% if mode == "view" %}disabled{% endif %}>
                     </div>
                     <div class="mb-3">
                         <label for="credit">Credit:</label>
@@ -153,7 +153,7 @@
                     </div>
                     <div class="mb-3">
                         <label for="particulars">Particulars:</label>
-                        <input type="text" class="form-control" id="particulars" name="particulars" value="{{ entry.recon_particulars }}" {% if mode == "view" %}disabled{% endif %} required>
+                        <input type="text" class="form-control" id="particulars" name="particulars" value="{{ entry.recon_particulars }}" {% if mode == "view" %}disabled{% endif %}>
                     </div>
                     <div class="mb-3">
                         <label for="debit">Debit:</label>

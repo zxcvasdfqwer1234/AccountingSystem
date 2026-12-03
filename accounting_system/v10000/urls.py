@@ -146,6 +146,7 @@ urlpatterns = [
     path('recon/get/', dashboard_recon_bank.bank_recon_get, name='bank_recon_get'),
     path('recon/multi/', dashboard_recon_bank.bank_recon_multi, name='bank_recon_multi'),
     path('recon/toggle/', dashboard_recon_bank.bank_recon_toggle, name='bank_recon_toggle'),
+    path('recon/multi_toggle/', dashboard_recon_bank.bank_recon_multi_toggle, name='bank_recon_multi_toggle'),
     path('recon/delete/', dashboard_recon_bank.bank_recon_delete, name='bank_recon_delete'),
     path('recon/reset/', dashboard_recon_bank.bank_recon_reset, name='bank_recon_reset'),
 

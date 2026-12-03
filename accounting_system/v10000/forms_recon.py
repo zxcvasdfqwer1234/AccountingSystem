@@ -39,7 +39,7 @@ class recon_add(forms.ModelForm):
             "recon_name": cleaned.get("name"),
             "recon_date_cleared" : cleaned.get("date_cleared"),
             "recon_check" : cleaned.get("check"),
-            # "recon_reference" : cleaned.get("reference"),
+            "recon_reference" : cleaned.get("reference"),
             "recon_particulars" : cleaned.get("particulars"),
             "recon_others" : cleaned.get("other"),
             "recon_debit" : cleaned.get("debit"),

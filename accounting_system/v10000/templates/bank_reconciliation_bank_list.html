@@ -19,13 +19,10 @@
     <td class="text-end" >{% if j.recon_credit == 0 %}-{% else %}{{ j.recon_credit|floatformat:2|intcomma }}{% endif %}</td>
     {% if j.entry_recon == "debitMemo" %}
     <td {% if request.perm.bank_recon_edit %} data-token="{{ j.token }}" data-type="clearBank" data-url="{% url 'bank_recon_toggle' %}" data-title="Remove Debit Memo" data-message="Remove bank entry as debit memo" data-reload="recon" data-note="Confirm to clear reconciling item" onclick="confirmInput(this)" title="Debit Memo" {% endif %}>
-    {{ j.recon_status|default:"" }}
     {% elif j.entry_recon == "creditMemo" %}
     <td {% if request.perm.bank_recon_edit %} data-token="{{ j.token }}" data-type="clearBank" data-url="{% url 'bank_recon_toggle' %}" data-title="Remove Credit Memo" data-message="Remove bank entry as credit memo" data-reload="recon" data-note="Confirm to clear reconciling item" onclick="confirmInput(this)" title="Credit Memo" {% endif %}>
-    {{ j.recon_status|default:"" }}
     {% elif j.entry_recon == "bankAdjusted" %}
     <td {% if request.perm.bank_recon_edit %} data-token="{{ j.token }}" data-type="clearBank" data-url="{% url 'bank_recon_toggle' %}" data-title="Remove For Adjustment" data-message="Remove bank entry as for adjustment" data-reload="recon" data-note="Confirm to clear reconciling item" onclick="confirmInput(this)" title="For Adjustment" {% endif %}>
-    {{ j.recon_status|default:"" }}
     {% else %}
       {% if j.entry_type == "recon" %}
       <td {% if request.perm.bank_recon_edit %} data-type="clear" data-token="{{ j.token }}" data-url="{% url 'bank_recon_get' %}" onclick="viewItem(this)" {% endif %}>
@@ -56,10 +53,14 @@
     {{ j.recon_status|default:"" }}
     {% endif %}
     </td>
-    <td>
+    <td class="row-selectable">
       {% if j.remove %}
         {% if request.perm.bank_recon_delete %}
           <button class="btn btn-sm btn-outline-danger" data-token="{{ j.token }}" data-url="{% url 'bank_recon_delete' %}" data-title="{{ j.recon_particulars|default:'' }} {{ j.recon_check|default:'' }}" data-message="Type DELETE to confirm deleting" data-note="This action cannot be undone." data-password="confirm" data-reload="{{ j.reload }}" onclick="confirmInput(this)" title="Remove Reconciliation Entry"><i class="fas fa-trash"></i></button>
+        {% endif %}
+      {% else %}
+        {% if not j.in_book %}
+          <input type="checkbox" data-type="{{ j.entry_type }}" data-reference="{{ j.recon_check|default:'No Check/Deposit Number' }}" data-recon="{{ j.token }}" class="row-check">
         {% endif %}
       {% endif %}
     </td>

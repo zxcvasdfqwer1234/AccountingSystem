@@ -1,7 +1,7 @@
 {% load humanize %}
 {% for j in book_rows %}
 {% if j.entry_type == "recon" %}
-<tr {% if not j.in_bank %} class="fw-bold fst-italic" {% else %} class="fst-italic" {% endif %}>
+<tr {% if not j.in_bank %} class="fw-bold fst-italic" {% else %} {% if j.in_bank.recon_date %} class="fw-bold fst-italic" {% else %} class="fst-italic" {% endif %}{% endif %}>
 {% else %}
 <tr {% if not j.in_bank and not j.entry_recon == "clearEntryBook" %} class="fw-bold" {% endif %}>
 {% endif %}
@@ -61,7 +61,12 @@
       {% endif %}
     {% endif %}
     {% if not j.entry_recon == "clearEntryBook" %}
-    {{ j.recon_status|default:"" }}
+      {% if j.in_bank.recon_date %}
+        <div class="d-inline-block">In bank statement</div>
+        <div class="d-inline-block">{{ j.in_bank.recon_date }}</div>
+      {% else %}
+      {{ j.recon_status|default:"" }}
+      {% endif %}
     {% endif %}
     </td>
     <td class="row-selectable">
@@ -71,10 +76,14 @@
             <button class="btn btn-sm btn-outline-danger" data-token="{{ j.token }}" data-url="{% url 'bank_recon_delete' %}" data-title="{{ j.journal_jev|default:'' }} {{ j.journal_check|default:'' }}" data-message="Type DELETE to confirm deleting" data-note="This action cannot be undone." data-password="confirm" data-reload="{{ j.reload }}" onclick="confirmInput(this)" title="Remove Reconciliation Entry"><i class="fas fa-trash"></i></button>
           {% endif %}
         {% else %}
-          <input type="checkbox" data-type="{{ j.entry_type }}" data-recon="{{ j.token }}" class="row-check">
+          {% if not j.in_bank %}
+          <input type="checkbox" data-type="{{ j.entry_type }}" data-reference="{{ j.journal_jev|default:'No Journal Number' }}" data-recon="{{ j.reconciling }}" class="row-check">
+          {% endif %}
         {% endif %}
       {% elif j.entry_type == "entry" %}
-        <input type="checkbox" data-type="{{ j.entry_type }}" data-recon="{{ j.token }}" class="row-check">
+        {% if not j.in_bank and not j.entry_recon %}
+          <input type="checkbox" data-type="{{ j.entry_type }}" data-reference="{{ j.journal_jev|default:'No Journal Number #' }}" data-recon="{{ j.token }}" class="row-check">
+        {% endif %}
       {% endif %}
     </td>
   {% endif %}
