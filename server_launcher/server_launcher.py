@@ -560,7 +560,7 @@ class DBConfigUI:
     def update(self):
         latest = self.check_update()
         if not latest:
-            self.show_info("Accounting System Updater","No update available.")
+            self.show_info("Accounting System Updater","No updates available.")
             return
         
         confirmation = self.ask_yes_no(
