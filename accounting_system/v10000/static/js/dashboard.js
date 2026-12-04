@@ -746,7 +746,9 @@ async function save(e,event) {
             break;
           case "other":
             vj = true;
-            clearAccountExtrasCache();
+            if (typeof clearAccountExtrasCache === "function") {
+                clearAccountExtrasCache();
+            }
             break
           default:
             vj = true;
