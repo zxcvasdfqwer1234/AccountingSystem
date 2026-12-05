@@ -183,11 +183,13 @@ ZIP has been retained for inspection.
         '.version'
     )
 
-    if (Test-Path (Join-Path $app '.env')) {
-        Write-Host 'Existing .env detected. Preserving configuration.'
-        $copyArgs += '.env'
-    } else {
-        Write-Host 'No existing .env. Release template will be copied.'
+    foreach ($file in @('.env', 'web.config')) {
+        if (Test-Path (Join-Path $app $file)) {
+            Write-Host 'Existing $file detected. Preserving configuration.'
+            $copyArgs += $file
+        } else {
+            Write-Host 'No existing $file. Release template will be copied.'
+        }
     }
 
     $copyArgs += @('/XD', '.git')
